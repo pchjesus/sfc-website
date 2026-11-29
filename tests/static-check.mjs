@@ -153,3 +153,13 @@ assert.match(read('js/cms-core.js'),/function renderArticle\(/);
 assert.match(read('js/research-reader.js'),/cms\.renderArticle\(/);
 assert.match(read('js/cms-admin.js'),/cms\.renderArticle\(/);
 console.log('PASS R1 shared article rendering contract');
+
+// Owner-selected photography: retain original first slide, replace only four placements.
+const photoIds=[...publicHtml.matchAll(/class="hero-photo(?: active)?"><img src="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(photoIds.length,3);
+assert.match(photoIds[0],/photo-1486406146926-c627a92ad1ab/);
+assert.match(photoIds[1],/photos\/7693142\//);
+assert.match(photoIds[2],/photos\/7691715\//);
+assert.match(publicHtml,/class="featured-photo"><img src="[^"]*photos\/8068695\//);
+assert.equal((read('css/site.css').match(/photos\/7731374\//g)||[]).length,2,'About photo for desktop and mobile');
+console.log('PASS: owner-selected finance photography; first hero retained');

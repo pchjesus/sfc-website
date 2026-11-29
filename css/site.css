@@ -467,7 +467,7 @@ html{scroll-behavior:auto}
   background-color:#1a2e40;
   background-image:
     linear-gradient(105deg,rgba(10,28,43,.91) 0%,rgba(13,33,48,.85) 50%,rgba(15,36,51,.65) 100%),
-    url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600&q=82");
+    url("https://images.pexels.com/photos/7731374/pexels-photo-7731374.jpeg?auto=compress&cs=tinysrgb&w=1600");
   background-repeat:no-repeat;background-size:cover;background-position:center 53%;
 }
 .about-grid.about-photo-panel h2{position:relative;color:#fff;font-size:clamp(31px,3.5vw,46px);line-height:1.35;max-width:480px}
@@ -531,7 +531,7 @@ html{scroll-behavior:auto}
   .about-grid.about-photo-panel{
     min-height:340px;margin-top:19px;padding:36px 26px 67px;
     gap:19px;background-position:57% center;
-    background-image:linear-gradient(95deg,rgba(10,28,43,.90),rgba(13,33,48,.77)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600&q=82");
+    background-image:linear-gradient(95deg,rgba(10,28,43,.90),rgba(13,33,48,.77)),url("https://images.pexels.com/photos/7731374/pexels-photo-7731374.jpeg?auto=compress&cs=tinysrgb&w=1600");
   }
   .about-grid.about-photo-panel h2{font-size:clamp(28px,6.2vw,37px)}
   .about-grid.about-photo-panel p{font-size:13px;line-height:1.9}
