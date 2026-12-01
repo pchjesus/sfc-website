@@ -781,6 +781,8 @@ with sync_playwright() as p:
   x=page('anonymous',width);x.goto(base+'/#home')
   identity=x.locator('.hero-affiliation')
   expect(identity).to_be_visible()
+  expect(identity.locator('.hero-since')).to_be_visible()
+  expect(identity.locator('.hero-since')).to_have_text('SINCE 2027 / SEOUL')
   expect(identity.locator('small')).to_have_text('상명대학교 경영학부')
   expect(identity.locator('strong')).to_have_text('기업재무분석 학회')
   for i in [1,2,0]:
@@ -788,6 +790,8 @@ with sync_playwright() as p:
    expect(x.locator('.hero-controls button').nth(i)).to_have_attribute('aria-pressed','true')
    expect(identity).to_be_visible()
    assert identity.bounding_box()['x']+identity.bounding_box()['width']<=width+1
+   assert x.evaluate("""()=>{const a=document.querySelector('.hero-affiliation'),top=document.querySelector('.hero-top'),r=a.getBoundingClientRect(),t=top.getBoundingClientRect();return Math.abs(r.right-t.right)<2&&getComputedStyle(a).textAlign==='right'}""")
+   assert x.evaluate("""()=>{const a=document.querySelector('.hero-affiliation').getBoundingClientRect(),b=document.querySelector('#heroCopy').getBoundingClientRect();return a.bottom<=b.top+1}""")
   assert x.evaluate("document.querySelector('.hero-affiliation').closest('#heroCopy')===null")
   assert x.evaluate("getComputedStyle(document.querySelector('.smu-mark-footer')).borderRadius==='0px'")
   x.context.close()
