@@ -1,6 +1,6 @@
 # SFC 2.0 — Codex verification handoff
 
-**Current handoff (2026-11-28):** [CURRENT_BASELINE.md](CURRENT_BASELINE.md) is the source for latest Readiness QA; [V3_READINESS_PLAN.md](V3_READINESS_PLAN.md) defines R0–R8. PR #21 merged; 98 mock cases PASS; preflight audit candidate pending (see exact runs in baseline), live Auth/RLS/Storage NOT RUN, D1 SQL candidate unapplied and real accounts deferred. [Release preparation](V3_RELEASE_PREPARATION.md) and [independent audit request](V3_FULL_AUDIT.md) specify current scope. Below is the historical 2.0 checklist, not evidence of real execution; apply current preflight and file-publication restrictions.
+**Current handoff (2026-12-02):** [CURRENT_BASELINE.md](CURRENT_BASELINE.md) is the source for latest Readiness QA; [V3_READINESS_PLAN.md](V3_READINESS_PLAN.md) defines R0–R8. PR #21 and #22 merged; 100 mock cases PASS; post-merge CI and Pages workflow SUCCESS (see exact runs in baseline), separate security review and live HTTP not confirmed, live Auth/RLS/Storage NOT RUN, D1 SQL candidate unapplied and real accounts deferred. [Release preparation](V3_RELEASE_PREPARATION.md) and [independent audit request](V3_FULL_AUDIT.md) specify current scope. Below is the historical 2.0 checklist, not evidence of real execution; apply current preflight and file-publication restrictions.
 
 **Target:** https://pchjesus.github.io/sfc-website/  
 **Private Studio:** https://pchjesus.github.io/sfc-website/admin.html  
@@ -258,5 +258,9 @@ Previous v2.3.2 GitHub Actions run 45635951984 completed successfully (static an
 ## Photography candidate (separate review branch)
 User-selected second hero Pexels 7693142, third 7691715, Selected work 8068695, About 7731374 desktop/mobile. First hero and OG remain the original Unsplash 1486406146926-c627a92ad1ab. No motion, layout, CMS or permission logic changes. Review actual photo visibility, cropping and contrast with network enabled; mocked browser runs block external photography, so cannot certify image rendering. See docs/PHOTO_REVIEW.md. Do not merge until owner approval.
 
-## 2026-12-01 — Academic identity / preflight integration
-Main `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24) retains PR #23 photography. Final runs 46671533129 and 46671533130 SUCCESS. PR #22 previous head `5e59f8ba548e344e7401730dc305ea0736d659ca` had successful CI and Codex code review without findings; independent security review not confirmed. Integration QA and separate review pending. Actual Pages HTTP and live JWT/RLS/Storage NOT VERIFIED; no main merge or DB change before owner approval.
+## 2026-12-02 — Academic identity / preflight integration
+PR #24 design retained, no rollback. Final design runs 46671533129 and 46671533130 SUCCESS.
+
+PR #22 검증 후보 `d12c9ecf251d41000f5acea4e7af8520b151ebee` → 병합 `2887fb12e987c5922f498e84d872605ce92bb5fa` (후보와 병합본 파일 차이 0). [후보 QA 46673125221](https://github.com/pchjesus/sfc-website/actions/runs/46673125221): 64+11+13+12=100 mock PASS. [Preview QA 46673125085](https://github.com/pchjesus/sfc-website/actions/runs/46673125085): 최초 Ubuntu 글꼴 의존성 다운로드 실패, 재실행 SUCCESS 및 모션 영상/스크린샷 생성. [Codex 1차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315115211)·[2차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315276414): 동일 후보 일반 코드 리뷰 발견사항 없음; 별도 보안 리뷰 완료 미확인. [병합 후 QA 46675770037](https://github.com/pchjesus/sfc-website/actions/runs/46675770037): static/browser SUCCESS. [Pages 46675766189](https://github.com/pchjesus/sfc-website/actions/runs/46675766189): build/deploy SUCCESS, 외부 실제 HTTP 응답 독립 확인 불가. 실제 Auth/JWT/RLS/Storage 및 미디어 복원 NOT RUN.
+
+Ownership/Handover H0–H4 planned: [roadmap](OWNERSHIP_AND_HANDOVER_ROADMAP.md). Documentation only; no H work, production change or transfer started.
