@@ -631,3 +631,15 @@ html{scroll-behavior:auto}
 .skip-link{position:fixed;top:8px;left:8px;z-index:10000;padding:12px 18px;background:#fff;color:#172433;border:2px solid #172433;clip-path:inset(50%);white-space:nowrap}
 .skip-link:focus{clip-path:none;outline:3px solid #172433;outline-offset:2px}
 #main-content:focus{outline:none}
+
+/* Academic identity: fixed right-aligned editorial signature, outside animated copy. */
+#home .hero-top{justify-content:flex-end;align-items:flex-start}
+#home .hero-affiliation{display:grid;justify-items:end;gap:4px;min-width:0;max-width:100%;text-align:right;line-height:1.35;letter-spacing:-.015em;word-break:keep-all;text-shadow:0 1px 9px rgba(8,20,33,.85)}
+#home .hero-affiliation .hero-since{display:block;margin-bottom:12px;color:#dce5ec;font-size:10px;font-weight:600;letter-spacing:.17em;line-height:1.4}
+#home .hero-affiliation-name{display:block;font-size:clamp(16px,1.65vw,24px);font-weight:600;color:#fff;line-height:1.4;letter-spacing:-.035em;white-space:nowrap}
+.smu-mark-footer{border-radius:0!important}
+@media(max-width:760px){
+  #home .hero-affiliation{gap:3px}
+  #home .hero-affiliation .hero-since{font-size:9px;margin-bottom:7px}
+  #home .hero-affiliation-name{font-size:clamp(12px,3.5vw,18px)}
+}

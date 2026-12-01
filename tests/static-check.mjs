@@ -163,3 +163,10 @@ assert.match(photoIds[2],/photos\/7691715\//);
 assert.match(publicHtml,/class="featured-photo"><img src="[^"]*photos\/8068695\//);
 assert.equal((read('css/site.css').match(/photos\/7731374\//g)||[]).length,2,'About photo for desktop and mobile');
 console.log('PASS: owner-selected finance photography; first hero retained');
+
+assert.match(publicHtml,/<div class="hero-affiliation"><span class="hero-since">SINCE 2027 \/ SEOUL<\/span><strong class="hero-affiliation-name">상명대학교 경영학부 기업재무분석 학회<\/strong><\/div>/);
+assert.ok(!publicHtml.includes("INDEPENDENT RESEARCH / SANGMYUNG UNIVERSITY"));
+assert.match(read("css/site.css"),/#home \.hero-top\{justify-content:flex-end/);
+assert.ok(!publicHtml.includes("동아리"),"Public default copy must use 학회");
+assert.match(read("css/site.css"),/\.smu-mark-footer\{border-radius:0!important\}/);
+console.log("PASS: academic identity, consistent public terminology and square footer emblem");

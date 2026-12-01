@@ -180,11 +180,11 @@
     // v2.7 public copy; preserve the two-sentence responsive DOM in that case.
     const intro=document.querySelector(".about-photo-panel [data-about-intro]");
     if(intro&&typeof v?.about_body==="string"&&v.about_body.trim()){
-      const legacy="SFC(Sangmyung Financial Club)는 상명대학교 경영학부 기업재무분석 학술동아리입니다. 기업의 사업구조와 재무 데이터를 분석하고, 가치평가의 가정을 검증하며, 근거에 기반한 판단을 토론합니다.";
-      const approved="SFC는 상명대학교 경영학부 기업재무분석 학술동아리로, 기업의 사업구조를 살피고 재무제표와 가치평가 모델을 분석합니다. 팀별 토론과 최종 보고서 발표까지 이어지는 15주 과정으로 진행됩니다.";
-      const normalize=text=>String(text).replace(/\s+/g," ").trim();
+      const legacy="SFC(Sangmyung Financial Club)는 상명대학교 경영학부 기업재무분석 학회입니다. 기업의 사업구조와 재무 데이터를 분석하고, 가치평가의 가정을 검증하며, 근거에 기반한 판단을 토론합니다.";
+      const approved="SFC는 상명대학교 경영학부 기업재무분석 학회로, 기업의 사업구조를 살피고 재무제표와 가치평가 모델을 분석합니다. 팀별 토론과 최종 보고서 발표까지 이어지는 15주 과정으로 진행됩니다.";
+      const normalize=text=>String(text).replace(/학술동아리/g,"학회").replace(/\s+/g," ").trim();
       const body=normalize(v.about_body);
-      if(body!==normalize(legacy)&&body!==normalize(approved))intro.textContent=v.about_body;
+      if(body!==normalize(legacy)&&body!==normalize(approved))intro.textContent=v.about_body.replace(/기업재무분석\s+(?:학술)?동아리/g,"기업재무분석 학회");
     }
     setText(".about-end p",v?.program_note);
     const email=String(v?.contact_email||"");
