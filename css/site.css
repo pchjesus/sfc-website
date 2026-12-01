@@ -631,3 +631,12 @@ html{scroll-behavior:auto}
 .skip-link{position:fixed;top:8px;left:8px;z-index:10000;padding:12px 18px;background:#fff;color:#172433;border:2px solid #172433;clip-path:inset(50%);white-space:nowrap}
 .skip-link:focus{clip-path:none;outline:3px solid #172433;outline-offset:2px}
 #main-content:focus{outline:none}
+
+/* Academic identity: static editorial signature, outside the animated slide copy. */
+#home .hero-top{align-items:flex-start}
+#home .hero-affiliation{display:grid;gap:5px;min-width:0;line-height:1.35;letter-spacing:-.015em;word-break:keep-all}
+#home .hero-affiliation small{display:block;font-size:clamp(12px,1vw,15px);font-weight:500;color:#dce5ec;line-height:1.45}
+#home .hero-affiliation strong{display:block;font-size:clamp(16px,1.45vw,21px);font-weight:600;color:#fff;line-height:1.35;letter-spacing:-.035em}
+#home .hero-top>span{padding-top:3px}
+.smu-mark-footer{border-radius:0!important}
+@media(max-width:760px){#home .hero-affiliation{gap:3px}#home .hero-affiliation small{font-size:12px}#home .hero-affiliation strong{font-size:17px}}
