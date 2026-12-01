@@ -1,6 +1,6 @@
 # SFC 2.0 — Codex verification handoff
 
-**Current handoff (2026-11-27):** [CURRENT_BASELINE.md](CURRENT_BASELINE.md) is the source for latest Readiness QA; [V3_READINESS_PLAN.md](V3_READINESS_PLAN.md) defines R0–R8. PR #20 merged; 97 mock cases PASS; R8 verification pending (see exact runs in baseline), live Auth/RLS/Storage NOT RUN, D1 SQL candidate unapplied and real accounts deferred. Below is the historical 2.0 checklist, not evidence of real execution; apply current preflight and file-publication restrictions.
+**Current handoff (2026-11-28):** [CURRENT_BASELINE.md](CURRENT_BASELINE.md) is the source for latest Readiness QA; [V3_READINESS_PLAN.md](V3_READINESS_PLAN.md) defines R0–R8. PR #21 merged; 98 mock cases PASS; preflight audit candidate pending (see exact runs in baseline), live Auth/RLS/Storage NOT RUN, D1 SQL candidate unapplied and real accounts deferred. [Release preparation](V3_RELEASE_PREPARATION.md) and [independent audit request](V3_FULL_AUDIT.md) specify current scope. Below is the historical 2.0 checklist, not evidence of real execution; apply current preflight and file-publication restrictions.
 
 **Target:** https://pchjesus.github.io/sfc-website/  
 **Private Studio:** https://pchjesus.github.io/sfc-website/admin.html  
@@ -257,3 +257,6 @@ Previous v2.3.2 GitHub Actions run 45635951984 completed successfully (static an
 
 ## Photography candidate (separate review branch)
 User-selected second hero Pexels 7693142, third 7691715, Selected work 8068695, About 7731374 desktop/mobile. First hero and OG remain the original Unsplash 1486406146926-c627a92ad1ab. No motion, layout, CMS or permission logic changes. Review actual photo visibility, cropping and contrast with network enabled; mocked browser runs block external photography, so cannot certify image rendering. See docs/PHOTO_REVIEW.md. Do not merge until owner approval.
+
+## 2026-12-01 — Academic identity / preflight integration
+Main `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24) retains PR #23 photography. Final runs 46671533129 and 46671533130 SUCCESS. PR #22 previous head `5e59f8ba548e344e7401730dc305ea0736d659ca` had successful CI and Codex code review without findings; independent security review not confirmed. Integration QA and separate review pending. Actual Pages HTTP and live JWT/RLS/Storage NOT VERIFIED; no main merge or DB change before owner approval.

@@ -14,3 +14,5 @@ Photos are illustrative, not actual SFC activities or research. Selected work DE
 - RDNE Stock project. (2021). *Discussing the results according to the charts* [Photograph]. Pexels. https://www.pexels.com/photo/discussing-the-results-according-to-the-charts-8068695/
 - Nilov, M. (2021). *Documents and a laptop on a table* [Photograph]. Pexels. https://www.pexels.com/photo/documents-and-a-laptop-on-a-table-7731374/
 - Pexels. (n.d.). *License*. https://www.pexels.com/license/
+
+2026-12-01 update: PR #23 merged as `691a1e377b7f9a972ac0150b98939576f0aafd10`, retained by PR #24. Prior image-only comparison remains historical. External image rendering unverified here.
