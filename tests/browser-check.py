@@ -783,8 +783,8 @@ with sync_playwright() as p:
   expect(identity).to_be_visible()
   expect(identity.locator('.hero-since')).to_be_visible()
   expect(identity.locator('.hero-since')).to_have_text('SINCE 2027 / SEOUL')
-  expect(identity.locator('small')).to_have_text('상명대학교 경영학부')
-  expect(identity.locator('strong')).to_have_text('기업재무분석 학회')
+  expect(identity.locator('.hero-affiliation-name')).to_have_text('상명대학교 경영학부 기업재무분석 학회')
+  assert x.evaluate("""()=>{const n=document.querySelector('.hero-affiliation-name'),r=document.createRange();r.selectNodeContents(n);return getComputedStyle(n).whiteSpace==='nowrap'&&r.getClientRects().length===1&&r.getBoundingClientRect().left>=0&&r.getBoundingClientRect().right<=innerWidth+1}""")
   for i in [1,2,0]:
    x.evaluate("(i)=>document.querySelectorAll('.hero-controls button')[i].click()",i)
    expect(x.locator('.hero-controls button').nth(i)).to_have_attribute('aria-pressed','true')
