@@ -1,11 +1,11 @@
 # SFC v3.0 출시 전 정비 / 승인 게이트
-2026-11-28 KST. 기준 main `b3aa5edeba1f768b03ae7a8a002e416947a63319`. R0–R8 소스 병합 및 98 mock 시나리오 PASS. [기준선](CURRENT_BASELINE.md) · [정식 발행 검수](V3.0_PREFLIGHT.md) · [전체 감사](V3_FULL_AUDIT.md).
+2026-12-02 KST. 기능 기준 main `2887fb12e987c5922f498e84d872605ce92bb5fa`. R0–R8 및 Preflight 병합, 100 mock 시나리오 PASS, Pages 워크플로 SUCCESS. [기준선](CURRENT_BASELINE.md) · [정식 발행 검수](V3.0_PREFLIGHT.md) · [전체 감사](V3_FULL_AUDIT.md).
 
 ## 1. 이번 정비 범위
 - 문서: R8 실제 결과 및 RI/R4/R7 운영 안내 갱신. 신규 정비 PR은 사용자 검토 전 main 병합하지 않음.
 - 공개 코드: 연결 전체 실패/설정 행 삭제 시 오래된 공개 정보 제거, 공식 목록 실패 표시, 열린 모집 파일 미리보기 정리, 회복 시 재조회. 기존 UI/모션 보존.
 - DB: 읽기 전용 카탈로그 및 보안 advisor 조회, 별도 변경 금지.
-- 자동 검증과 별도 Codex 코드/보안 리뷰 요청. 결과는 PR에서 확인; 현재 후보 통과 미확정.
+- 자동 검증과 별도 Codex 코드/보안 리뷰 요청. 일반 코드 리뷰 및 CI 완료; 독립 보안 리뷰 완료 미확인. 아래 최신 증거 참조.
 - 실제 Pages HTTP 응답: 이번 외부 조회도 실패; 실제 장애로 단정하지 않음. 사용자 브라우저에서 직접 확인하고 아래 체크리스트에 기록.
 
 ## 2. 운영 DB 읽기 전용 관찰 (2026-11-28)
@@ -14,9 +14,9 @@ CMS 6개 테이블 모두 RLS 활성화, anon INSERT/UPDATE/DELETE 권한 없음
 ## 3. 출시 차단 게이트 (순서 및 승인)
 | Gate | 완료 조건 | 지금 상태 |
 |---|---|---|
-| L0 코드 | 기존 98 + 신규 회귀, Codex 및 별도 보안 검토; 미해결 P0/P1 없음 | candidate pending |
-| L1 배포 | Pages 실제 root/admin/mock HTTP와 캐시/버전 확인 | 독립 조회 불가 |
-| L2 운영 승인 | 프로젝트 소유자/운영 3명 정책, 최초 관리자·복구 책임자, 비공개 자료 처리·비용 결정 | 별도 승인 |
+| L0 코드 | 기존 98 + 신규 회귀, Codex 및 별도 보안 검토; 미해결 P0/P1 없음 | CI/코드 리뷰 PASS; 독립 보안 리뷰 미확인 |
+| L1 배포 | Pages 실제 root/admin/mock HTTP와 캐시/버전 확인 | Pages build/deploy PASS; HTTP 독립 조회 불가 |
+| L2 운영 승인 | 프로젝트 소유자/운영 3명 정책, 최초 관리자·복구 책임자, 비공개 자료 처리·비용 결정, H2 공식 주소/소유권 방식 및 인증 설정 검토 | 별도 승인 |
 | L3 권한 | staging/local 또는 승인 환경에서 실제 anon/비관리/관리 JWT 직접 SELECT/CRUD/Storage, 세션 회수/복구, 최대 3 동시 추가 | NOT RUN |
 | L4 자료 | 실제 PDF/저자/작성일/공개 허가/출처/근거·개인정보 확인 | 자료 미수령 |
 | L5 편집 | Importer I-08 원문 검토, 수치·단위·기간·출처 확인, Reader/PDF 검수 | NOT RUN |
@@ -41,6 +41,7 @@ URLs: https://pchjesus.github.io/sfc-website/ · https://pchjesus.github.io/sfc-
 - Supabase. (n.d.). *Storage buckets*. https://supabase.com/docs/guides/storage/buckets/fundamentals
 - pchjesus. (2026, November 28). *Readiness G — R8 Public Reach and RC candidate* [Pull request]. GitHub. https://github.com/pchjesus/sfc-website/pull/21
 
-## 7. 2026-12-01 통합 상태
-- 운영 main `042007dd90a995f1e88fbe83226a77158c166fba`; PR #24 Actions 46671533129, 46671533130 SUCCESS. 기존 PR #22 head `5e59f8ba548e344e7401730dc305ea0736d659ca` CI SUCCESS 및 Codex 코드 리뷰 주요 발견사항 없음; 별도 보안 리뷰 완료 미확인. 새 후보 QA/독립 검토 별도. Pages root/admin/mock 외부 응답 확인 실패(장애 단정 금지).
+## 7. 2026-12-02 통합 상태
+- PR #22 검증 후보 `d12c9ecf251d41000f5acea4e7af8520b151ebee` → 병합 `2887fb12e987c5922f498e84d872605ce92bb5fa` (후보와 병합본 파일 차이 0). [후보 QA 46673125221](https://github.com/pchjesus/sfc-website/actions/runs/46673125221): 64+11+13+12=100 mock PASS. [Preview QA 46673125085](https://github.com/pchjesus/sfc-website/actions/runs/46673125085): 최초 Ubuntu 글꼴 의존성 다운로드 실패, 재실행 SUCCESS 및 모션 영상/스크린샷 생성. [Codex 1차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315115211)·[2차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315276414): 동일 후보 일반 코드 리뷰 발견사항 없음; 별도 보안 리뷰 완료 미확인. [병합 후 QA 46675770037](https://github.com/pchjesus/sfc-website/actions/runs/46675770037): static/browser SUCCESS. [Pages 46675766189](https://github.com/pchjesus/sfc-website/actions/runs/46675766189): build/deploy SUCCESS, 외부 실제 HTTP 응답 독립 확인 불가. 실제 Auth/JWT/RLS/Storage 및 미디어 복원 NOT RUN.
+- H0~H4 계획만 승인. [이관 및 인수인계 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md) 참조. 실제 도메인/조직/계정/권한/이전 작업 미착수. 도메인 변경 선택 시 운영 계정 생성 전 URL·HTTPS·Auth 설정을 점검하고, 출시 후 구글·네이버 기본 등록을 검토한다. 도메인을 구매하지 않는 경우에도 기존 주소로 출시할 수 있다.
 - 보고서 미첨부. 운영 DB/계정/권한/파일/API 변경 금지. 코드 검증과 콘텐츠 승인 분리.

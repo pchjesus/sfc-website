@@ -1,6 +1,6 @@
 # SFC website — Codex coding & QA guide
 
-Official repository: `pchjesus/sfc-website`. Static GitHub Pages site with a Supabase backend.
+Current repository (not a permanent ownership assumption): `pchjesus/sfc-website`. Static GitHub Pages site with a Supabase backend.
 Read `docs/CODEX_QA.md` first and run `npm test` before changing anything.
 
 - Preserve existing Institutional Finance × Modern Editorial aesthetics: minimal layout, clear hierarchy, modest motion, mobile readable.
@@ -35,5 +35,9 @@ For the approved Research Importer track, read [RI roadmap](docs/RESEARCH_IMPORT
 
 See [developer access, login and Studio guide](docs/DEVELOPER_ACCESS_AND_STUDIO_GUIDE.md). The owner role UI and SQL candidate are merged; SQL is unapplied and actual accounts deferred. Do not bypass the current three-superadmin model or create production accounts without explicit approval and verified RLS. Match login header to the public site; preserve public access without login.
 
-## Current execution plan (2026-11-28)
-Read [CURRENT_BASELINE.md](docs/CURRENT_BASELINE.md) and [V3_READINESS_PLAN.md](docs/V3_READINESS_PLAN.md) first. R0–R8 merged at b3aa5edeba1f768b03ae7a8a002e416947a63319; 98 mock cases are the regression baseline. Next: [v3.0 release preparation](docs/V3_RELEASE_PREPARATION.md), full source/security audit and separately approved real-data/authorization gates. Implement each package in separate reviewed branches, update baseline with SHA/QA/limitations. Do not implement real content or production account/migration/API/paid changes without separate approval. Only synthetic network-isolated review pages may be exposed; noindex and exclude from sitemap. Do not claim real security or Pages verification from mock results.
+## Ownership and handover rules (2026-12-02)
+
+Read [Ownership & Handover](docs/OWNERSHIP_AND_HANDOVER_ROADMAP.md). Keep code portable across GitHub owners, Pages base paths and custom domains; preserve public URLs where feasible. Separate infrastructure ownership, developer access and Studio operator roles. Do not assume a personal email, account, paid subscription or AI API is a permanent runtime dependency. Never expose credentials or private backups in public repos/CI. Ownership transfer, organization creation, invitations, DNS, Auth config, paid settings, credential rotation, live backup/restore and production mutations require separate approval. H0–H4 are planned only; do not initiate audit, implementation or transfers from this documentation update.
+
+## Current execution plan (2026-12-02)
+Read [CURRENT_BASELINE.md](docs/CURRENT_BASELINE.md) and [V3_READINESS_PLAN.md](docs/V3_READINESS_PLAN.md) first. R0–R8 and Preflight merged; functional baseline 2887fb12e987c5922f498e84d872605ce92bb5fa (PR #22), 100 mock cases, post-merge CI and Pages workflow SUCCESS. Separate security review and direct HTTP/live Auth/RLS/Storage verification remain open. Next: await report and separately approved real-data/authorization gates in [v3.0 release preparation](docs/V3_RELEASE_PREPARATION.md); H0/H1 await separate start approval. Implement each package in separate reviewed branches, update baseline with SHA/QA/limitations. Do not implement real content or production account/migration/API/paid changes without separate approval. Only synthetic network-isolated review pages may be exposed; noindex and exclude from sitemap. Do not claim real security or Pages verification from mock results.

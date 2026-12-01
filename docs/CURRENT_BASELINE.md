@@ -1,12 +1,13 @@
 # SFC — 현재 구현 및 검증 기준선
 
-최신화: 2026-12-01 (KST). 현재 main `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24); 직전 디자인 `691a1e377b7f9a972ac0150b98939576f0aafd10` (PR #23). Preflight PR #22 통합 후보는 아직 미병합. 확인된 병합 기준 Readiness G main `b3aa5edeba1f768b03ae7a8a002e416947a63319`. 이전 main D3.1은 `a50a0f380a270a5a2200f7273f16a5f6ac4cbf37`. 이 문서는 역사적 명세의 완료 여부를 판단하는 기준이며, 계획과 실제 운영 활성화를 구분한다. [통합 선행 개발 계획](V3_READINESS_PLAN.md).
+최신화: 2026-12-02 (KST). 기능 기준 main `2887fb12e987c5922f498e84d872605ce92bb5fa` (PR #22); 확정 디자인 `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24), 직전 디자인 `691a1e377b7f9a972ac0150b98939576f0aafd10` (PR #23). Preflight 병합 및 배포 완료. 확인된 병합 기준 Readiness G main `b3aa5edeba1f768b03ae7a8a002e416947a63319`. 이전 main D3.1은 `a50a0f380a270a5a2200f7273f16a5f6ac4cbf37`. 이 문서는 역사적 명세의 완료 여부를 판단하는 기준이며, 계획과 실제 운영 활성화를 구분한다. [통합 선행 개발 계획](V3_READINESS_PLAN.md).
 
-## 2026-12-01 디자인 및 정비 상태
+## 2026-12-02 디자인 및 정비 상태
 
-- PR #23 사진 및 PR #24 학회 명칭/우측 히어로 서명 유지. 전체 초기화 대신 필요한 디자인만 선별 복원한다.
+- PR #23 사진 및 PR #24 학회 명칭/우측 히어로 서명 유지. 소유자가 현재 디자인 유지 및 롤백하지 않기로 확정. 향후 장애 대응은 선별적 수정/복구 원칙.
 - PR #24 최종 Actions 46671533129, 46671533130 SUCCESS. 실제 Pages 응답 외부 조회 불가.
-- PR #22 기존 후보 `5e59f8ba548e344e7401730dc305ea0736d659ca` CI와 Codex 코드 리뷰 결과는 이전 SHA의 증거. 별도 보안 리뷰 미확인, 통합 후보 QA 대기. 실제 보고서/운영 변경 없음.
+- PR #22 검증 후보 `d12c9ecf251d41000f5acea4e7af8520b151ebee` → 병합 `2887fb12e987c5922f498e84d872605ce92bb5fa` (후보와 병합본 파일 차이 0). [후보 QA 46673125221](https://github.com/pchjesus/sfc-website/actions/runs/46673125221): 64+11+13+12=100 mock PASS. [Preview QA 46673125085](https://github.com/pchjesus/sfc-website/actions/runs/46673125085): 최초 Ubuntu 글꼴 의존성 다운로드 실패, 재실행 SUCCESS 및 모션 영상/스크린샷 생성. [Codex 1차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315115211)·[2차](https://github.com/pchjesus/sfc-website/pull/22#issuecomment-7315276414): 동일 후보 일반 코드 리뷰 발견사항 없음; 별도 보안 리뷰 완료 미확인. [병합 후 QA 46675770037](https://github.com/pchjesus/sfc-website/actions/runs/46675770037): static/browser SUCCESS. [Pages 46675766189](https://github.com/pchjesus/sfc-website/actions/runs/46675766189): build/deploy SUCCESS, 외부 실제 HTTP 응답 독립 확인 불가. 실제 Auth/JWT/RLS/Storage 및 미디어 복원 NOT RUN.
+- 실제 보고서/운영 변경 없음. H0~H4 문서 계획 승인, 실제 작업 및 이관 미착수.
 
 ## 현재 상태
 
@@ -46,4 +47,4 @@
 - PR [#21](https://github.com/pchjesus/sfc-website/pull/21): final candidate `25e76dcbb45c4658bb0d8e0e939a47d6b30b6ee5`, [quality](https://github.com/pchjesus/sfc-website/actions/runs/46120373593) and [preview](https://github.com/pchjesus/sfc-website/actions/runs/46120373600) SUCCESS. 63+11+12+12=98 mock scenarios. Keyboard traversal first Tab reached skipMain; local synthetic LCP 236ms, CLS 0 (not field or Lighthouse). [Codex receipt](https://github.com/pchjesus/sfc-website/pull/21#issuecomment-7235836656) no findings; separate security review not run at that point. Merged `b3aa5edeba1f768b03ae7a8a002e416947a63319`. Earlier failures retained in READINESS_G_QA.md. Actual Pages HTTP not independently verified.
 
 ## Next starting point
-R0–R8 merged and mock verified. Preflight candidate branch: docs refresh, read-only DB catalog and advisor inspection, source audit and targeted stale-public-data fix, independent reviews pending. See [V3_RELEASE_PREPARATION.md](V3_RELEASE_PREPARATION.md). Actual report, content approval, account activation, live Auth/RLS/Storage negative and positive tests, real PDF and publication remain gated. No production change or AI API authorized. v3.1–v3.4 actual data and v4.x provisional ideas remain separate.
+R0–R8 and Preflight merged, 100 mock scenarios and post-merge CI/Pages workflow verified. Independent security review, direct live HTTP verification, actual Auth/RLS/Storage, report/content approval and real PDF/publication remain gated. See [V3_RELEASE_PREPARATION.md](V3_RELEASE_PREPARATION.md). H0–H4 ownership/handover roadmap approved for documentation only; no H0/H1 audit or implementation yet. See [이관 및 인수인계 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md). No ownership transfer, organization creation, account/production change, paid plan or AI API authorized. v3.1–v3.4 actual data and v4.x provisional ideas remain separate.
