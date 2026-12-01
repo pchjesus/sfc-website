@@ -757,7 +757,7 @@ with sync_playwright() as p:
  ok('semantic copy grouping and responsive line wrapping at 1440/900/768/390/360px')
  # User-approved About copy: exact Korean wording, desktop line grouping,
  # and natural mobile reflow across all four interactive learning stages.
- expected_intro=["SFC는 상명대학교 경영학부 기업재무분석 학술동아리로,",
+ expected_intro=["SFC는 상명대학교 경영학부 기업재무분석 학회로,",
                  "기업의 사업구조를 살피고 재무제표와 가치평가 모델을 분석합니다.",
                  "팀별 토론과 최종 보고서 발표까지 이어지는 15주 과정으로 진행됩니다."]
  expected_stages=[["제품과 고객, 산업 구조를 살피며 재무 데이터 이전에","기업의 사업을 이해하는 질문부터 시작합니다."],["재무제표와 현금흐름의 연결을 확인하고,","수익성 변화가 발생한 이유를 분석하는 과정을 연습합니다."],["비교기업과 현금흐름 가정의 적절성을 따지며,","다양한 가치평가 결과를 검증합니다."],["팀별 토론과 발표를 통해 가정과 한계를 검토하고,","분석 결과를 하나의 리포트로 정리하는 것을 목표로 합니다."]]
@@ -776,5 +776,25 @@ with sync_playwright() as p:
   assert x.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
   x.context.close()
  ok('About approved line breaks, four interactive stages and mobile reflow')
+ # Identity stays fixed across hero slides, and fits on desktop and mobile.
+ for width in [1440,390,360]:
+  x=page('anonymous',width);x.goto(base+'/#home')
+  identity=x.locator('.hero-affiliation')
+  expect(identity).to_be_visible()
+  expect(identity.locator('.hero-since')).to_be_visible()
+  expect(identity.locator('.hero-since')).to_have_text('SINCE 2027 / SEOUL')
+  expect(identity.locator('.hero-affiliation-name')).to_have_text('상명대학교 경영학부 기업재무분석 학회')
+  assert x.evaluate("""()=>{const n=document.querySelector('.hero-affiliation-name'),r=document.createRange();r.selectNodeContents(n);return getComputedStyle(n).whiteSpace==='nowrap'&&r.getClientRects().length===1&&r.getBoundingClientRect().left>=0&&r.getBoundingClientRect().right<=innerWidth+1}""")
+  for i in [1,2,0]:
+   x.evaluate("(i)=>document.querySelectorAll('.hero-controls button')[i].click()",i)
+   expect(x.locator('.hero-controls button').nth(i)).to_have_attribute('aria-pressed','true')
+   expect(identity).to_be_visible()
+   assert identity.bounding_box()['x']+identity.bounding_box()['width']<=width+1
+   assert x.evaluate("""()=>{const a=document.querySelector('.hero-affiliation'),top=document.querySelector('.hero-top'),r=a.getBoundingClientRect(),t=top.getBoundingClientRect();return Math.abs(r.right-t.right)<2&&getComputedStyle(a).textAlign==='right'}""")
+   assert x.evaluate("""()=>{const a=document.querySelector('.hero-affiliation').getBoundingClientRect(),b=document.querySelector('#heroCopy').getBoundingClientRect();return a.bottom<=b.top+1}""")
+  assert x.evaluate("document.querySelector('.hero-affiliation').closest('#heroCopy')===null")
+  assert x.evaluate("getComputedStyle(document.querySelector('.smu-mark-footer')).borderRadius==='0px'")
+  x.context.close()
+ ok('academic identity fixed across slides; 360/390/1440px and square footer emblem')
  browser.close()
 server.shutdown();print(f'{checks} browser scenarios passed; live Auth/RLS/Storage NOT exercised.')

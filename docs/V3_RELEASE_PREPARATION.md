@@ -40,3 +40,7 @@ URLs: https://pchjesus.github.io/sfc-website/ · https://pchjesus.github.io/sfc-
 - Supabase. (n.d.). *Row level security*. https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase. (n.d.). *Storage buckets*. https://supabase.com/docs/guides/storage/buckets/fundamentals
 - pchjesus. (2026, November 28). *Readiness G — R8 Public Reach and RC candidate* [Pull request]. GitHub. https://github.com/pchjesus/sfc-website/pull/21
+
+## 7. 2026-12-01 통합 상태
+- 운영 main `042007dd90a995f1e88fbe83226a77158c166fba`; PR #24 Actions 46671533129, 46671533130 SUCCESS. 기존 PR #22 head `5e59f8ba548e344e7401730dc305ea0736d659ca` CI SUCCESS 및 Codex 코드 리뷰 주요 발견사항 없음; 별도 보안 리뷰 완료 미확인. 새 후보 QA/독립 검토 별도. Pages root/admin/mock 외부 응답 확인 실패(장애 단정 금지).
+- 보고서 미첨부. 운영 DB/계정/권한/파일/API 변경 금지. 코드 검증과 콘텐츠 승인 분리.

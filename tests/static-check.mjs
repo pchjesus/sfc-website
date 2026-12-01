@@ -153,3 +153,20 @@ assert.match(read('js/cms-core.js'),/function renderArticle\(/);
 assert.match(read('js/research-reader.js'),/cms\.renderArticle\(/);
 assert.match(read('js/cms-admin.js'),/cms\.renderArticle\(/);
 console.log('PASS R1 shared article rendering contract');
+
+// Owner-selected photography: retain original first slide, replace only four placements.
+const photoIds=[...publicHtml.matchAll(/class="hero-photo(?: active)?"><img src="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(photoIds.length,3);
+assert.match(photoIds[0],/photo-1486406146926-c627a92ad1ab/);
+assert.match(photoIds[1],/photos\/7693142\//);
+assert.match(photoIds[2],/photos\/7691715\//);
+assert.match(publicHtml,/class="featured-photo"><img src="[^"]*photos\/8068695\//);
+assert.equal((read('css/site.css').match(/photos\/7731374\//g)||[]).length,2,'About photo for desktop and mobile');
+console.log('PASS: owner-selected finance photography; first hero retained');
+
+assert.match(publicHtml,/<div class="hero-affiliation"><span class="hero-since">SINCE 2027 \/ SEOUL<\/span><strong class="hero-affiliation-name">상명대학교 경영학부 기업재무분석 학회<\/strong><\/div>/);
+assert.ok(!publicHtml.includes("INDEPENDENT RESEARCH / SANGMYUNG UNIVERSITY"));
+assert.match(read("css/site.css"),/#home \.hero-top\{justify-content:flex-end/);
+assert.ok(!publicHtml.includes("동아리"),"Public default copy must use 학회");
+assert.match(read("css/site.css"),/\.smu-mark-footer\{border-radius:0!important\}/);
+console.log("PASS: academic identity, consistent public terminology and square footer emblem");

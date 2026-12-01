@@ -253,3 +253,10 @@ Page 600ms; Recruitment 640ms; reveal 880ms; mask 1050ms; reflow and disclosure 
 ## v2.3.3 — Fine pacing adjustment
 
 Previous v2.3.2 GitHub Actions run 45635951984 completed successfully (static and Chromium). The previously failing CTA hover test passed after its fix. Page 520ms, Recruitment 570ms, content reveal 780ms, mask 950ms, list reflow/disclosure 550ms, photo fade 1350ms, dialog 410/300ms, hover 240ms. Preserve direction-independent motion, CTA, DOM identity and reduced motion. Updated timing assertions; new CI result must be verified separately. No content or database changes.
+
+
+## Photography candidate (separate review branch)
+User-selected second hero Pexels 7693142, third 7691715, Selected work 8068695, About 7731374 desktop/mobile. First hero and OG remain the original Unsplash 1486406146926-c627a92ad1ab. No motion, layout, CMS or permission logic changes. Review actual photo visibility, cropping and contrast with network enabled; mocked browser runs block external photography, so cannot certify image rendering. See docs/PHOTO_REVIEW.md. Do not merge until owner approval.
+
+## 2026-12-01 — Academic identity / preflight integration
+Main `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24) retains PR #23 photography. Final runs 46671533129 and 46671533130 SUCCESS. PR #22 previous head `5e59f8ba548e344e7401730dc305ea0736d659ca` had successful CI and Codex code review without findings; independent security review not confirmed. Integration QA and separate review pending. Actual Pages HTTP and live JWT/RLS/Storage NOT VERIFIED; no main merge or DB change before owner approval.
