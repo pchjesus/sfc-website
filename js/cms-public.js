@@ -29,19 +29,24 @@
     link.append(kind,h,p,date);
     return link;
   }
+  // Retain the approved photograph/layout while linking the first actual report.
+  const featuredHome=document.querySelector(".featured-work");
+  const featuredSelectors=[".featured-copy .eyebrow",".featured-copy h3",".featured-copy p",".featured-copy .line-link"];
+  const featuredDefaults=featuredHome?{href:featuredHome.getAttribute("href"),label:featuredHome.getAttribute("aria-label"),text:featuredSelectors.map(selector=>featuredHome.querySelector(selector)?.textContent||"")}:null;
   function renderHome(){
-    const list=posts.filter(x=>x.kind==="research").slice(0,3);
-    const home=$("homeLiveResearch");
-    if(!home)return;
-    home.replaceChildren();
-    const hasResearch=list.length>0;
-    const featured=document.querySelector(".featured-work"),demos=$("homeWorks");
-    if(featured)featured.hidden=hasResearch;
-    if(demos)demos.hidden=hasResearch;
-    home.hidden=!hasResearch;
-    if(!hasResearch)return;
+    const list=posts.filter(x=>x.kind==="research").slice(0,3),home=$("homeLiveResearch"),demos=$("homeWorks");
+    if(!home)return;home.replaceChildren();
+    const first=list[0];if(demos)demos.hidden=Boolean(first);
+    if(featuredHome&&featuredDefaults){
+      featuredHome.hidden=false;
+      featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
+      featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
+      const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;
+      featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
+    }
+    home.hidden=list.length<=1;if(home.hidden)return;
     const wrap=element("div","cms-live-list");
-    list.forEach((p,i)=>{const el=card(p,true);el.dataset.motion="rise";el.dataset.motionDelay=String(i*45);wrap.append(el);});
+    list.slice(1).forEach((post,i)=>{const el=card(post,true);el.dataset.motion="rise";el.dataset.motionDelay=String(i*45);wrap.append(el);});
     home.append(wrap);
   }
   function renderHomeUpdates(){

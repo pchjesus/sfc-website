@@ -66,3 +66,9 @@
 .rich-editor-validation{padding:14px;border-left:3px solid #b96d51;background:#fff7f3;margin-bottom:20px}
 .rich-editor-validation button{display:block;border:0;background:none;color:#803e2c;text-align:left;line-height:1.7;padding:6px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){.rich-editor-dialog{padding:16px}.rich-editor-dialog .secondary{font-size:12px;padding:10px}.rich-editor-grid table{min-width:490px}}
+
+/* Long author labels/decimals wrap within the Reader, never outside the page. */
+.sfc-rich-bar-row{min-width:0}
+.sfc-rich-bar-label,.sfc-rich-bar-value,.sfc-rich-bar-detail,.sfc-rich-metric dt,.sfc-rich-metric small{min-width:0;overflow-wrap:anywhere}
+.sfc-rich-table td{overflow-wrap:anywhere}
+#archiveToolsToggle{margin:0 0 16px;min-height:44px}
