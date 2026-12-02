@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SFC Research Harness | Synthetic preview</title>
+<link rel="stylesheet" href="../../css/research-rich.css">
+<style>
+:root{--ink:#172d41;--paper:#fafbfa;--line:#dce2e4;--muted:#687f8a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 "DM Sans","Noto Sans KR",system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,5vw,74px);background:#fff}
+.logo{font-size:26px;font-weight:700;letter-spacing:-.07em}header small{font-size:10px;letter-spacing:.11em;color:var(--muted)}
+main{max-width:1160px;margin:0 auto;padding:42px clamp(20px,5vw,74px) 100px}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:#b5684e;font-weight:700}.explain{color:#6a7e8a;max-width:720px}
+.switch{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 32px}
+.switch button{background:white;border:1px solid #bdcbcf;padding:12px 16px;min-height:44px;color:#2d495c;font:inherit;font-size:13px;cursor:pointer}
+.switch button[aria-pressed=true]{background:#18384f;color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:clamp(20px,5vw,70px)}
+h1{font-size:clamp(27px,4vw,49px);line-height:1.2;letter-spacing:-.05em;font-weight:500;margin:10px 0 15px}
+.deck{font-size:16px;color:#637886;margin-bottom:30px;line-height:1.85}
+.article{min-width:0}.article h2{font-size:26px;font-weight:500;margin:36px 0 12px}.article h3{font-size:20px;font-weight:500;margin:30px 0 11px}
+.article p{white-space:pre-line;color:#425969;line-height:1.9}
+aside.meta{font-size:12px;color:#72858e;border-top:1px solid var(--line);padding-top:18px}
+.flag{display:block;background:#f0ece6;color:#725d4d;padding:10px 12px;font-size:11px;margin-bottom:12px}
+footer{border-top:1px solid var(--line);padding:28px;color:#758791;font-size:11px}
+button:focus-visible,.article :focus-visible{outline:2px solid #b4684a;outline-offset:3px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside.meta{order:-1}main{padding-top:26px}}
+</style>
+</head>
+<body>
+<header><span class="logo">SFC<span style="color:#62879e">.</span></span><small>RESEARCH HARNESS / TEST ONLY</small></header>
+<main>
+<div class="eyebrow">SYNTHETIC PREVIEW · NOT AN OFFICIAL PUBLICATION</div>
+<h1 id="sampleTitle">연구 아티클 미리보기</h1>
+<p id="sampleDeck" class="deck">모의 연구 데이터로 렌더러의 범용성을 확인합니다.</p>
+<p class="explain">이 페이지의 연구 제목·회사·수치는 모두 합성 테스트 자료입니다. 실제 연구보고서와 운영 DB는 연결하지 않습니다.</p>
+<div class="switch" role="group" aria-label="모의 연구 유형 선택">
+<button id="finance" type="button" aria-pressed="true">정량 · 기업분석</button>
+<button id="qualitative" type="button" aria-pressed="false">정성 · 인터뷰분석</button>
+</div>
+<div class="layout">
+<article id="article" class="article" aria-live="polite"></article>
+<aside class="meta"><span class="flag">DEMO / GENERATED FIXTURE</span><p>이 화면은 새로운 콘텐츠 표현 모듈을 검토하는 독립 페이지입니다.</p><p>공개 홈페이지, 실제 관리자 계정, Supabase 및 외부 API와 연결되지 않습니다.</p></aside>
+</div>
+</main><footer>© SFC · RESEARCH UI EXPERIMENT · NOINDEX / NETWORK DISABLED</footer>
+<script src="../../js/research-rich.js"></script>
+<script>
+"use strict";
+const finance=[
+"# 연구 질문",
+"TEST A와 TEST B의 할인율 민감도는 어떻게 다른가? 아래의 회사와 수치는 전부 합성 예시다.",
+":::metrics 핵심 가정",
+"기준 할인율 | 6.20% | 합성 예시",
+"분석 기업 | 2개 | TEST A · TEST B",
+":::end",
+"## 비교 결과",
+"| 항목 | TEST A | TEST B |",
+"|---|---:|---:|",
+"| 분석기간 | 5년 | 3년 |",
+"| 합성 민감도 | -14.3 | -6.7 |",
+":::bars 금리 변화에 대한 모의 반응",
+"TEST A | -14.3 | 합성 수치",
+"TEST B | -6.7 | 합성 수치",
+"비교지표 | 3.2 | 합성 수치",
+":::end",
+":::note 해석 시 유의",
+"그래프 수치는 테스트용이며 실제 기업가치나 주가, 투자 판단에 사용해서는 안 됩니다.",
+":::end",
+"## 결론",
+"독립적으로 검증한 연구가 아니라 웹 표현 방식을 확인하는 모의 원고입니다.",
+"### 참고자료",
+"- TEST ONLY / 실제 참고문헌 없음"
+].join("\n");
+const qualitative=[
+"# 연구 질문",
+"지역 독립서점 이용 경험에서 사람들이 중요하게 느끼는 요소는 무엇인가? 아래 내용은 연구 방법을 표현하기 위한 가상 테스트 문서다.",
+"## 연구 방법",
+"실제 인터뷰를 실시하지 않은 합성 예시로, 정량 그래프를 사용하지 않고 설명·인용·분류표로 구성한다.",
+"> 이 공간은 참여자 발언의 원문 인용처럼 표시될 수 있으나 지금은 가상의 문장입니다.",
+"## 주제별 정리",
+"| 주제 | 코딩 예시 | 해석 상태 |",
+"| --- | --- | --- |",
+"| 접근성 | 이동 편의 | 검토 필요 |",
+"| 경험 | 공간 분위기 | 검토 필요 |",
+":::note 해석 범위",
+"질적 연구의 사례를 제시할 때 실제 발언·관찰·해석을 구분하고 원문 동의를 확인해야 합니다.",
+":::end",
+"## 결론과 후속 과제",
+"정성적 자료는 필요하지 않은 KPI나 차트를 강제로 생성하지 않아야 합니다.",
+"1. 원문 근거 확인",
+"2. 연구자 해석과 AI 제안 분리",
+"3. 독자 대상 설명 정리",
+"### 참고자료",
+"- TEST ONLY / 실제 참고문헌 없음"
+].join("\n");
+const samples={
+finance:{title:"할인율 변화와 기업가치 민감도",deck:"가상의 두 기업을 비교하는 정량 연구 표현 예시. 표, 핵심 수치, 가로 막대그래프를 선택적으로 사용합니다.",body:finance},
+qualitative:{title:"독립서점 이용 경험에 관한 탐색적 연구",deck:"정성적 연구 표현 예시. 핵심 수치를 억지로 만들지 않고 인용·주제표·한계를 중심으로 배치합니다.",body:qualitative}
+};
+function show(name){
+const sample=samples[name];
+document.getElementById("sampleTitle").textContent=sample.title;
+document.getElementById("sampleDeck").textContent=sample.deck;
+window.SFC_RESEARCH_RICH.render(document.getElementById("article"),sample.body);
+for(const key of Object.keys(samples))document.getElementById(key).setAttribute("aria-pressed",String(key===name));
+}
+for(const name of Object.keys(samples))document.getElementById(name).addEventListener("click",()=>show(name));
+show("finance");
+</script>
+</body>
+</html>
