@@ -57,3 +57,16 @@ First real research report received for private content review. [RH-A–RH-F exe
 ## 2026-12-03 — Research Harness 실행 로드맵 편입 (문서 변경)
 
 [RH-A~RH-F](RESEARCH_HARNESS_V3_PLAN.md) 로드맵을 공식 문서에 추가한다. Research Harness 기능 구현은 별도 브랜치 `feature/research-harness-v3-pilot` / draft PR #27에 있으며, 이 문서 PR은 **실행 코드·운영 데이터·계정·실제 콘텐츠 발행을 변경하지 않는다**. RH-A QA 결과와 정식 발행 보안 게이트는 독립적으로 기록한다. 기존 R0~R8 완료 기준선은 그대로 유지한다.
+
+
+## 2026-12-03 RH-A–RH-F candidate (feature branches only)
+
+The current task separately authorizes RH-A–RH-F development and Draft PRs, while
+main merge, actual report release, Pages deployment and production mutations stay
+prohibited. See [execution/QA evidence](RESEARCH_HARNESS_QA.md) and its explicit
+NOT RUN gates. #27 stabilizes the pilot; #30 adds conversion/component editing;
+#31 refines Reader/Research/Home; dependent Draft #32 (RH-E/F) provides six synthetic
+research forms and aggregate QA. This section describes a review candidate, **not
+features delivered to main**. Operating main was rechecked at `9a15a1f`; real
+source comparison and live Auth/RLS/Storage/security remain open. H/PERF tracks
+have not been started by this feature work; the local RH-F comparison is not PERF0.

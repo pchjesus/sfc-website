@@ -138,6 +138,8 @@
       button.hidden=doc.getElementById("postKind").value!=="research";
       validation.replaceChildren();validation.hidden=!allowed()&&!field.value;
       if(doc.getElementById("postKind").value!=="research"){validation.hidden=true;return;}
+      button.disabled=!rich();
+      if(!rich()){validation.hidden=false;validation.textContent="연구 본문 검증기를 불러오지 못했습니다. 입력은 유지되며 발행은 차단됩니다.";return;}
       const parsed=rich().parse(field.value);validation.hidden=parsed.ok;
       for(const issue of parsed.diagnostics){const b=action("","본문 "+issue.line+"~"+issue.endLine+"행: "+issue.message,()=>{field.focus();const from=field.value.split("\n").slice(0,issue.line-1).join("\n").length+(issue.line>1?1:0);field.setSelectionRange(from,from);});validation.append(b);}
     }

@@ -859,6 +859,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
    q.then=(resolve,reject)=>(async()=>{
     if(q.op!=='select'){
      m.calls.push(clone(q));
+     if(m.writeBarrier)await m.writeBarrier; // Tests explicitly release pending writes; no timing window.
      if(table==='cms_developers'||!['admin','developer'].includes(m.mode))return {data:null,error:{message:'mock permission denied'}};
      if(table==='cms_admins'){
        if(q.op==='insert'){if(m.admins.length>=3||q.payload.email==='developer@example.invalid'||m.admins.some(a=>a.email===q.payload.email))return {data:null,error:{message:'mock membership constraint'}};const saved={user_id:'mock-admin-'+m.calls.length,email:q.payload.email,created_at:new Date().toISOString()};m.admins.push(saved);return {data:clone(saved),error:null};}
@@ -1400,6 +1401,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       button.hidden=doc.getElementById("postKind").value!=="research";
       validation.replaceChildren();validation.hidden=!allowed()&&!field.value;
       if(doc.getElementById("postKind").value!=="research"){validation.hidden=true;return;}
+      button.disabled=!rich();
+      if(!rich()){validation.hidden=false;validation.textContent="연구 본문 검증기를 불러오지 못했습니다. 입력은 유지되며 발행은 차단됩니다.";return;}
       const parsed=rich().parse(field.value);validation.hidden=parsed.ok;
       for(const issue of parsed.diagnostics){const b=action("","본문 "+issue.line+"~"+issue.endLine+"행: "+issue.message,()=>{field.focus();const from=field.value.split("\n").slice(0,issue.line-1).join("\n").length+(issue.line>1?1:0);field.setSelectionRange(from,from);});validation.append(b);}
     }
@@ -1745,7 +1748,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(restore&&(!current?.deleted_at||current.status!=="published"||dirty||hasPending()))throw Error("복구할 공개 글을 다시 확인하세요.");
     const draft=readPost(), image=$("postCoverFile").files[0],pdf=$("postPdfFile").files[0],names=fileNames();
     if(draft.title.length<3||!draft.body)throw Error("제목은 최소 3자, 본문은 1자 이상 입력해야 합니다.");
-    if(draft.kind==="research"&&window.SFC_RESEARCH_RICH){
+    if(draft.kind==="research"){
+      if(!window.SFC_RESEARCH_RICH)throw Error("연구 본문 검증기를 불러오지 못했습니다. 다시 연결한 후 검수해 주세요.");
       const review=window.SFC_RESEARCH_RICH.parse(draft.body);
       if(review.issues.length)throw Error("연구 본문 형식 오류 "+review.issues.length+"건: "+review.issues[0]+" 미리보기에서 전체 오류를 확인하고 수정해 주세요.");
     }

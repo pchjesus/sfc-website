@@ -21,6 +21,11 @@ def ok(name):
     count+=1
     print('PASS',name)
 
+def hold(page):
+    page.evaluate('()=>{mock.delay=0;mock.writeBarrier=new Promise(resolve=>mock.releaseWrite=resolve);}')
+def release(page):
+    page.evaluate('mock.writeBarrier=null;mock.releaseWrite()')
+
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,executable_path=shutil.which('chromium') or None,args=['--no-sandbox'])
@@ -54,20 +59,21 @@ try:
         expect(page.locator('#recruitTitle')).to_have_value('unsaved recruitment')
         ok('site/recruitment unsaved form data survives cross-pane async refetch')
 
-        page.evaluate('mock.delay=360')
+        hold(page)
         page.locator('#recruitForm button[type="submit"]').click()
         expect(page.locator('#recruitForm')).to_have_attribute('aria-busy','true')
         assert page.locator('#recruitForm').evaluate('e=>e.inert')
-        page.wait_for_timeout(520)
+        release(page)
         expect(page.locator('#recruitForm')).to_have_attribute('aria-busy','false')
         assert page.evaluate("mock.settings.find(x=>x.key==='recruitment').value.title")=='unsaved recruitment'
         ok('recruitment write locks form until server completion and persists real payload')
 
         page.locator('[data-pane="site"]').click()
         page.locator('#siteHeroDescription').fill('saved hero')
+        hold(page)
         page.locator('#siteForm button[type="submit"]').click()
         expect(page.locator('#siteForm')).to_have_attribute('aria-busy','true')
-        page.wait_for_timeout(520)
+        release(page)
         expect(page.locator('#siteForm')).to_have_attribute('aria-busy','false')
         assert page.evaluate("mock.settings.find(x=>x.key==='site').value.hero_description")=='saved hero'
         ok('site settings save writes versioned row')
@@ -89,12 +95,12 @@ try:
         # People/Activities forms cannot be reselected/rewritten during async writes.
         page.locator('[data-pane="people"]').click()
         page.locator('#personName').fill('Mock Test Person')
-        page.evaluate('mock.delay=360')
+        hold(page)
         page.locator('#peopleForm button[type="submit"]').click()
         expect(page.locator('#peopleForm')).to_have_attribute('aria-busy','true')
         page.locator('#newPerson').click()
         expect(page.locator('#personName')).to_have_value('Mock Test Person')
-        page.wait_for_timeout(520)
+        release(page)
         expect(page.locator('#peopleForm')).to_have_attribute('aria-busy','false')
         assert page.evaluate("mock.people.some(p=>p.name==='Mock Test Person')")
         ok('People save prevents new-item selection from erasing in-flight edits')
@@ -113,13 +119,13 @@ try:
 
         # Codex P1 regression: deletion must also lock the form and external
         # new/edit actions until the asynchronous delete has settled.
-        page.evaluate('mock.delay=380')
+        hold(page)
         page.locator('#peopleList button').filter(has_text='삭제').first.click()
         expect(page.locator('#peopleForm')).to_have_attribute('aria-busy','true')
         assert page.locator('#peopleForm').evaluate('e=>e.inert')
         page.locator('#newPerson').click()
         expect(page.locator('#peopleForm')).to_have_attribute('aria-busy','true')
-        page.wait_for_timeout(550)
+        release(page)
         expect(page.locator('#peopleForm')).to_have_attribute('aria-busy','false')
         assert not page.evaluate("mock.people.some(p=>p.name==='Mock Test Person')")
         ok('Codex P1: People deletion locks editor and external actions until completion')
@@ -127,11 +133,12 @@ try:
         page.locator('[data-pane="sessions"]').click()
         page.locator('#sessionWeek').fill('W01')
         page.locator('#sessionTitle').fill('Mock Test Lesson')
+        hold(page)
         page.locator('#sessionForm button[type="submit"]').click()
         expect(page.locator('#sessionForm')).to_have_attribute('aria-busy','true')
         page.locator('#newSession').click()
         expect(page.locator('#sessionTitle')).to_have_value('Mock Test Lesson')
-        page.wait_for_timeout(520)
+        release(page)
         expect(page.locator('#sessionForm')).to_have_attribute('aria-busy','false')
         assert page.evaluate("mock.sessions.some(p=>p.title==='Mock Test Lesson')")
         ok('Activities save prevents new-row selection from erasing in-flight edits')
@@ -148,12 +155,13 @@ try:
         expect(page.locator('#sessionTitle')).to_have_value('')
         ok('unsaved Activities editor rejects new and edit navigation until explicitly confirmed')
 
+        hold(page)
         page.locator('#sessionsList button').filter(has_text='삭제').first.click()
         expect(page.locator('#sessionForm')).to_have_attribute('aria-busy','true')
         assert page.locator('#sessionForm').evaluate('e=>e.inert')
         page.locator('#newSession').click()
         expect(page.locator('#sessionForm')).to_have_attribute('aria-busy','true')
-        page.wait_for_timeout(550)
+        release(page)
         expect(page.locator('#sessionForm')).to_have_attribute('aria-busy','false')
         assert not page.evaluate("mock.sessions.some(p=>p.title==='Mock Test Lesson')")
         ok('Codex P1: Activities deletion locks editor and external actions until completion')

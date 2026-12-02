@@ -76,3 +76,14 @@ H0~H4 Ownership & Handover, PERF0~PERF4 Performance & Efficiency는 **별도 승
 ## 최종 수용 기준
 
 운영진이 다양한 연구를 **외부 AI 분석/JSON 가져오기 → 원문 대조 → 웹 편집/표·그래프 추가 → 실제 Reader와 동일한 미리보기 → 안전한 임시저장 → 최종 검수 → 명시적으로 승인한 발행 → 선택적 PDF 열람**의 순서로 처리하고, 정보의 무단 변경·수치 누락·미승인 공개가 발생하지 않아야 한다.
+
+
+## 2026-12-03 feature-stack execution update
+
+The attached task instruction authorizes sequential RH-A–RH-F implementation and
+Draft PRs without stage-by-stage confirmation. Main feature merge, operating Pages,
+real source publication and production changes remain prohibited. Review the
+[stage evidence, tests, raw lab samples and remaining gates](RESEARCH_HARNESS_QA.md).
+Existing #27 is RH-A, #30 is RH-B/C (base pilot), #31 is RH-D (base BC); final
+RH-E/F Draft #32 stacks above D. Original report reconciliation is NOT RUN because the source
+is unavailable here; six wholly synthetic research forms are tested instead.

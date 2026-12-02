@@ -1,0 +1,431 @@
+{
+  "baseline": "282c84c7933bff787564bb636969aed00c9bb414",
+  "candidate": "61ba12ff7a9004d514c187e199b36bb1d3347a95",
+  "limits": "Synthetic local DCL/parse lab only. No external photos/fonts, field LCP/INP, CPU throttling or live backend. Not formal PERF0.",
+  "navigation": [
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            313.2,
+            245.8,
+            173.9
+          ],
+          "median": 245.8,
+          "min": 173.9,
+          "max": 313.2
+        },
+        "repeat_context": {
+          "samples": [
+            133.9,
+            124.4,
+            103.2
+          ],
+          "median": 124.4,
+          "min": 103.2,
+          "max": 133.9
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            205.5,
+            215.5,
+            223.8
+          ],
+          "median": 215.5,
+          "min": 205.5,
+          "max": 223.8
+        },
+        "repeat_context": {
+          "samples": [
+            121.1,
+            125.6,
+            113.8
+          ],
+          "median": 121.1,
+          "min": 113.8,
+          "max": 125.6
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            103.8,
+            106.5,
+            102.2
+          ],
+          "median": 103.8,
+          "min": 102.2,
+          "max": 106.5
+        },
+        "repeat_context": {
+          "samples": [
+            73.2,
+            57.2,
+            59.7
+          ],
+          "median": 59.7,
+          "min": 57.2,
+          "max": 73.2
+        }
+      },
+      "local_decoded_bytes_median": 215610.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            217.7,
+            219,
+            201.9
+          ],
+          "median": 217.7,
+          "min": 201.9,
+          "max": 219
+        },
+        "repeat_context": {
+          "samples": [
+            109.1,
+            108,
+            132
+          ],
+          "median": 109.1,
+          "min": 108,
+          "max": 132
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            199.5,
+            186.6,
+            203.9
+          ],
+          "median": 199.5,
+          "min": 186.6,
+          "max": 203.9
+        },
+        "repeat_context": {
+          "samples": [
+            112.8,
+            96.3,
+            101.1
+          ],
+          "median": 101.1,
+          "min": 96.3,
+          "max": 112.8
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            117.5,
+            117.7,
+            176.5
+          ],
+          "median": 117.7,
+          "min": 117.5,
+          "max": 176.5
+        },
+        "repeat_context": {
+          "samples": [
+            73.3,
+            55.1,
+            69.7
+          ],
+          "median": 69.7,
+          "min": 55.1,
+          "max": 73.3
+        }
+      },
+      "local_decoded_bytes_median": 215610.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            181.4,
+            173.1,
+            171.5
+          ],
+          "median": 173.1,
+          "min": 171.5,
+          "max": 181.4
+        },
+        "repeat_context": {
+          "samples": [
+            117.9,
+            99.1,
+            96.9
+          ],
+          "median": 99.1,
+          "min": 96.9,
+          "max": 117.9
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            152,
+            247.4,
+            179.4
+          ],
+          "median": 179.4,
+          "min": 152,
+          "max": 247.4
+        },
+        "repeat_context": {
+          "samples": [
+            102.8,
+            96.9,
+            112
+          ],
+          "median": 102.8,
+          "min": 96.9,
+          "max": 112
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            121.6,
+            105.4,
+            108.7
+          ],
+          "median": 108.7,
+          "min": 105.4,
+          "max": 121.6
+        },
+        "repeat_context": {
+          "samples": [
+            56.9,
+            68,
+            114.9
+          ],
+          "median": 68,
+          "min": 56.9,
+          "max": 114.9
+        }
+      },
+      "local_decoded_bytes_median": 232763.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            252.7,
+            230.7,
+            188.2
+          ],
+          "median": 230.7,
+          "min": 188.2,
+          "max": 252.7
+        },
+        "repeat_context": {
+          "samples": [
+            139.1,
+            116.6,
+            92.4
+          ],
+          "median": 116.6,
+          "min": 92.4,
+          "max": 139.1
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            188.5,
+            188.3,
+            208.2
+          ],
+          "median": 188.5,
+          "min": 188.3,
+          "max": 208.2
+        },
+        "repeat_context": {
+          "samples": [
+            105.4,
+            123.8,
+            99.4
+          ],
+          "median": 105.4,
+          "min": 99.4,
+          "max": 123.8
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            116.5,
+            105.3,
+            124.8
+          ],
+          "median": 116.5,
+          "min": 105.3,
+          "max": 124.8
+        },
+        "repeat_context": {
+          "samples": [
+            79.5,
+            87.2,
+            72.6
+          ],
+          "median": 79.5,
+          "min": 72.6,
+          "max": 87.2
+        }
+      },
+      "local_decoded_bytes_median": 232763.0
+    }
+  ],
+  "components": [
+    {
+      "revision": "RH-A",
+      "table_rows": 1,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.2000000001862645,
+        0.19999999972060323,
+        0.09999999962747097,
+        0.10000000009313226,
+        0.2999999998137355
+      ],
+      "median": 0.19999999972060323
+    },
+    {
+      "revision": "RH-A",
+      "table_rows": 60,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1,
+        0.6000000000931323,
+        0.6000000000931323,
+        0.6000000000931323,
+        1
+      ],
+      "median": 0.6000000000931323
+    },
+    {
+      "revision": "candidate",
+      "table_rows": 1,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.599999999627471,
+        0.20000000018626451,
+        0.09999999962747097,
+        0.19999999972060323,
+        0.20000000018626451
+      ],
+      "median": 0.20000000018626451
+    },
+    {
+      "revision": "candidate",
+      "table_rows": 60,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.1000000000931323,
+        0.7000000001862645,
+        0.6000000000931323,
+        0.6999999997206032,
+        0.7999999998137355
+      ],
+      "median": 0.7000000001862645
+    }
+  ],
+  "application_sha256": {
+    "admin.html": "2dedba1f1c8b9b837dfb9ee6c321bf75fb73abd1a2953c9e41cb04b22eb56d85",
+    "css/about-preview.css": "92376b806d436f6c82da2b6d331030ca11d9ad86cce2fd561698155433782962",
+    "css/cms-public.css": "4eb3c20f7c37fe7dbd9deed9b3ad3e8433e19606b53e24d02027e96b94d88b03",
+    "css/cms.css": "a7efa9b72e02928163cd50d54df40d77c74cdb0f83dd88854f6ad344d20aca6b",
+    "css/editorial.css": "87a44021e947559f7218b31622c8e185ba6607b89830f60cd3a7461376fd3c30",
+    "css/integrated.css": "c6a7651fb52a1b5da9855e538c0f273e9232f3862d50a3ee8201982d5ed8768a",
+    "css/motion.css": "d30aa5ffaabedd105aecc87c3a9504c4a5a8d453b664ef88d0e65057c4f1a173",
+    "css/people-recruitment.css": "6cc1360bd5a4a2d1ad194089216b1cc97514693b511a0a22751a102e7c0407da",
+    "css/research-rich.css": "edfddd2a0317857b0c5ef7941b13ed2cc83b7b404707b3e4e1f673e4ea34a5c5",
+    "css/site.css": "095718bf241533495a4c08d19e94e5c9e90a44cec4b2a0b390e777ad94399484",
+    "css/v2.7-review.css": "4b1b1f10ee6104816dbdf509f52cf3fb674c5fddf0a2d872a0375c001c477cf6",
+    "css/v2.8-cinematic.css": "9a78197b077c805252822513e77a7b8a3a8dac2b811ed3b0ce8aadd74bc50179",
+    "css/v2.8-motion.css": "8caed67d4395be4d93a7bca5f50ace556a0516d9dba876c1a9af6d6c429eb449",
+    "index.html": "b854b1cc061b5825a5ddf6b4987d3695b9ff472871de6acd82d0205e9a2ecdea",
+    "js/about-experience.js": "e5b40dede77a54b63f0bc24b0517dce9ac91bf50ee2de35feaa9f8be25e35173",
+    "js/cms-admin.js": "1da81e0b71254ec1d5aa9304b4cf81c03d16ed5f3e2067414614f8108639c152",
+    "js/cms-backup.js": "75b78656efd525c88000bf1658e81b1e10a1ffc06e58047e3b0a36f86303e874",
+    "js/cms-config.js": "f702305ec09834d5f7c37608bfaa919986c293fcf3e2d5ce67864475d30b517e",
+    "js/cms-core.js": "2b7d736e3bd6fcd556ee68de46ae16157980a2c99b4a66952e44631021d75ac3",
+    "js/cms-public.js": "059ea476d6ef10145500be6cf779d2a4cdbcfb3fc146fe1a0b3c1d6daceca0aa",
+    "js/cms-studio.js": "9da3acfa3db5fad91f640dafe5644cb9875199d8bea407b47771d20c77f6d39c",
+    "js/motion.js": "d6577c67f56d449a7b62a434b89511f86492448be06d4ea260177e7e0d347864",
+    "js/people-recruitment.js": "152aaa93529fb9069f0d8ab039275f081bee115f7587be21d7f9af04dd8aaee6",
+    "js/research-editor.js": "466ae7662fd3ae056cead7f62ba87f0afa54d8f8075b2eeb60ce5c3eddee9a99",
+    "js/research-importer.js": "d72c2613cfa00fe57f9ad7b9b8a8fd37eb7c15ab7ef799a694e850591f9b3491",
+    "js/research-logic.js": "49a6fb54f98cb0ae9d4d233e2b35c69c6570f220579c7e183f0b16acbd798341",
+    "js/research-platform.js": "69afa96be9fb0578aad37c702300cec35d1e7f3380927336d6ed84ec388974aa",
+    "js/research-reader.js": "251e658c49b62d248b6babf5fefd46ba0b5a061424165189394ee8c9351a6733",
+    "js/research-rich.js": "f87976d4705a97537899634b3f1c19f412e9c87c895482aacdc3f806f101f3c3",
+    "js/site.js": "d2e544bf49e74d2c04fb0c42733c251305b087934ed4fcf0952873758085a208",
+    "js/v2.8-motion.js": "624c5462d857a792f771e4a051b79c10d737485d9f22cfbae9041beef3f4d5ac",
+    "js/visual-story.js": "780d1eb3d43aeb66e8e5bfb58b1e9a15a9dd4e94297d0fec4072cafb7330eb7c"
+  }
+}
