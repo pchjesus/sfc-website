@@ -1,0 +1,52 @@
+# SFC — Performance & Efficiency (PERF0–PERF4)
+
+2026-12-02 KST · 소유자 승인: 계획 및 문서 main 반영만. **PERF0~PERF4 모두 NOT STARTED.** 실제 연구보고서 수령 또는 12월 9일 boyacto 개발자 자문 후 실행 범위를 재확정한다. 사전 소스 인벤토리는 계획 근거일 뿐 PERF0 완료가 아니다. 현 디자인·코드·호스팅·DB 유지. [v3.x 로드맵](V3_ROADMAP.md) · [기준선](CURRENT_BASELINE.md) · [이관 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md).
+
+## 1. 목표 및 범위
+기존 R8/v3.4 성능·접근성 목표를 구체화하고 증거에 따라 필요한 부분만 앞당긴다. 디자인 전면 재설계, 일괄 모션 삭제, 파일 수/줄 수 감소 자체, 무조건적인 번들링/프레임워크 전환은 목표가 아니다. 기존 7탭·브랜드 사진·서체·모바일 레이아웃·모션·Studio 저장/권한·공개 콘텐츠 안전성 유지. 파일·함수의 실제 사용 경로와 실패 상태까지 확인한 후 변경한다. RI/H/기존 v3.x와 중복 구현 금지.
+
+## 2. 예비 소스 인벤토리 (2026-12-02)
+소스 기준 SHA c919af047004df161c1ca13c20f65714d5251d78 (PR #25). Git tree blob size 및 HTML 참조를 근거로 집계. UTF-8 비압축 원본 bytes, 외부 리소스/네트워크 응답/이미지/SDK 제외. 실제 전송 크기·요청 수·병목 확정값이 아니다.
+
+| 대상 | HTML bytes | CSS 파일/bytes | JS 파일/bytes | 합계 bytes |
+|---|---:|---:|---:|---:|
+| 공개 index.html | 35,435 | 9 / 134,513 | 12 / 130,257 | 300,205 (293.2 KiB) |
+| admin.html | 31,191 | 3 / 52,862 | 6 / 114,115 | 198,168 (193.5 KiB) |
+
+- 이미 구현: 외부 JS defer, 첫 hero fetchpriority high, 후속 이미지 lazy/async, 웹폰트 preconnect/display=swap, 버전 고정 SDK 한 번 로드, 익명/인증 client 분리, 서버 페이지네이션(6개), 목록 metadata/본문 열람 시 조회, PDF 열람 시 src 설정, hero 비활성/화면 밖/숨김 및 reduced-motion 중단. 405행 합성 기능 검증 이력.
+- 점검 후보: hero 1800px, About 배경 1600px 등 모바일 이미지 해상도/외부 CDN; DM Sans/Noto Sans KR 각 4 굵기, SDK 네트워크 비용. 첫 공개 load()에서 게시물 최대 80개/설정/공개 인물/세션 병렬 조회 및 archive connect 추가 조회. archive 산업 목록은 400행 단위 최대 10,000행 스캔과 exact count; 실제 규모별 쿼리 비용 검토. CSS 계층과 JS 초기화/리스너/모션 비용은 미측정이며 중복/미사용을 확정하지 않음.
+- 기존 R8 QA: [READINESS_G_QA.md](READINESS_G_QA.md) synthetic local LCP 236ms, CLS 0; 외부 네트워크 제한 mock, 실제 Lighthouse/field 결과 아님.
+- 미측정: 실제 배포 Lighthouse(모바일/PC), 전송량/압축/요청 수, 전체 상태 Coverage, 저사양 프레임/CPU, 실제 사용자 p75. 외부 실측 증거 확보 전 병목/개선율을 단정하지 않음.
+
+## 3. 단계별 실행 명세
+| 단계 | 예정 시기 | 핵심 작업 | 완료 기준 | 상태 |
+|---|---|---|---|---|
+| PERF0 Performance Audit | 자문 또는 자료 수령 후 승인 | 현재 운영 GitHub Pages baseline, 반복 Lighthouse, HAR/리소스 waterfall, Coverage, 모션 trace, 데이터 요청 및 초기화 분석 | 환경/SHA/URL/도구/샘플별 수치와 병목·미확인 항목·우선순위 보고서, 코드 변경 없음 | NOT STARTED |
+| PERF1 Lightweight Optimization | v3.0 전후 | 측정 근거 있는 반응형 이미지, 압축/크기, 폰트 굵기·subset, 요청 우선순위 및 저위험 지연 로딩 | 동일 조건 전후 이득과 화면 비교, 로딩 실패/후속 hero 전환 포함 회귀 통과 | NOT STARTED |
+| PERF2 Code Efficiency | v3.0~3.2 | CSS cascade/중복 함수·리스너·초기화, 선택적 지연 실행, 모션 trace 근거 렌더링 개선 | 모든 탭/Studio/동적 상태에서 디자인·기능·접근성 유지; 효과 없는 리팩터링 제외 | NOT STARTED |
+| PERF3 Data Scalability | v3.1~3.2 | 초기 조회 범위, 중복 요청, archive count/산업 집계/검색/페이지네이션, Studio 조회 및 대용량 PDF; 필요시 인덱스/쿼리 | 규모별 응답/요청량 및 정확성·공개/권한·충돌 안전 검증; 운영 SQL/인덱스는 별도 승인 | NOT STARTED |
+| PERF4 Performance Governance | v3.4 및 장기 | 측정 스크립트/CI 성능 예산, 회귀 기준, 호스팅 비교, 사용자 지표와 접근성 | 반복 가능한 측정 기록 및 현실적 예산, 실제 데이터와 lab 분리, 비용/개인정보 검토 | NOT STARTED |
+
+우선순위: 실측 기준선 최우선; 이미지/폰트/초기 조회는 잠재효과 높아 우선 진단, CSS/JS 정리 및 모션은 회귀 위험 고려, DB 규모 문제는 자료 증가 시 검증. 효과·난이도·회귀 위험·작업 비용으로 우선순위를 갱신. 수치 개선 약속 없음. v3.0은 출시 차단 문제만 먼저 해결하고 모든 PERF 단계 완료를 요구하지 않는다.
+
+## 4. PERF0 측정 프로토콜 후보 (미실행)
+- 동일 커밋/콘텐츠/브라우저 버전, 테스트 위치·장치/viewport·CPU/network throttling·cold/warm cache·실행 시각 기록. 최소 각 3회(가능하면 5회) 반복, 중앙값/범위 및 이상치 설명; 호스팅·외부 CDN 상태 기록.
+- 공개 Home/직접 hash·query 진입/Research/Reader/PDF/Activities/People/Recruitment/Updates/About 및 Studio 로그인 화면/격리 mock. PC와 모바일 360/390/768/1440px 포함. 실제 로그인/운영 데이터 테스트는 별도 승인, 사용자 비밀/토큰/HAR의 민감 필드 공개 금지.
+- Lighthouse 모바일·데스크톱 LCP/CLS/TBT/Speed Index 및 필요 시 FCP/TTFB; 브라우저 상호작용 trace로 INP 후보/long tasks, FPS, layout/paint/compositing, 전송량/decoded size/요청수/압축·캐시·이미지/폰트/SDK 비용. 로딩, 빠른 탭 전환, 스크롤, 히어로 전환, 저사양/slow network.
+- Coverage는 7탭·반응형 breakpoint·메뉴·모달·hover/focus·오류/빈 데이터·권한·Studio 편집 상태를 모두 방문하고 테스트/정적 참조 검토와 결합. 단일 Home에서 미사용이라는 이유로 삭제 금지.
+- 합성 데이터 0/1/6/15/100/405 및 더 큰 필요 범위에서 조회 수/응답 크기/지연/검색 정합성과 direct link, 취소·비공개/예약/삭제, 실패·복구/오래된 응답 방지 확인. 실제 쿼리 계획/인덱스는 별도 승인된 환경에서 검증. 공개 목록/Reader의 재조회 및 RLS 보안 약화 금지.
+- 실제 Pages 접속 또는 Lighthouse 실패 시 NOT RUN과 사유, 대체 로컬 측정 한계를 기록. field 데이터 부족 시 없음으로 기록; lab 결과를 실제 사용자 결과로 표현하지 않는다.
+
+## 5. 공통 품질 게이트 및 호스팅 연계
+기존 v3.4 목표 유지: 실제 사용자 p75 LCP <= 2.5s, INP <= 200ms, CLS <= 0.1. Lighthouse TBT는 INP와 동일 지표가 아님. 충분한 실제 사용자 표본 전에는 lab 결과를 별도 표시. 기준선 확보 후 성능 예산/회귀 허용범위를 합의하고 불안정한 지표로 CI를 무조건 차단하지 않는다.
+
+H0~H2에서 GitHub Pages 유지와 Cloudflare 등 후보 비교를 검토한다. 동일 소스 SHA/데이터/설정/측정 조건으로 호스팅을 비교하고, 동일 호스팅에서 코드 최적화를 전후 비교한다. 호스팅·도메인·코드·DB를 동시에 변경해 효과를 혼동하지 않는다. 실제 Cloudflare 계정/시험 배포/운영 전환은 별도 승인. H1 주소 독립성 및 H4 runbook과 연계. 사용자에게 인프라 변경이나 새 요금제를 강제하지 않는다.
+
+모든 코드 작업은 별도 브랜치, 작은 변경, 동일 조건 전후 측정, 100개 기존 mock 회귀+신규 테스트, 스크린샷/모션/키보드·모바일 확인, 위험 변경 독립 리뷰, 소유자 검수 및 명시적 main 병합 승인. 효과 미확인·기능/보안 회귀·접근성 악화시 유지/복구. 코드 검증과 실제 운영 계정/자료/DB/배포 변경 승인은 별개. 미승인 원본·비밀·토큰·실제 관리자 HAR를 공개 PR/로그에 저장 금지. 도구 비용·계정·외부 데이터 전송은 별도 승인.
+
+## 6. 참고문헌 (APA 7)
+- Google. (n.d.). *Web Vitals*. https://web.dev/articles/vitals
+- Google. (n.d.). *Core Web Vitals workflows with Google tools*. https://web.dev/articles/vitals-tools
+- Google. (n.d.). *Coverage: Find unused JavaScript and CSS*. https://developer.chrome.com/docs/devtools/coverage
+- pchjesus. (2026). *SFC official website* [Source code]. GitHub. https://github.com/pchjesus/sfc-website/tree/c919af047004df161c1ca13c20f65714d5251d78
+- pchjesus. (2026). *Readiness G—R8/RC*. GitHub. https://github.com/pchjesus/sfc-website/blob/main/docs/READINESS_G_QA.md
