@@ -263,11 +263,7 @@
       if(review.issues.length)throw Error("연구 본문 형식 오류 "+review.issues.length+"건: "+review.issues[0]+" 미리보기에서 전체 오류를 확인하고 수정해 주세요.");
     }
     if(!validUrl($("postCoverUrl").value.trim())||!validUrl($("postAttachmentUrl").value.trim()))throw Error("이미지와 첨부파일 주소는 https:// URL만 허용돼요.");
-    if(draft.kind==="research"&&window.SFC_RESEARCH_RICH){
-        const checked=window.SFC_RESEARCH_RICH.parse(draft.body);
-        if(checked.issues.length)throw Error("연구 본문에서 검토가 필요한 항목: "+checked.issues.slice(0,2).join(" / "));
-      }
-      if(importManual)throw Error("가져온 연구 초안을 먼저 임시저장하고 검수해 주세요.");
+    if(importManual)throw Error("가져온 연구 초안을 먼저 임시저장하고 검수해 주세요.");
     if(blockedRecovery||conflictHold)throw Error("저장 충돌을 먼저 확인해 주세요.");
     if((names.postCoverFile&&!image)||(names.postPdfFile&&!pdf))throw Error("복구된 파일을 재선택하거나 첨부 선택을 취소해 주세요.");
     if(image&&(!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>20*1024*1024))throw Error("대표 이미지 형식과 20MiB 제한을 확인하세요.");

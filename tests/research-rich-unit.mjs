@@ -57,7 +57,9 @@ assert.equal(rich.parse(":::bars broken\nA | no-number\n:::end").issues.length,1
 assert.ok(rich.parse(":::metrics open\nA | 1").issues.length);
 assert.ok(rich.parse("| a | b |\n|---|---|\n| 1 | 2 | 3 |").issues.length);
 const longBody=rich.parse("a".repeat(70000));
-assert.equal(longBody.blocks.length,0);
+assert.equal(longBody.blocks.length,1);
+assert.equal(longBody.blocks[0].text,"a".repeat(70000));
+assert.equal(longBody.source,"a".repeat(70000));
 assert.equal(longBody.ok,false);
 assert.ok(longBody.issues.some(x=>x.includes("50,000")));
 const excessive=[":::metrics",...Array(15).fill("TEST | 1"),":::end"].join("\n");
@@ -87,3 +89,22 @@ const manyColumns=["| "+Array.from({length:9},(_,i)=>"H"+i).join(" | ")+" |","| 
 assert.ok(rich.parse(manyColumns).issues.some(x=>x.includes("열")));
 
 console.log("PASS research-rich: general blocks, bounded data, invalid input, text-only content");
+
+// Precision and malformed content are rejected visibly, never normalized into wrong numbers.
+for(const v of ["NaN","Infinity","1e3","12,34","9007199254740993","0."+"0".repeat(350)+"1"]){
+ const raw=":::bars Precision\nA | "+v+"\n:::end",out=rich.parse(raw);
+ assert.equal(out.ok,false,v);assert.equal(out.blocks[0].text,raw);
+ assert.equal(out.diagnostics[0].line,1);
+}
+for(const v of ["-0.2500","+0.1",".5","0"]){
+ const out=rich.parse(":::bars Values\nA | "+v+"\n:::end");
+ assert.equal(out.ok,true);assert.equal(out.blocks[0].values[0].rawValue,v);
+}
+assert.equal(rich.parse(null).ok,false);
+assert.equal(rich.parse({toString(){throw Error("must not coerce");}}).ok,false);
+const nested=":::note outer\n:::metrics inner\nA | 1\n:::end\n:::end";
+assert.equal(rich.parse(nested).ok,false);assert.ok(rich.parse(nested).blocks[0].text.includes(":::metrics"));
+const escaped=rich.parse("| A | B |\n| --- | --- |\n| x\\|y | z\\\\ |" );
+assert.equal(escaped.ok,true);assert.equal(escaped.blocks[0].rows[0][0],"x|y");
+assert.equal(escaped.blocks[0].rows[0][1],"z\\");
+console.log("PASS RH-A: precision, raw preservation, issue locations, malformed and escaped input");

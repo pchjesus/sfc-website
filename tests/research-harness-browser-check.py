@@ -2,8 +2,9 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import shutil
 from threading import Thread
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,7 @@ thread.start()
 url = f"http://127.0.0.1:{server.server_port}/preview/research-harness/"
 try:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, executable_path=shutil.which("chromium") or None, args=["--no-sandbox"])
         page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         errors, requests = [], []
         page.on("pageerror", lambda err: errors.append(str(err)))
@@ -49,6 +50,34 @@ try:
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), f"overflow {width}px"
         assert not errors, errors
         assert all(x.startswith(f"http://127.0.0.1:{server.server_port}/") for x in requests), requests
+        context=browser.new_context(reduced_motion="reduce")
+        origin=f"http://127.0.0.1:{server.server_port}"
+        context.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
+        context.add_init_script(path=str(ROOT/"tests/fixtures/supabase-mock.js"))
+        studio=context.new_page();studio.on("dialog",lambda d:d.accept())
+        studio.goto(origin+"/admin.html");expect(studio.locator("#studioPanel")).to_be_visible()
+        raw="## TEST ONLY\n| A | B |\n| --- | --- |\n| <img src=x onerror=alert(1)> | 1 |\n:::bars Rate\nA | -0.2500 | synthetic\nB | +0.1 | synthetic\n:::end"
+        studio.locator("#postKind").select_option("research")
+        studio.locator("#postTitle").fill("TEST ONLY RH-A")
+        studio.locator("#postBody").fill(raw)
+        studio.locator("#previewButton").click()
+        expect(studio.locator("#previewBody img")).to_have_count(0)
+        expect(studio.locator(".sfc-rich-bar-value").first).to_have_text("-0.2500")
+        assert studio.locator(".sfc-rich-bar").first.evaluate("el=>el.style.width")=="49.50%".replace(".50",".5")
+        markup="el=>{const copy=el.cloneNode(true);copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return copy.innerHTML;}"
+        expected=studio.locator("#previewBody").evaluate(markup)
+        reader=context.new_page();reader.goto(origin)
+        reader.evaluate("(body)=>SFC_READER.render({kind:'research',title:'TEST ONLY RH-A',body},SFC_CMS)",raw)
+        assert reader.locator("#cmsPostBody").evaluate(markup)==expected
+        expect(reader.locator("#cmsPostBody img,#cmsPostBody script")).to_have_count(0)
+        studio.locator("#closePreview").click()
+        invalid=":::bars Invalid\nA | NaN\n:::end"
+        studio.locator("#postBody").fill(invalid);studio.locator("#publishPost").click()
+        expect(studio.locator("#publicationReview")).to_be_hidden()
+        expect(studio.locator("#studioMessage")).to_contain_text("형식 오류")
+        assert not studio.evaluate("mock.calls.some(c=>c.payload?.status==='published')")
+        assert studio.locator("#postBody").input_value()==invalid
+        context.close()
         browser.close()
     print("PASS research harness synthetic UI: metric/table/chart, qualitative fallback, responsive and no external requests")
 finally:
