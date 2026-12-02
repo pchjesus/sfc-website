@@ -24,6 +24,10 @@ console.log('PASS importer malformed/oversized/prototype inputs and mapping');
 
 const ri=scope.SFC_RESEARCH_IMPORTER;
 assert.notEqual(ri.promptFor('company'),ri.promptFor('macro'));
+assert.match(ri.promptFor('general'),/:::metrics/);
+assert.match(ri.promptFor('company'),/:::bars/);
+assert.match(ri.promptFor('macro'),/원문 위치/);
+
 const reviewed=parse(JSON.stringify({...valid,source:{written_date:'2026-02-30'},evidence:[{claim:'ratio',locator:'p.1',value:'20%',unit:'KRW'}]}));
 assert.equal(reviewed.ok,true);assert.ok(reviewed.warnings.some(x=>x.includes('날짜')));assert.ok(reviewed.warnings.some(x=>x.includes('단위')));
 assert.equal(ri.selectFields(reviewed,[]).title,valid.article.title);
