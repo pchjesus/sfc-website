@@ -116,3 +116,13 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 첫 실제 연구자료를 수령하여 [RH-A~RH-F 고도화 실행 명세](RESEARCH_HARNESS_V3_PLAN.md)를 기존 로드맵에 편입한다. GS건설 보고서는 고정 형식이 아니라 최초 검증 사례다. 기존 RI 0.1, Studio와 Reader를 유지하되 다양한 연구 유형의 구조화 표시·근거 검수·작성 편의·모바일·PDF 선택 열람을 완성한다.
 
 실행 우선순위: **RH-A PR #27 안전성·회귀 검증 → RH-B 범용 변환 → RH-C Studio UX → RH-D Reader/Research/Home → RH-E 실제·합성 문서 검수 → RH-F 별도 발행 게이트**. PR #27은 draft이며 아직 main에 코드 병합하지 않는다. 공개 GitHub에는 승인 전 실제 보고서와 변환 원고를 올리지 않는다. H0~H4/PERF0~4 미착수, 실제 Auth/RLS/Storage·계정·DB·파일·도메인 변경은 별도 승인 필요. 12/9 기술 자문과 조정 가능.
+
+## 10. Research Harness 코드 병합 완료 및 다음 실행순서 (2026-12-03)
+
+**상태 갱신:** 위 9항의 'PR #27 draft/미병합' 및 기존 main SHA는 해당 시점의 개발 이력이다. 이후 소유자 명시적 승인 하에 RH-A~F PR [#27](https://github.com/pchjesus/sfc-website/pull/27), [#30](https://github.com/pchjesus/sfc-website/pull/30), [#31](https://github.com/pchjesus/sfc-website/pull/31), [#32](https://github.com/pchjesus/sfc-website/pull/32), Reader/preview 정리 [#33](https://github.com/pchjesus/sfc-website/pull/33)을 차례대로 main에 병합했다. 최종 코드 SHA `3ca885b7f65140683bc5db255745beaec1376863`. QA 결과는 [최종 통합 CI](https://github.com/pchjesus/sfc-website/actions/runs/46933777695)와 [Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/46933774999)에서 SHA 기준 확인한다. 실제 연구 원문·운영 권한/Storage 발행 게이트는 **여전히 미완료**다.
+
+**즉시 후속 작업(출시 전 개선):** 사용자 Studio 실사용 검수에서 확인된 표·그래프 편집 불편은 [#35](https://github.com/pchjesus/sfc-website/issues/35)로 기록한다. 이는 RH-C의 잔여 UX를 기존 **v3.2 Editorial Operations**의 작성 편의 개선과 연결하여 필요한 만큼 앞당기는 작업이다. 기존 에디터·자동저장·복구·충돌 방지·Reader 렌더링을 유지하고 사용자 검수 뒤 별도 PR로 개발한다. 새로운 데이터베이스나 편집 프레임워크는 기본 도입하지 않는다.
+
+**그다음 v3.0 First Publication:** 최초 실제 보고서 원문 수치·인용·방법·한계·작성일·저자·공개 허가 검증 → 승인받은 환경에서 Auth/JWT/RLS/Storage·파일 공개 수명·실제 계정 검증 → 비로그인 Reader/원본 PDF 확인 → **별도 콘텐츠 발행 승인**. 코드를 배포했다고 실제 보고서가 발행된 것은 아니다.
+
+**병행 진단:** H0(소유권·주소·Supabase·배포 의존성 감사)과 PERF0(실제 운영 사이트 성능 baseline)를 자문 후 독립 승인 하에 착수. 측정 없이 프레임워크 전환·도메인·호스팅·DB 변경을 실행하지 않는다. 이후 보고서 누적에 맞춰 v3.1 Library, v3.2 운영 복원·권한, 실제 소개 자료 확보 시 v3.3 Society Identity, v3.4 SEO·접근성·성능을 선별적으로 시행한다.
