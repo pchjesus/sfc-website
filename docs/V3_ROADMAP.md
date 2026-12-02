@@ -104,3 +104,9 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 ## 8. 보고서 수령 전 통합 선행 개발 (2026-11-27)
 
 [상세 R0–R8 명세](V3_READINESS_PLAN.md): R0 기준선, R1 편집·Reader, R2 검수·파일, R3 Importer, R4 운영·Developer, R5 도움말·E2E, R6 Library(검색/링크/관련 연구 로직), R7 Society Identity(편집/공개/상태 검증), R8 Public Reach(SEO 후보/접근성/성능/RC). v3.1~v3.4에서 데이터 독립적 기능만 앞당긴다. 실제 분류·차트·공식 인물/일정·보고서별 검색 노출 및 모든 운영 권한/DB 변경은 별도 게이트. R0–R8 및 Preflight main 병합/배포 완료; 실제 출시 전 [정비 계획](V3_RELEASE_PREPARATION.md)의 운영·자료·보안 게이트와 H0~H4 계획은 별도 관리. 계정 생성 및 H/PERF 트랙 착수는 보류. 보고서 수령 또는 개발자 자문 후 재평가.
+
+## 9. 첫 실자료 수령 후 범용 Research Harness 파일럿 (2026-12-03, PR #27 DRAFT)
+
+실제 GS건설 연구보고서를 최초 수령함. 이 문서는 범용 콘텐츠 아티클을 검증하는 사전 자료이며 고정 템플릿이 아님. [RH0~RH5 설계 및 검증 계획](RESEARCH_HARNESS_V3_PLAN.md)에 따라 기존 RI 0.1 → 선택적 구조화 Reader 요소(표/수치/차트/주의/수식) → Studio 미리보기 → 실제 원문 근거 검수 → 별도 발행 승인으로 연결한다. 서로 다른 유형의 합성 연구로 범용성을 검증하며 실제 보고서 원본 및 변환본은 이번 공개 PR에 넣지 않는다.
+
+작업은 feature/research-harness-v3-pilot / [draft PR #27](https://github.com/pchjesus/sfc-website/pull/27)에서만 진행 중이며 main, GitHub Pages, Auth/RLS/Storage, 운영 계정, DB, 콘텐츠 공개, 비용 설정은 변경하지 않았다. 기존 R0~R8 선행 개발을 중복 실행하지 않는다. RH0~RH2 구현 후보는 브랜치 테스트 결과와 사용자의 UI 검수에 따라 승인 여부를 결정한다. PERF0~4 및 H0~4의 동결은 별도 승인 전 유지한다. 실제 PDF 공개는 L0~L6 출시 게이트를 따른다.
