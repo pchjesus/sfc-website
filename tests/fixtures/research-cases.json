@@ -1,0 +1,269 @@
+[
+  {
+    "type": "company",
+    "expected_components": [
+      "metrics",
+      "table",
+      "formula",
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_company.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO synthetic enterprise",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST question\nDEMO: arbitrary valuation model only.\n:::metrics TEST units · 2020 · synthetic p.TEST\nTEST margin | 11.25% | synthetic observation, not an official result\n:::end\n| TEST scenario | Arbitrary units |\n| --- | --- |\n| Low | 9.50 |\n| High | 12.75 |\n:::formula TEST model\nV = X / (r - g)\n:::end\n:::note TEST limitation\nAssumptions are illustrative; this is not an investment opinion.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  },
+  {
+    "type": "industry",
+    "expected_components": [
+      "table",
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_industry.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO synthetic market",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST scope\nDEMO: a fictional market comparison.\n| TEST segment | Arbitrary units (2020) |\n| --- | --- |\n| Segment A | 12 |\n| Segment B | 19 |\n:::note TEST evidence\nNo real market share or company data is asserted.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  },
+  {
+    "type": "macro",
+    "expected_components": [
+      "bars",
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_macro.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO synthetic macro",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST series\nDEMO: fictional changes, not observed economic indicators.\n:::bars DEMO arbitrary units · TEST period · p.TEST\nSeries A | -0.1500 | TEST nominal series; fictional source\nSeries B | +0.2000 | TEST real series; incomparable without review\n:::end\n:::note Interpretation\nAssociation is not causation. Units and definitions require human review.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  },
+  {
+    "type": "qualitative",
+    "expected_components": [
+      "quote",
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_qualitative.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO synthetic argument",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST question\nDEMO: a qualitative argument without numeric claims.\n> TEST ONLY synthetic interview-style sentence. No real participant.\n## TEST counterargument\nAn alternative explanation remains possible.\n:::note TEST limitation\nNo statistical generalization or numerical effect is claimed.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  },
+  {
+    "type": "mixed",
+    "expected_components": [
+      "table",
+      "bars",
+      "quote",
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_mixed.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO synthetic mixed study",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST design\nDEMO: quantitative and qualitative evidence are separate.\n| TEST observation | Arbitrary units |\n| --- | --- |\n| Case A | 3.25 |\n:::bars DEMO arbitrary units · 2020 · p.TEST\nCase A | 3.2500 | synthetic value, not a causal estimate\n:::end\n> TEST ONLY qualitative observation.\n:::note TEST interpretation\nConflicting evidence is retained for review; no invented reconciliation.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  },
+  {
+    "type": "sparse",
+    "expected_components": [
+      "note"
+    ],
+    "payload": {
+      "schema_version": "0.1",
+      "kind": "research",
+      "source": {
+        "filename": "TEST_ONLY_sparse.txt",
+        "type": "synthetic",
+        "written_date": "2020-02-01",
+        "data_date": "2020-01-01"
+      },
+      "article": {
+        "title": "DEMO incomplete source",
+        "excerpt": "DEMO / entirely synthetic QA material; not SFC research.",
+        "body": "## TEST question\nDEMO: source material is incomplete.\n:::note Missing data\nUnknown values remain unknown, never zero. No chart, metric or fabricated source.\n:::end",
+        "research_author": "TEST ONLY synthetic author",
+        "research_method": "TEST ONLY: source facts must be compared by an editor.",
+        "research_limitations": "DEMO / no real underlying document or model."
+      },
+      "evidence": [
+        {
+          "claim": "TEST ONLY synthetic claim",
+          "locator": "synthetic p.TEST",
+          "short_excerpt": "DEMO, not source verification",
+          "value": "",
+          "unit": "",
+          "period": "2020 TEST",
+          "review_status": "needs_review"
+        }
+      ],
+      "references": [],
+      "issues": [
+        {
+          "category": "AI/editorial suggestion",
+          "message": "TEST ONLY: human source comparison is required; not an author claim.",
+          "locator": "synthetic p.TEST"
+        }
+      ]
+    }
+  }
+]

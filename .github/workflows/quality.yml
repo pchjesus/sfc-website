@@ -40,3 +40,4 @@ jobs:
       - run: python tests/research-harness-browser-check.py
       - run: python tests/research-editor-browser-check.py
       - run: python tests/research-public-browser-check.py
+      - run: python tests/research-generality-browser-check.py

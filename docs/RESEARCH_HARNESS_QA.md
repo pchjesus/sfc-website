@@ -51,7 +51,7 @@ RH-A-only start gates for local feature development, not production approval.
 | RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Stack on RH-A |
 | RH-C | Local component creation/editing implemented | Unit + 10 RH-B/C browser cases PASS | Same BC Draft PR |
 | RH-D | Reader/Archive/Home refinements implemented | npm + 8 public browser cases PASS | Stack on RH-B/C |
-| RH-E | Pending; actual source unavailable | NOT RUN | Synthetic evaluations permitted |
+| RH-E | Six synthetic types evaluated; original source unavailable | 6 unit + 6 browser matrix cases PASS; real source NOT RUN | Stack on RH-D |
 | RH-F | Pending | NOT RUN | No release authorization implied |
 
 ## RH-B / RH-C — conversion and component editing
@@ -111,3 +111,26 @@ method/caveat suppression, no mandatory PDF, four widths, keyboard table scrolli
 writes. Text-node comparisons distinguish layout-dependent innerText from retained
 content; no application assertion was relaxed. Real browser zoom on physical
 devices, external photo transfer and actual PDF byte handling remain NOT RUN.
+
+## RH-E — research generality evaluation
+
+Six entirely synthetic RI 0.1 packets cover company valuation, industry, macro,
+qualitative argument, mixed evidence and sparse/no-numeric source material. Each
+is explicitly DEMO/TEST ONLY; no real people, original report, converted manuscript,
+private source locations or actual-model results are included. Test numbers are
+arbitrary, not reconstructed from the first report. The no-numeric cases produce
+no metric or chart. Units, periods, noncausal interpretation, uncertainty and AI
+issues are retained as author/reviewer text, never certified automatically.
+
+PASS: **6 synthetic unit matrix cases** (exact input/body, components, serializer,
+review export and nonmutation), **6 synthetic browser cases** (Importer → Studio
+preview → identical Reader DOM → four viewports → draft-only server mock). The
+Node VM returns cross-realm objects; export comparison uses the actual JSON bytes,
+rather than mistaking prototype differences for lost content.
+
+Original report comparison, real numerical/unit/date reconciliation, regression
+interpretation, WACC/DCF/scenario reproduction and underlying model-file validation
+are **NOT RUN**: no original PDF or model is safely available in this task. A plan
+mentioning receipt of a report does not supply that file. Do not infer its contents
+or publish a replacement. RH-E's synthetic-generalization portion is complete;
+actual-source acceptance remains an external/private review gate.
