@@ -77,4 +77,13 @@ const tooManyBars=[":::bars Many",...Array.from({length:17},(_,i)=>"Test "+i+" |
 assert.equal(rich.parse(tooManyBars).blocks[0].type,"paragraph");
 assert.equal(rich.parse(tooManyBars).ok,false);
 assert.equal(parsed.ok,true);
+const overNote=rich.parse(":::note Details\\n"+ "z".repeat(3001)+"\\n:::end");
+assert.equal(overNote.blocks[0].type,"paragraph");
+assert.equal(overNote.ok,false);
+const overTitle=rich.parse(":::metrics "+"A".repeat(141)+"\\nK | 2\\n:::end");
+assert.equal(overTitle.blocks[0].type,"paragraph");
+assert.ok(overTitle.issues.length);
+const manyColumns=["| "+Array.from({length:9},(_,i)=>"H"+i).join(" | ")+" |","| "+Array.from({length:9},()=> "---").join(" | ")+" |","| "+Array.from({length:9},()=> "0").join(" | ")+" |"].join("\\n");
+assert.ok(rich.parse(manyColumns).issues.some(x=>x.includes("열")));
+
 console.log("PASS research-rich: general blocks, bounded data, invalid input, text-only content");
