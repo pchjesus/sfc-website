@@ -268,3 +268,13 @@ Ownership/Handover H0–H4 planned: [roadmap](OWNERSHIP_AND_HANDOVER_ROADMAP.md)
 ## 2026-12-02 — Performance & Efficiency planning
 
 PR #25 merged c919af047004df161c1ca13c20f65714d5251d78; post-merge QA 46698772663 and Pages 46698770471 SUCCESS. [PERF roadmap](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) approved for documentation only. Source inventory is not live transfer bytes or Lighthouse/field evidence. PERF0–4 NOT STARTED; await report receipt or developer consultation (December 9) and explicit scope approval. Preserve all 100 regression cases, seven approved motion signatures and authorization/publication safety. No changes to runtime, dependencies, CI configuration, DNS, hosting or DB; no performance gain claimed.
+
+
+## 2026-12-03 Research Publishing Harness candidate (unmerged)
+
+See [RH-A–RH-F execution and QA](RESEARCH_HARNESS_QA.md) for stage scope, exact
+local/CI evidence, synthetic-only materials, 125 counted browser cases plus the
+RH-A harness suite, performance cost, user paths and explicit NOT RUN release
+requirements. This is a separate feature stack (#27 → #30 → #31 → RH-E/F), not
+main/Pages approval. Real source, independent security and live authorization
+are not certified by these mocks. Production data and accounts were not changed.

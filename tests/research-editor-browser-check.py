@@ -105,6 +105,12 @@ try:
   n=page.evaluate('mock.calls.length');page.wait_for_timeout(2800);assert page.evaluate('mock.calls.length')==n
   page.locator('#saveDraft').click();expect(page.locator('#editorSavedAt')).to_have_text('서버에 저장됨')
   ok('qualitative import keeps optional fields, AI notes and first-manual-save gate')
+  page.locator('#postBody').evaluate('e=>e.setSelectionRange(e.value.length,e.value.length)')
+  page.locator('#openRichEditor').click();page.locator('#richType').select_option('note');page.locator('#richText').fill('PRIVATE TEST UNAPPLIED')
+  page.evaluate("mock.authEvent('SIGNED_OUT')")
+  expect(page.locator('#studioLogin')).to_be_visible();expect(page.locator('#richEditorDialog')).to_be_hidden()
+  expect(page.locator('#richText')).to_have_value('');expect(page.locator('#postBody')).to_have_value('')
+  ok('session revocation clears article and unapplied component inputs')
   assert not errors,errors
   assert not page.evaluate("mock.calls.some(c=>c.payload?.status==='published')")
   context.close();browser.close()

@@ -1,0 +1,397 @@
+{
+  "baseline": "282c84c7933bff787564bb636969aed00c9bb414",
+  "candidate": "7c5f2b3a33cb3801477b1218fd8d0b865596bfc0",
+  "limits": "Synthetic local DCL/parse lab only. No external photos/fonts, field LCP/INP, CPU throttling or live backend. Not formal PERF0.",
+  "navigation": [
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            307.8,
+            212.3,
+            180.7
+          ],
+          "median": 212.3,
+          "min": 180.7,
+          "max": 307.8
+        },
+        "repeat_context": {
+          "samples": [
+            115.4,
+            143.4,
+            106.8
+          ],
+          "median": 115.4,
+          "min": 106.8,
+          "max": 143.4
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            233.9,
+            199.9,
+            201.9
+          ],
+          "median": 201.9,
+          "min": 199.9,
+          "max": 233.9
+        },
+        "repeat_context": {
+          "samples": [
+            111.7,
+            125.2,
+            124
+          ],
+          "median": 124,
+          "min": 111.7,
+          "max": 125.2
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 390,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            92.1,
+            131.6,
+            107.3
+          ],
+          "median": 107.3,
+          "min": 92.1,
+          "max": 131.6
+        },
+        "repeat_context": {
+          "samples": [
+            84.7,
+            51,
+            68.6
+          ],
+          "median": 68.6,
+          "min": 51,
+          "max": 84.7
+        }
+      },
+      "local_decoded_bytes_median": 215610.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            181,
+            180,
+            193.6
+          ],
+          "median": 181,
+          "min": 180,
+          "max": 193.6
+        },
+        "repeat_context": {
+          "samples": [
+            92.5,
+            127.1,
+            138.4
+          ],
+          "median": 127.1,
+          "min": 92.5,
+          "max": 138.4
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            289.6,
+            234.2,
+            184.6
+          ],
+          "median": 234.2,
+          "min": 184.6,
+          "max": 289.6
+        },
+        "repeat_context": {
+          "samples": [
+            131.3,
+            147.5,
+            105.1
+          ],
+          "median": 131.3,
+          "min": 105.1,
+          "max": 147.5
+        }
+      },
+      "local_decoded_bytes_median": 317799.0
+    },
+    {
+      "revision": "RH-A",
+      "viewport": 1440,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            81.6,
+            125.4,
+            92.5
+          ],
+          "median": 92.5,
+          "min": 81.6,
+          "max": 125.4
+        },
+        "repeat_context": {
+          "samples": [
+            59.9,
+            111.7,
+            86.1
+          ],
+          "median": 86.1,
+          "min": 59.9,
+          "max": 111.7
+        }
+      },
+      "local_decoded_bytes_median": 215610.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            165.2,
+            176.6,
+            175
+          ],
+          "median": 175,
+          "min": 165.2,
+          "max": 176.6
+        },
+        "repeat_context": {
+          "samples": [
+            101.7,
+            110.1,
+            121.5
+          ],
+          "median": 110.1,
+          "min": 101.7,
+          "max": 121.5
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            190.9,
+            218.9,
+            197.3
+          ],
+          "median": 197.3,
+          "min": 190.9,
+          "max": 218.9
+        },
+        "repeat_context": {
+          "samples": [
+            188.6,
+            130,
+            105.6
+          ],
+          "median": 130,
+          "min": 105.6,
+          "max": 188.6
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 390,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            110.9,
+            120.4,
+            110.1
+          ],
+          "median": 110.9,
+          "min": 110.1,
+          "max": 120.4
+        },
+        "repeat_context": {
+          "samples": [
+            60,
+            72.4,
+            57.2
+          ],
+          "median": 60,
+          "min": 57.2,
+          "max": 72.4
+        }
+      },
+      "local_decoded_bytes_median": 232425.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            185.3,
+            191,
+            182.8
+          ],
+          "median": 185.3,
+          "min": 182.8,
+          "max": 191
+        },
+        "repeat_context": {
+          "samples": [
+            117.5,
+            99.8,
+            113.2
+          ],
+          "median": 113.2,
+          "min": 99.8,
+          "max": 117.5
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/#research",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            219,
+            188.9,
+            213.4
+          ],
+          "median": 213.4,
+          "min": 188.9,
+          "max": 219
+        },
+        "repeat_context": {
+          "samples": [
+            109.1,
+            121.9,
+            121.1
+          ],
+          "median": 121.1,
+          "min": 109.1,
+          "max": 121.9
+        }
+      },
+      "local_decoded_bytes_median": 321693.0
+    },
+    {
+      "revision": "candidate",
+      "viewport": 1440,
+      "route": "/admin.html",
+      "DCL_ms": {
+        "fresh_context": {
+          "samples": [
+            120.4,
+            122.1,
+            143.7
+          ],
+          "median": 122.1,
+          "min": 120.4,
+          "max": 143.7
+        },
+        "repeat_context": {
+          "samples": [
+            69.1,
+            65.6,
+            69.2
+          ],
+          "median": 69.1,
+          "min": 65.6,
+          "max": 69.2
+        }
+      },
+      "local_decoded_bytes_median": 232425.0
+    }
+  ],
+  "components": [
+    {
+      "revision": "RH-A",
+      "table_rows": 1,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.2999999998137355,
+        0.10000000009313226,
+        0.19999999995343387,
+        0.39999999990686774,
+        0.30000000004656613
+      ],
+      "median": 0.30000000004656613
+    },
+    {
+      "revision": "RH-A",
+      "table_rows": 60,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1,
+        0.5,
+        0.8000000000465661,
+        0.6999999999534339,
+        0.5999999998603016
+      ],
+      "median": 0.6999999999534339
+    },
+    {
+      "revision": "candidate",
+      "table_rows": 1,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.6000000000931323,
+        4.800000000046566,
+        0.19999999995343387,
+        0.09999999986030161,
+        0.20000000018626451
+      ],
+      "median": 0.20000000018626451
+    },
+    {
+      "revision": "candidate",
+      "table_rows": 60,
+      "table_cols": 8,
+      "render_ms_samples": [
+        1.1999999999534339,
+        0.6999999999534339,
+        0.5,
+        0.6999999999534339,
+        0.5
+      ],
+      "median": 0.6999999999534339
+    }
+  ]
+}

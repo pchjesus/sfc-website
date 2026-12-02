@@ -22,6 +22,7 @@
    q.then=(resolve,reject)=>(async()=>{
     if(q.op!=='select'){
      m.calls.push(clone(q));
+     if(m.writeBarrier)await m.writeBarrier; // Tests explicitly release pending writes; no timing window.
      if(table==='cms_developers'||!['admin','developer'].includes(m.mode))return {data:null,error:{message:'mock permission denied'}};
      if(table==='cms_admins'){
        if(q.op==='insert'){if(m.admins.length>=3||q.payload.email==='developer@example.invalid'||m.admins.some(a=>a.email===q.payload.email))return {data:null,error:{message:'mock membership constraint'}};const saved={user_id:'mock-admin-'+m.calls.length,email:q.payload.email,created_at:new Date().toISOString()};m.admins.push(saved);return {data:clone(saved),error:null};}
