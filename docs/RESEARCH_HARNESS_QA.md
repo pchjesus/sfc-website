@@ -277,3 +277,13 @@ and Draft. Added `workflow_dispatch` to the existing **test-only** quality workf
 on the feature branch, so its exact ref can be tested explicitly without a main
 merge. This does not add a deploy job or authorize production. The dispatch result
 and exact tested SHA are reported separately; no success is inferred from a request.
+
+## RH-D 후속: Studio Preview 및 Research Reader 통일 (2026-12-03)
+
+- 브랜치: `fix/rh-preview-reader-unify`; Draft stacked PR, 기능 배포·main 병합 이전.
+- Research 아카이브 예시 `#reader-demo-N` 및 기존 홈/레거시 `#report-N`을 동일한 `#post` 공개 Reader로 렌더링한다. 구형 `#detail` 구조는 호환성 때문에 아직 보존하지만 예시 진입 경로에서 쓰지 않는다.
+- 데모 Reader는 `reportBriefs`의 설명·분석 단계·방법·가정 등 기존 합성 자료만 사용한다. 분석 결과·가상의 성과 수치를 새로 생성하지 않는다.
+- 별도 배경/그리드 `preview/research-harness/index.html` 대신 실제 `js/research-reader.js`, `js/cms-core.js`, `js/research-rich.js` 및 공개 CSS를 사용하는 **흰색 SFC Reader** 기반 시안을 제공한다. 해당 시안은 모의 정보이며 운영 서비스에서 공개한 연구가 아니다.
+- Studio 독립 테스트 파일 `preview/studio-review/index.html`에 JavaScript 초기화 실패 진단과 안내를 추가했다. 외부 raw-HTML 미리보기 호스트의 작동은 보장하거나 배포했다고 간주하지 않는다. 스튜디오 파일은 네트워크 없는 단일 HTML로 열 수 있으며 로컬 브라우저 테스트를 강화했다.
+- 브라우저 테스트에 Reader 배경/DOM 일치, 레거시 라우트, 단일 HTML `file://` 실행 확인을 추가한다. PR 체크 통과 전까지 **NOT RUN** 상태. 외부 호스팅과 사용자 Brave 실기기 확인은 별도 검수 게이트다.
+- 실제 데이터베이스·Supabase·스토리지·보고서 공개·운영 배포에 대한 변경 없음. 기존 RH-E/F의 미검증 게이트는 그대로다.

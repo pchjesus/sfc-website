@@ -60,15 +60,15 @@ function renderRoute(){
   let target=route;
   const reportMatch=/^report-(\d+)$/.exec(route);
   const postMatch=/^post-([0-9a-f-]{36})$/.exec(route);
-  if(reportMatch){
-    const index=Number(reportMatch[1]);
-    if(reports[index]){fillReport(index);target="detail";}else target="research";
-  }else if(/^reader-demo-([0-9]+)$/.test(route)){
-    const index=Number(/^reader-demo-([0-9]+)$/.exec(route)[1]);
+  // Historic #report-N links and archive #reader-demo-N links share the public Reader.
+  // The legacy #detail DOM remains for compatibility but is no longer presented.
+  const demoMatch=reportMatch||/^reader-demo-([0-9]+)$/.exec(route);
+  if(demoMatch){
+    const index=Number(demoMatch[1]);
     if(!reports[index])target="research";
     else{
       target="post";
-      window.SFC_READER?.renderDemo(reports[index]);
+      window.SFC_READER?.renderDemo(reports[index],reportBriefs[index]);
       const back=document.querySelector(".cms-post-back");
       if(back){back.href="#research";back.textContent="← BACK TO RESEARCH";}
     }
@@ -90,11 +90,11 @@ function renderRoute(){
   });
   const from=history.state?.from||previous;
   document.querySelectorAll("#navLinks button").forEach(button=>{
-    const selected=button.dataset.page===(target==="detail"?"research":target==="post"?(route.startsWith("reader-demo")||from==="research"?"research":"updates"):target);
+    const selected=button.dataset.page===(target==="detail"?"research":target==="post"?(Boolean(demoMatch)||from==="research"?"research":"updates"):target);
     button.classList.toggle("active",selected);
     if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   });
-  document.title=(target==="home"?"SFC":target==="detail"?"Research":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
+  document.title=(target==="home"?"SFC":target==="detail"||(target==="post"&&(Boolean(demoMatch)||from==="research"))?"Research":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
   closeMenu();
   activeRoute=route;
   // Returning to a list retains its search/filter state and reading position.
@@ -116,7 +116,7 @@ document.addEventListener("click",event=>{
   const a=event.target.closest('a[href^="#"]');
   if(!a)return;
   const route=a.getAttribute("href").slice(1);
-  if(pages.includes(route)||/^report-\d+$|^post-[0-9a-f-]{36}$/.test(route)){
+  if(pages.includes(route)||/^(?:report-|reader-demo-)\d+$|^post-[0-9a-f-]{36}$/.test(route)){
     event.preventDefault();navigate(route);
   }
 });
@@ -270,7 +270,7 @@ const reportBriefs=[
 
 const categories=["전체","기업분석","케이스","교육자료"];
 let filter="전체",query="",sort="featured",layout="list";
-function openReport(index){navigate("report-"+index)}
+function openReport(index){navigate("reader-demo-"+index)}
 function renderHomeWorks(){
   $("homeWorks").innerHTML=reports.slice(1,3).map((r,i)=>
     '<button class="work-link" type="button" data-index="'+(i+1)+'"><small>'+r.type.toUpperCase()+' / DEMO</small><strong>'+r.title+'</strong><small class="date">'+r.date+'</small><span class="row-arr" aria-hidden="true">↗</span></button>'
