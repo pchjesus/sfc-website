@@ -49,10 +49,10 @@ RH-A-only start gates for local feature development, not production approval.
 |---|---|---|---|
 | RH-A | Stabilization complete | Local npm + 100 existing cases + harness PASS | Draft #27; main review gate remains |
 | RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Draft #30, base pilot #27 |
-| RH-C | Local component creation/editing implemented | Unit + 11 final RH-B/C browser cases PASS | Draft #30; final test addition in #32 |
+| RH-C | Local component creation/editing implemented | Unit + 12 final RH-B/C browser cases PASS | Draft #30; final test addition in #32 |
 | RH-D | Reader/Archive/Home refinements implemented | npm + 8 public browser cases PASS | Draft #31, base BC #30 |
 | RH-E | Six synthetic types evaluated; original source unavailable | 6 unit + 6 browser matrix cases PASS; real source NOT RUN | Draft #32, base D #31 |
-| RH-F | Integrated QA and review handoff prepared | npm + 125 counted mock cases + harness PASS; lab recorded | Draft #32; production/source gates NOT RUN |
+| RH-F | Integrated QA and review handoff prepared | npm + 126 counted mock cases + harness PASS; lab recorded | Draft #32; production/source gates NOT RUN |
 
 ## RH-B / RH-C — conversion and component editing
 
@@ -156,10 +156,10 @@ only (bounded parser, small body adapter, shared rendering); no platform rewrite
 | people-recruitment-check | PASS 13, public people/recruitment/forms/failure recovery |
 | v29 structured Studio | PASS 12, draft settings CAS, no lost local input, save/delete locks |
 | RH-A harness browser | PASS: synthetic component preview, precision, XSS as text, shared Reader/Studio DOM, invalid publication |
-| RH-B/C editor browser | PASS 11 (10 at BC plus session-revocation clearing unapplied component state) |
+| RH-B/C editor browser | PASS 12 (10 at BC plus session-revocation clearing and missing-validator fail-closed checks) |
 | RH-D public browser | PASS 8, including 0/1/5/20 catalogs, history, Home, four widths, table keyboard and 200% desktop CSS zoom |
 | RH-E generality browser | PASS 6, every synthetic packet through import/shared render/draft save/four widths |
-| Total counted browser cases | **125 = 64+11+13+12+11+8+6**, plus the separate RH-A harness suite |
+| Total counted browser cases | **126 = 64+11+13+12+12+8+6**, plus the separate RH-A harness suite |
 | git diff --check | PASS |
 
 An existing busy-state test initially missed a 380ms mock write window under
@@ -174,22 +174,24 @@ then passed. No application patch was used to hide these harness failures.
 
 Run `python3 tests/research-lab-check.py` after functional suites. See
 [raw lab samples](RESEARCH_HARNESS_LAB.json). Compare RH-A `282c84c` and candidate
-application code (at `7c5f2b3`, with pending F test-only changes) on the same local
+application code (at the final fail-closed working tree, with application SHA-256 manifest recorded) on the same local
 HTTP/Chromium, no external network, reduced motion, 390/1440px. Three fresh-context
 and three same-context reload samples for Home/Research/Studio; five component
 render samples each at 1 and 60 table rows, 8 columns. A same-hash navigation was
 replaced with an actual reload so warm samples are real new navigations.
 
-- Candidate fresh-context DCL medians: Home 175.0/185.3ms, Research 197.3/213.4ms,
-  Studio 110.9/122.1ms (390/1440px). Baseline respectively 212.3/181.0,
-  201.9/234.2, 107.3/92.5ms. Studio desktop cold median was **29.6ms higher** in
-  this cohort; do not hide this result or infer a general performance gain.
+- Final candidate fresh-context DCL medians: Home 173.1/230.7ms, Research
+  179.4/188.5ms, Studio 108.7/116.5ms (390/1440px). Baseline respectively
+  245.8/217.7, 215.5/199.5, 103.8/117.7ms. An earlier cohort had Studio desktop
+  cold DCL **29.6ms higher**; the repeat confirms measurement variability, not
+  a speed gain. Both the earlier observation and final samples are disclosed.
 - Decoded local resource bytes: public 317,799 → 321,693 (+3,894); Studio 215,610 →
-  232,425 (+16,815) for the new editing/review capability. These exclude external
-  fonts/images and are not production compressed transfer totals.
-- 60×8 table DOM rendering median: 0.7ms in both cohorts; exact row count verified.
-  Navigation samples vary; no reliable field-speed conclusion or optimization
-  claim follows from this small lab. No timeouts or rendered-row loss observed.
+  232,763 (+17,153) including the final missing-validator safeguard. These exclude
+  external fonts/images and are not production compressed transfer totals.
+- 60×8 table DOM rendering median: baseline 0.6ms, candidate 0.7ms; exact row count
+  verified. No field-speed conclusion or optimization claim follows from this
+  small lab. No timeouts or rendered-row loss observed. The source-hash manifest
+  identifies the measured application even though documentation commits follow.
 - Actual LCP/INP/field p75, external photos/fonts, throttled low-end hardware and
   independent hosting comparison: **NOT RUN**. This is RH-F regression evidence,
   not authorization to start formal PERF0–PERF4 or change hosting.
@@ -250,3 +252,18 @@ All four PRs remain **Draft/OPEN**, none merged. Rechecked remote main as
 Pages deployment was triggered. CI metadata and local validation certify code/mock
 behavior only. An Actions log-download network denial is retained in starting
 evidence and is not confused with current successful check metadata.
+
+
+### Final fail-closed dependency regression
+
+Final review found that an unavailable rich validator could skip the optional
+research publication check. Now research publication is refused when the validator
+is missing, while the raw source remains editable and recovery/autosave semantics
+are retained. The component panel shows an explicit unavailable warning instead of
+throwing while typing. Restoring the validator re-enables editing; session revocation
+still clears the article and unapplied dialog. No backend policy or other role was
+changed. Re-executed all original 100 cases and the updated 26 counted new cases,
+plus the separate RH-A harness suite and npm checks: PASS on this application.
+Late safeguard and exact failure test reside in #32 so earlier Draft heads and
+CI evidence remain reproducible. Final remote checks must be read at the latest
+#32 head; earlier successful heads do not certify a later commit.

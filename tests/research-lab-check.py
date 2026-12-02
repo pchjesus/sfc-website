@@ -7,7 +7,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import io,json,shutil,statistics,subprocess,tarfile,tempfile
+import io,json,shutil,statistics,subprocess,tarfile,tempfile,hashlib
 ROOT=Path(__file__).resolve().parents[1]
 BASE='282c84c7933bff787564bb636969aed00c9bb414'
 class Quiet(SimpleHTTPRequestHandler):
@@ -17,6 +17,7 @@ def serve(root):
  server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)));servers.append(server)
  Thread(target=server.serve_forever,daemon=True).start();return f'http://127.0.0.1:{server.server_port}'
 report={'baseline':BASE,'candidate':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'limits':'Synthetic local DCL/parse lab only. No external photos/fonts, field LCP/INP, CPU throttling or live backend. Not formal PERF0.','navigation':[],'components':[]}
+report['application_sha256']={str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted([ROOT/'index.html',ROOT/'admin.html',*ROOT.glob('js/*.js'),*ROOT.glob('css/*.css')])}
 try:
  with tempfile.TemporaryDirectory(prefix='sfc-rhf-base-',dir='/tmp') as temp:
   with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(['git','archive',BASE],cwd=ROOT))) as archive:archive.extractall(temp,filter='data')

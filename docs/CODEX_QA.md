@@ -273,7 +273,7 @@ PR #25 merged c919af047004df161c1ca13c20f65714d5251d78; post-merge QA 4669877266
 ## 2026-12-03 Research Publishing Harness candidate (unmerged)
 
 See [RH-A–RH-F execution and QA](RESEARCH_HARNESS_QA.md) for stage scope, exact
-local/CI evidence, synthetic-only materials, 125 counted browser cases plus the
+local/CI evidence, synthetic-only materials, 126 counted browser cases plus the
 RH-A harness suite, performance cost, user paths and explicit NOT RUN release
 requirements. This is a separate feature stack (#27 → #30 → #31 → #32), not
 main/Pages approval. Real source, independent security and live authorization

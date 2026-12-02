@@ -260,7 +260,8 @@
     if(restore&&(!current?.deleted_at||current.status!=="published"||dirty||hasPending()))throw Error("복구할 공개 글을 다시 확인하세요.");
     const draft=readPost(), image=$("postCoverFile").files[0],pdf=$("postPdfFile").files[0],names=fileNames();
     if(draft.title.length<3||!draft.body)throw Error("제목은 최소 3자, 본문은 1자 이상 입력해야 합니다.");
-    if(draft.kind==="research"&&window.SFC_RESEARCH_RICH){
+    if(draft.kind==="research"){
+      if(!window.SFC_RESEARCH_RICH)throw Error("연구 본문 검증기를 불러오지 못했습니다. 다시 연결한 후 검수해 주세요.");
       const review=window.SFC_RESEARCH_RICH.parse(draft.body);
       if(review.issues.length)throw Error("연구 본문 형식 오류 "+review.issues.length+"건: "+review.issues[0]+" 미리보기에서 전체 오류를 확인하고 수정해 주세요.");
     }
