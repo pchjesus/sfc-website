@@ -70,3 +70,11 @@ research forms and aggregate QA. This section describes a review candidate, **no
 features delivered to main**. Operating main was rechecked at `9a15a1f`; real
 source comparison and live Auth/RLS/Storage/security remain open. H/PERF tracks
 have not been started by this feature work; the local RH-F comparison is not PERF0.
+
+## 2026-12-03 — Research Harness 기능 코드 main 병합 기준
+
+이전 'RH code feature only' 표기는 병합 **이전 기록**이다. 소유자 최종 승인 후 [#27](https://github.com/pchjesus/sfc-website/pull/27) (RH-A), [#30](https://github.com/pchjesus/sfc-website/pull/30) (RH-B/C), [#31](https://github.com/pchjesus/sfc-website/pull/31) (RH-D), [#32](https://github.com/pchjesus/sfc-website/pull/32) (RH-E/F 합성 테스트/운영 게이트), [#33](https://github.com/pchjesus/sfc-website/pull/33) (Reader·Preview 통일)이 main에 순차 병합됐다. 운영 main merge SHA: `3ca885b7f65140683bc5db255745beaec1376863`.
+
+기존 네 기능 단계 최신 HEAD는 각자 GitHub Actions QA/browser **SUCCESS**. 마지막 UI 수정은 사용자 직접 시연 검수, 전체 JS 구문·렌더러 예외·모의 Reader 데이터, Studio/Reader 독립 HTML 생성 일치 검증을 완료했으나 **사전 PR Playwright는 NOT RUN**(GitHub App 기반 PR에 워크플로 미트리거). 최종 main 병합 후 [통합 QA](https://github.com/pchjesus/sfc-website/actions/runs/46933777695)와 [Pages](https://github.com/pchjesus/sfc-website/actions/runs/46933774999)에서 실행·배포 결과를 확인해야 한다. 이 문서가 동작 테스트의 성공을 선제적으로 선언하지 않는다.
+
+사용자 검수: Studio와 Reader 시안은 표시가 되었으나 표·그래프 삽입 경험은 개선 필요 [#35](https://github.com/pchjesus/sfc-website/issues/35) (RH-C 후속 / v3.2 작성 UX). **실제 GS건설 원본 수치·저작권/발행 권한 대조, 실제 Auth/JWT/RLS/Storage, 백업·복구 실증, 개인정보·파일/문서 공개 승인 및 H0/PERF0은 아직 수행되지 않았다.** 테스트용 모의 연구만 코드에 포함하며 외부 실제 보고서 공개는 별도 승인이다. 다음 단계와 출시 게이트는 [v3 로드맵](V3_ROADMAP.md) 10항 및 [발행 준비](V3_RELEASE_PREPARATION.md)를 따른다.
