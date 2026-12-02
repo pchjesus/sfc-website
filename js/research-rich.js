@@ -1,0 +1,194 @@
+"use strict";
+/* SFC Research Harness — optional, data-only article components.
+   No HTML, script, URL, file or network content is evaluated. */
+(function(root){
+  const VERSION="0.1";
+  const MAX_BODY=50000, MAX_TABLE_COLS=8, MAX_TABLE_ROWS=60, MAX_BARS=16, MAX_METRICS=8;
+  const isPipe=line=>/^\s*\|.+\|\s*$/.test(line);
+  // Escape only backslash and pipe; never discard other author characters.
+  function cells(line){
+    let value=line.trim();
+    if(value.startsWith("|"))value=value.slice(1);
+    if(value.endsWith("|"))value=value.slice(0,-1);
+    const result=[];let cell="";
+    for(let i=0;i<value.length;i++){
+      const ch=value[i];
+      if(ch==="\\"&&(value[i+1]==="|"||value[i+1]==="\\")){cell+=value[++i];}
+      else if(ch==="|"){result.push(cell.trim());cell="";}
+      else cell+=ch;
+    }
+    result.push(cell.trim());return result;
+  }
+  function numeric(value){
+    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))return false;
+    const number=Number(value);
+    return Number.isFinite(number)&&Math.abs(number)<=Number.MAX_SAFE_INTEGER
+      &&(number!==0||!/[1-9]/.test(value));
+  }
+  const separator=line=>isPipe(line)&&cells(line).every(x=>/^:?-{3,}:?$/.test(x));
+  const add=(parent,tag,cls,value)=>{
+    const node=parent.ownerDocument.createElement(tag);
+    if(cls)node.className=cls;
+    if(value!==undefined)node.textContent=String(value);
+    parent.append(node);
+    return node;
+  };
+  function parse(raw){
+    if(typeof raw!=="string")return {version:VERSION,source:"",ok:false,blocks:[],issues:["본문은 문자열이어야 합니다."],diagnostics:[{line:1,endLine:1,message:"본문은 문자열이어야 합니다."}]};
+    const input=raw.replace(/\r\n?/g,"\n");
+    const blocks=[],issues=[],diagnostics=[];
+    const issue=(message,line,endLine=line)=>{issues.push(message);diagnostics.push({line,endLine,message});};
+    const MAX_SECTION=3000,MAX_TITLE=140;
+    if(input.length>MAX_BODY){
+      // Never publish an incomplete version of the report, even if a caller bypassed textarea maxlength.
+      const message="본문이 "+MAX_BODY.toLocaleString("en-US")+"자 제한을 초과합니다. 원문은 보존되며 분할 또는 축약 후 다시 검수해야 합니다.";
+      issue(message,1,input.split("\n").length);
+      return {version:VERSION,source:raw,ok:false,blocks:[{type:"paragraph",text:input}],issues,diagnostics};
+    }
+    const lines=input.split("\n");
+    let paragraph=[];
+    const flush=()=>{if(paragraph.length){blocks.push({type:"paragraph",text:paragraph.join("\n")});paragraph=[];}};
+    let startLine=1;
+    const invalid=(original,message)=>{flush();issue(message,startLine,startLine+original.split("\n").length-1);blocks.push({type:"paragraph",text:original});};
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i],trim=line.trim();startLine=i+1;
+      if(!trim){flush();continue;}
+      const directive=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/.exec(trim);
+      if(directive){
+        let end=i+1;
+        while(end<lines.length&&lines[end].trim()!==":::end")end++;
+        if(end>=lines.length){invalid(lines.slice(i).join("\n"),"닫히지 않은 콘텐츠 블록: "+directive[1]+". :::end를 추가해 주세요.");break;}
+        const original=lines.slice(i,end+1).join("\n"),type=directive[1],title=directive[2]||"";
+        const linesInBlock=lines.slice(i+1,end),rows=linesInBlock.filter(x=>x.trim());
+        i=end;
+        if(title.length>MAX_TITLE){invalid(original,"블록 제목은 "+MAX_TITLE+"자 이하여야 합니다.");continue;}
+        if(linesInBlock.some(x=>x.trim().startsWith(":::"))){invalid(original,"콘텐츠 블록은 중첩할 수 없습니다. 각 블록을 따로 닫아 주세요.");continue;}
+        if(type==="metrics"||type==="bars"){
+          const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
+          const entries=rows.map(cells);
+          if(entries.length===0||entries.length>limit){
+            invalid(original,(type==="metrics"?"핵심 수치":"막대그래프")+"는 1~"+limit+"개 항목이 필요합니다. 원본 항목은 생략하지 않았습니다.");continue;
+          }
+          if(entries.some(x=>x.length<2||x.length>3||!x[0]||!x[1])){
+            invalid(original,"수치/그래프 항목의 형식이 올바르지 않습니다. '항목 | 값 | 설명' 형식을 확인해 주세요.");continue;
+          }
+          if(type==="metrics"){
+            flush();
+            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:x[1],detail:x[2]||""}))});
+          }else{
+            if(entries.some(x=>!numeric(x[1]))){
+              invalid(original,"막대그래프 값은 단위가 없는 유한 숫자여야 합니다. 단위·기간·유의성은 제목이나 설명에 기록해 주세요.");continue;
+            }
+            flush();
+            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))});
+          }
+        }else{
+          const full=linesInBlock.join("\n");
+          if(full.length>MAX_SECTION){invalid(original,"주의사항/수식 블록은 "+MAX_SECTION+"자 이하여야 합니다. 내용은 보존됩니다.");continue;}
+          flush();
+          blocks.push({type,title:type==="note"?(title||"해석 시 유의"):title,text:full});
+        }
+        continue;
+      }
+      if(trim.startsWith(":::")){
+        issue("알 수 없거나 닫힘 위치가 잘못된 블록 표기입니다: "+trim.slice(0,80),i+1);
+        paragraph.push(line);continue;
+      }
+      if(isPipe(line)&&i+1<lines.length&&separator(lines[i+1])){
+        const head=cells(line),dashes=cells(lines[i+1]);
+        if(head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length){
+          invalid(lines.slice(i,i+2).join("\n"),"표 제목 행은 2~"+MAX_TABLE_COLS+"열이며 구분선의 열 수와 일치해야 합니다.");
+          i++;continue;
+        }
+        let last=i+2;
+        while(last<lines.length&&isPipe(lines[last]))last++;
+        const original=lines.slice(i,last).join("\n");
+        const rows=lines.slice(i+2,last).map(cells);
+        i=last-1;
+        if(rows.length>MAX_TABLE_ROWS){
+          invalid(original,"표 행 개수가 "+MAX_TABLE_ROWS+"행을 초과합니다. 모든 행은 원문으로 보존되며 표를 나누어야 합니다.");continue;
+        }
+        if(rows.some(x=>x.length!==head.length)){
+          invalid(original,"표 본문과 제목의 열 개수가 일치하지 않습니다. 원문 내용은 보존됩니다.");continue;
+        }
+        flush();blocks.push({type:"table",head,rows});continue;
+      }
+      const heading=/^(#{1,3})\s+(.+)$/.exec(trim);
+      if(heading){flush();blocks.push({type:"heading",level:heading[1].length,text:heading[2]});continue;}
+      const quote=/^>\s?(.*)$/.exec(trim);
+      if(quote){flush();blocks.push({type:"quote",text:quote[1]});continue;}
+      const item=/^(?:[-*]\s+|(\d+)[.)]\s+)(.+)$/.exec(trim);
+      if(item){flush();blocks.push({type:item[1]?"ordered-item":"item",text:item[2]});continue;}
+      paragraph.push(line);
+    }
+    flush();
+    return {version:VERSION,source:raw,ok:issues.length===0,blocks,issues,diagnostics};
+  }
+  function render(target,raw){
+    if(!target||!target.ownerDocument)throw Error("DOM target required");
+    const result=parse(typeof raw==="string"?raw:raw?.source);
+    target.replaceChildren();
+    if(result.issues?.length){
+      const warning=add(target,"aside","sfc-rich-validation");
+      warning.setAttribute("role","alert");
+      add(warning,"strong","","연구 본문 검토 필요 ("+result.issues.length+"건)");
+      const list=add(warning,"ul");
+      result.issues.slice(0,20).forEach(msg=>add(list,"li","",msg));
+      if(result.issues.length>20)add(list,"li","","추가 오류 "+(result.issues.length-20)+"건. 저장 전 전체 원고를 확인해 주세요.");
+    }
+    let list=null,listType="";
+    for(const block of result.blocks){
+      if(block.type==="item"||block.type==="ordered-item"){
+        const tag=block.type==="item"?"ul":"ol";
+        if(!list||listType!==tag){list=add(target,tag,"sfc-rich-list");listType=tag;}
+        add(list,"li","",block.text);continue;
+      }
+      list=null;listType="";
+      if(block.type==="heading")add(target,block.level===1?"h2":"h3","",block.text);
+      else if(block.type==="paragraph")add(target,"p","",block.text);
+      else if(block.type==="quote")add(target,"blockquote","sfc-rich-quote",block.text);
+      else if(block.type==="note"){
+        const box=add(target,"aside","sfc-rich-note");
+        add(box,"strong","",block.title);add(box,"p","",block.text);
+      }else if(block.type==="formula"){
+        const box=add(target,"figure","sfc-rich-formula");
+        if(block.title)add(box,"figcaption","",block.title);
+        add(box,"pre","",block.text);
+      }else if(block.type==="metrics"){
+        const section=add(target,"section","sfc-rich-metrics");
+        if(block.title)add(section,"h3","",block.title);
+        const grid=add(section,"dl","sfc-rich-metrics-grid");
+        for(const entry of block.values){
+          const card=add(grid,"div","sfc-rich-metric");
+          add(card,"dt","",entry.label);add(card,"dd","",entry.value);
+          if(entry.detail)add(card,"small","",entry.detail);
+        }
+      }else if(block.type==="table"){
+        const box=add(target,"div","sfc-rich-table-scroll");
+        box.setAttribute("role","region");box.setAttribute("aria-label","연구 데이터 표");box.tabIndex=0;
+        const table=add(box,"table","sfc-rich-table"),thead=add(table,"thead");
+        const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th","",x).setAttribute("scope","col"));
+        const tbody=add(table,"tbody");
+        for(const data of block.rows){const row=add(tbody,"tr");data.forEach(x=>add(row,"td","",x));}
+      }else if(block.type==="bars"){
+        const figure=add(target,"figure","sfc-rich-bars");
+        if(block.title)add(figure,"figcaption","",block.title);
+        const max=Math.max(...block.values.map(x=>Math.abs(x.value)))||1;
+        for(const item of block.values){
+          const row=add(figure,"div","sfc-rich-bar-row");
+          add(row,"span","sfc-rich-bar-label",item.label);
+          const track=add(row,"div","sfc-rich-bar-track");
+          track.setAttribute("aria-hidden","true");
+          add(track,"span","sfc-rich-bar-mid");
+          const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
+          bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+          add(row,"span","sfc-rich-bar-value",item.rawValue);
+          if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+        }
+        add(figure,"p","sfc-rich-chart-note","막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
+      }
+    }
+    return result;
+  }
+  root.SFC_RESEARCH_RICH=Object.freeze({version:VERSION,parse,render});
+})(typeof window==="object"?window:globalThis);

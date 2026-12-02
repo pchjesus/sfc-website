@@ -1,0 +1,52 @@
+/* SFC Research Harness — optional semantic blocks. Keep public/Studio layouts unchanged. */
+.sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-formula{margin:34px 0 38px}
+.sfc-rich-metrics>h3{margin:0 0 16px;font-size:18px;font-weight:600}
+.sfc-rich-metrics-grid{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));border-top:1px solid #cdd7db;border-bottom:1px solid #cdd7db}
+.sfc-rich-metric{padding:22px 18px 23px 4px;border-bottom:1px solid #ebeff0;min-width:0}
+.sfc-rich-metric dt{font-size:11px;letter-spacing:.045em;color:#6a7d88;font-weight:600}
+.sfc-rich-metric dd{margin:6px 0;font-size:clamp(23px,3vw,32px);line-height:1.2;letter-spacing:-.04em;font-weight:600;color:#173c56;overflow-wrap:anywhere}
+.sfc-rich-metric small{display:block;font-size:11px;line-height:1.65;color:#74838c}
+.sfc-rich-table-scroll{overflow-x:auto;max-width:100%;margin:24px 0 36px;scrollbar-width:thin}
+.sfc-rich-table-scroll:focus-visible{outline:2px solid #c87457;outline-offset:2px}
+.sfc-rich-table{width:100%;border-collapse:collapse;min-width:460px;font-variant-numeric:tabular-nums;text-align:left}
+.sfc-rich-table th{background:#17334d;color:#fff;font-size:12px;font-weight:600;padding:13px 15px;white-space:nowrap}
+.sfc-rich-table td{border-bottom:1px solid #dfe6ea;padding:12px 15px;font-size:13px;color:#334d60;line-height:1.7}
+.sfc-rich-table tbody tr:nth-child(even){background:#f7f9fa}
+.sfc-rich-bars{padding:22px 0;border-top:1px solid #ccd8dd;border-bottom:1px solid #ccd8dd}
+.sfc-rich-bars figcaption{font-size:16px;font-weight:600;margin-bottom:21px;color:#203c50}
+.sfc-rich-bar-row{display:grid;grid-template-columns:minmax(105px,1.1fr) minmax(90px,3fr) 70px;gap:10px;align-items:center;margin:13px 0}
+.sfc-rich-bar-label,.sfc-rich-bar-value{font-size:12px;color:#314d5d}
+.sfc-rich-bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sfc-rich-bar-track{height:19px;position:relative;background:linear-gradient(to right,#f1f4f4 0 50%,#f6f8f9 50% 100%)}
+.sfc-rich-bar-mid{position:absolute;left:50%;height:100%;width:1px;background:#718797}
+.sfc-rich-bar{position:absolute;top:3px;bottom:3px;min-width:0}
+.sfc-rich-bar.is-negative{right:50%;background:#c57760}
+.sfc-rich-bar.is-positive{left:50%;background:#527c99}
+.sfc-rich-bar-detail{grid-column:2 / 4;font-size:10px;color:#697a86;line-height:1.4}
+.sfc-rich-chart-note{font-size:11px!important;color:#74848d!important;margin:18px 0 0!important;line-height:1.65}
+.sfc-rich-note{background:#f4f7f7;border-left:3px solid #879eaa;padding:18px 21px;margin:26px 0;color:#314f60}
+.sfc-rich-note strong{font-size:13px}
+.sfc-rich-note p{font-size:13px;line-height:1.85;margin:8px 0 0;white-space:pre-line}
+.sfc-rich-quote{border-left:2px solid #bf7f63;padding:4px 0 4px 20px;margin:23px 0 30px;color:#3a5565;font-size:16px;line-height:1.8}
+.sfc-rich-formula{background:#f3f6f6;padding:15px 20px}
+.sfc-rich-formula figcaption{font-size:12px;color:#607580;margin-bottom:8px}
+.sfc-rich-formula pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#263f52}
+.sfc-rich-list{padding-left:24px;margin:0 0 25px}
+.sfc-rich-list li{line-height:1.8;margin:7px 0}
+@media(max-width:600px){
+ .sfc-rich-bar-row{grid-template-columns:minmax(83px,1fr) minmax(80px,2fr) 54px;gap:7px}
+ .sfc-rich-bar-label,.sfc-rich-bar-value{font-size:11px}
+ .sfc-rich-metric{padding:17px 12px 17px 2px}
+ .sfc-rich-table{min-width:400px}
+}
+@media(prefers-reduced-motion:reduce){.sfc-rich-bar,.sfc-rich-metric{transition:none}}
+
+/* RH-A validation is visible in both the public reader and Studio preview. */
+.sfc-rich-validation{border:1px solid #d7b4a9;border-left:4px solid #b8664a;background:#fff8f5;padding:16px 18px;margin:8px 0 24px;color:#714438;font-size:13px;line-height:1.75}
+.sfc-rich-validation strong{font-weight:700}
+.sfc-rich-validation ul{margin:8px 0 0;padding-left:21px}
+.sfc-rich-validation li{margin:3px 0}
+
+.sfc-rich-issues{margin:16px 0 26px;border-left:3px solid #bd755e;background:#faf1ed;color:#713f36;padding:14px 18px;font-size:12px;line-height:1.8}
+.sfc-rich-issues strong{display:block;font-weight:700}
+.sfc-rich-issues ul{padding-left:18px;margin:7px 0 0}

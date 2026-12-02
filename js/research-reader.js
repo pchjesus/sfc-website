@@ -7,7 +7,7 @@
   let pdfOpener=null;
   const toc=$("readerToc");
   function clear(){
-    if(dialog?.open){pdfOpener=null;dialog.close();$("researchPdfFrame").removeAttribute("src");}
+    if(dialog?.open){pdfOpener=null;closePdf();}
     $("post")?.classList.remove("reader-active","reader-demo");
     toc?.replaceChildren();if(toc)toc.hidden=true;
     const summary=$("readerOverview");if(summary)summary.hidden=true;
@@ -53,14 +53,17 @@
     $("researchPdfDownload").href=safe;
     dialog.showModal();$("researchPdfClose").focus({preventScroll:true});
   }
-  $("researchPdfClose")?.addEventListener("click",()=>dialog.close());
-  dialog?.addEventListener("close",()=>{
+  function releasePdf(){
     if(dialog.open)return;
     $("researchPdfFrame").removeAttribute("src");$("researchPdfDownload").removeAttribute("href");
     if(pdfOpener?.isConnected&&pdfOpener.getClientRects().length)pdfOpener.focus({preventScroll:true});
     pdfOpener=null;
-  });
-  dialog?.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  }
+  function closePdf(){dialog.close();releasePdf();}
+  $("researchPdfClose")?.addEventListener("click",closePdf);
+  dialog?.addEventListener("cancel",e=>{e.preventDefault();closePdf();});
+  dialog?.addEventListener("close",releasePdf);
+  dialog?.addEventListener("click",e=>{if(e.target===dialog)closePdf();});
   $("readerCopyLink")?.addEventListener("click",async()=>{
     const feedback=$("readerShareFeedback");
     try{await navigator.clipboard.writeText(location.href);feedback.textContent="링크를 복사했습니다.";}
