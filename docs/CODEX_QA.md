@@ -275,6 +275,6 @@ PR #25 merged c919af047004df161c1ca13c20f65714d5251d78; post-merge QA 4669877266
 See [RH-A–RH-F execution and QA](RESEARCH_HARNESS_QA.md) for stage scope, exact
 local/CI evidence, synthetic-only materials, 125 counted browser cases plus the
 RH-A harness suite, performance cost, user paths and explicit NOT RUN release
-requirements. This is a separate feature stack (#27 → #30 → #31 → RH-E/F), not
+requirements. This is a separate feature stack (#27 → #30 → #31 → #32), not
 main/Pages approval. Real source, independent security and live authorization
 are not certified by these mocks. Production data and accounts were not changed.

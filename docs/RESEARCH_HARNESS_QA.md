@@ -48,11 +48,11 @@ RH-A-only start gates for local feature development, not production approval.
 | Stage | Implementation | Validation | Dependency / review |
 |---|---|---|---|
 | RH-A | Stabilization complete | Local npm + 100 existing cases + harness PASS | Draft #27; main review gate remains |
-| RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Stack on RH-A |
-| RH-C | Local component creation/editing implemented | Unit + 10 RH-B/C browser cases PASS | Same BC Draft PR |
-| RH-D | Reader/Archive/Home refinements implemented | npm + 8 public browser cases PASS | Stack on RH-B/C |
-| RH-E | Six synthetic types evaluated; original source unavailable | 6 unit + 6 browser matrix cases PASS; real source NOT RUN | Stack on RH-D |
-| RH-F | Integrated QA and review handoff prepared | npm + 125 counted mock cases + harness PASS; lab recorded | Production/source gates NOT RUN |
+| RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Draft #30, base pilot #27 |
+| RH-C | Local component creation/editing implemented | Unit + 11 final RH-B/C browser cases PASS | Draft #30; final test addition in #32 |
+| RH-D | Reader/Archive/Home refinements implemented | npm + 8 public browser cases PASS | Draft #31, base BC #30 |
+| RH-E | Six synthetic types evaluated; original source unavailable | 6 unit + 6 browser matrix cases PASS; real source NOT RUN | Draft #32, base D #31 |
+| RH-F | Integrated QA and review handoff prepared | npm + 125 counted mock cases + harness PASS; lab recorded | Draft #32; production/source gates NOT RUN |
 
 ## RH-B / RH-C — conversion and component editing
 
@@ -208,7 +208,7 @@ replaced with an actual reload so warm samples are real new navigations.
 
 ### Safe user review and recommended order
 
-1. Review **#27 → #30 → #31 → final RH-E/F Draft PR** in dependency order. The
+1. Review **#27 → #30 → #31 → [Draft #32](https://github.com/pchjesus/sfc-website/pull/32)** in dependency order. The
    entire stack is review-only; merging a dependent PR into its feature base does
    not approve main or real-content publication.
 2. On the final feature branch, `npm test`; start local static serving on a free
@@ -234,3 +234,19 @@ replaced with an actual reload so warm samples are real new navigations.
    feature stack. Future production rollback, cached URLs and public object
    retention require an approved operational procedure; hiding a post alone does
    not revoke previously public file URLs.
+
+
+## GitHub delivery and exact CI evidence
+
+| PR | Base / dependency | Code head | Changed files / verification |
+|---|---|---|---|
+| [#27](https://github.com/pchjesus/sfc-website/pull/27) | main `9a15a1f` | `282c84c` | 18 paths: rich parser/CSS, shared renderer, RI pilot, Reader cleanup, Studio publication guard, generated synthetic workspaces, unit/browser tests and QA. [quality 46922115224](https://github.com/pchjesus/sfc-website/actions/runs/46922115224) and [Preview QA 46922115341](https://github.com/pchjesus/sfc-website/actions/runs/46922115341) all jobs SUCCESS. |
+| [#30](https://github.com/pchjesus/sfc-website/pull/30) | pilot #27 | `0e165b1` | 14 paths: RI types/evidence warnings, `research-editor.js`, Studio hooks/UI/CSS, encoder tests and 10 stage browser tests, generated workspaces, CI/test commands and QA. [quality 46924027006](https://github.com/pchjesus/sfc-website/actions/runs/46924027006) qa/browser SUCCESS. |
+| [#31](https://github.com/pchjesus/sfc-website/pull/31) | BC #30 | `8437450` | 9 paths: core deduplication, public Home, Archive, scoped CSS, 8 public tests, generated workspaces/CI/QA. [quality 46925293062](https://github.com/pchjesus/sfc-website/actions/runs/46925293062) qa SUCCESS, browser IN PROGRESS at this documentation checkpoint; not claimed passed here. |
+| [#32](https://github.com/pchjesus/sfc-website/pull/32) | D #31 | code/test candidate `3dfdfb5` plus documentation follow-up | Synthetic packet/unit/browser matrix, release/session/write-barrier regressions, lab script/raw samples, CI/test commands and final documentation. Local checks PASS above. Remote checks had not yet been reported at this documentation checkpoint; verify the latest head before approval. |
+
+All four PRs remain **Draft/OPEN**, none merged. Rechecked remote main as
+`9a15a1f844a79ac9966c1eb1240592a528f6a882`, unchanged from task start. No candidate
+Pages deployment was triggered. CI metadata and local validation certify code/mock
+behavior only. An Actions log-download network denial is retained in starting
+evidence and is not confused with current successful check metadata.

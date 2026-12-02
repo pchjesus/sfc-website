@@ -65,7 +65,7 @@ The current task separately authorizes RH-A–RH-F development and Draft PRs, wh
 main merge, actual report release, Pages deployment and production mutations stay
 prohibited. See [execution/QA evidence](RESEARCH_HARNESS_QA.md) and its explicit
 NOT RUN gates. #27 stabilizes the pilot; #30 adds conversion/component editing;
-#31 refines Reader/Research/Home; a dependent RH-E/F Draft PR provides six synthetic
+#31 refines Reader/Research/Home; dependent Draft #32 (RH-E/F) provides six synthetic
 research forms and aggregate QA. This section describes a review candidate, **not
 features delivered to main**. Operating main was rechecked at `9a15a1f`; real
 source comparison and live Auth/RLS/Storage/security remain open. H/PERF tracks

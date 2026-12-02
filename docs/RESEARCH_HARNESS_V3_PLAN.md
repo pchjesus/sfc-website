@@ -85,5 +85,5 @@ Draft PRs without stage-by-stage confirmation. Main feature merge, operating Pag
 real source publication and production changes remain prohibited. Review the
 [stage evidence, tests, raw lab samples and remaining gates](RESEARCH_HARNESS_QA.md).
 Existing #27 is RH-A, #30 is RH-B/C (base pilot), #31 is RH-D (base BC); final
-RH-E/F stacks above D. Original report reconciliation is NOT RUN because the source
+RH-E/F Draft #32 stacks above D. Original report reconciliation is NOT RUN because the source
 is unavailable here; six wholly synthetic research forms are tested instead.
