@@ -98,6 +98,14 @@ try:
         offline.locator("#postKind").select_option("research")
         assert offline.locator("#openRichEditor").is_visible()
         assert not offline_errors, offline_errors
+        offline_reader=offline_context.new_page()
+        offline_reader_errors=[]
+        offline_reader.on("pageerror",lambda err:offline_reader_errors.append(str(err)))
+        offline_reader.goto((ROOT/"preview/research-reader-review.html").as_uri(),wait_until="load")
+        expect(offline_reader.locator("#post.reader-active")).to_be_visible()
+        expect(offline_reader.locator(".sfc-rich-table")).to_have_count(1)
+        assert offline_reader.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(255, 255, 255)"
+        assert not offline_reader_errors, offline_reader_errors
         offline_context.close()
         # Legacy #report- links and Research archive samples share one Reader.
         legacy=context.new_page()
