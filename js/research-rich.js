@@ -15,11 +15,17 @@
     return node;
   };
   function parse(raw){
-    const input=String(raw||"").replace(/\r\n?/g,"\n").slice(0,MAX_BODY);
-    const lines=input.split("\n");
+    const input=String(raw||"").replace(/\r\n?/g,"\n");
     const blocks=[],issues=[];
+    const MAX_SECTION=3000,MAX_TITLE=140;
+    if(input.length>MAX_BODY){
+      // Never publish an incomplete version of the report, even if a caller bypassed textarea maxlength.
+      return {version:VERSION,ok:false,blocks:[{type:"paragraph",text:input}],issues:["본문이 "+MAX_BODY.toLocaleString()+"자 제한을 초과합니다. 원문은 보존되며 분할 또는 축약 후 다시 검수해야 합니다."]};
+    }
+    const lines=input.split("\n");
     let paragraph=[];
     const flush=()=>{if(paragraph.length){blocks.push({type:"paragraph",text:paragraph.join("\n")});paragraph=[];}};
+    const invalid=(original,message)=>{flush();issues.push(message);blocks.push({type:"paragraph",text:original});};
     for(let i=0;i<lines.length;i++){
       const line=lines[i],trim=line.trim();
       if(!trim){flush();continue;}
@@ -27,44 +33,61 @@
       if(directive){
         let end=i+1;
         while(end<lines.length&&lines[end].trim()!==":::end")end++;
-        if(end>=lines.length){issues.push("닫히지 않은 콘텐츠 블록: "+directive[1]);paragraph.push(line);continue;}
-        flush();
-        const type=directive[1],title=(directive[2]||"").slice(0,140);
-        const rows=lines.slice(i+1,end).filter(x=>x.trim());
-        if(type==="metrics"){
-          const values=rows.slice(0,MAX_METRICS).map(cells).filter(x=>x.length>=2&&x[0]&&x[1]).map(x=>({label:x[0],value:x[1],detail:x[2]||""}));
-          if(values.length)blocks.push({type,title,values});
-          if(rows.length>MAX_METRICS)issues.push("핵심 수치 표시 개수 제한을 초과했습니다.");
-        }else if(type==="bars"){
-          const values=rows.slice(0,MAX_BARS).map(cells).filter(x=>x.length>=2&&x[0]&&/^[+-]?\d+(?:\.\d+)?$/.test(x[1])).map(x=>({label:x[0],value:Number(x[1]),detail:x[2]||""}));
-          if(values.length)blocks.push({type,title,values});
-          else issues.push("막대그래프에 숫자 데이터가 없습니다.");
-          if(rows.length>MAX_BARS)issues.push("막대그래프 항목 수 제한을 초과했습니다.");
-        }else if(type==="note"){
-          blocks.push({type,title:title||"해석 시 유의",text:rows.join("\n").slice(0,3000)});
+        if(end>=lines.length){invalid(lines.slice(i).join("\n"),"닫히지 않은 콘텐츠 블록: "+directive[1]+". :::end를 추가해 주세요.");break;}
+        const original=lines.slice(i,end+1).join("\n"),type=directive[1],title=directive[2]||"";
+        const linesInBlock=lines.slice(i+1,end),rows=linesInBlock.filter(x=>x.trim());
+        i=end;
+        if(title.length>MAX_TITLE){invalid(original,"블록 제목은 "+MAX_TITLE+"자 이하여야 합니다.");continue;}
+        if(type==="metrics"||type==="bars"){
+          const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
+          const entries=rows.map(cells);
+          if(entries.length===0||entries.length>limit){
+            invalid(original,(type==="metrics"?"핵심 수치":"막대그래프")+"는 1~"+limit+"개 항목이 필요합니다. 원본 항목은 생략하지 않았습니다.");continue;
+          }
+          if(entries.some(x=>x.length<2||x.length>3||!x[0]||!x[1])){
+            invalid(original,"수치/그래프 항목의 형식이 올바르지 않습니다. '항목 | 값 | 설명' 형식을 확인해 주세요.");continue;
+          }
+          if(type==="metrics"){
+            flush();
+            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:x[1],detail:x[2]||""}))});
+          }else{
+            const numberOk=x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)&&Number.isFinite(Number(x));
+            if(entries.some(x=>!numberOk(x[1]))){
+              invalid(original,"막대그래프 값은 단위가 없는 유한 숫자여야 합니다. 단위·기간·유의성은 제목이나 설명에 기록해 주세요.");continue;
+            }
+            flush();
+            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:Number(x[1]),detail:x[2]||""}))});
+          }
         }else{
-          blocks.push({type,text:rows.join("\n").slice(0,3000),title});
+          const full=linesInBlock.join("\n");
+          if(full.length>MAX_SECTION){invalid(original,"주의사항/수식 블록은 "+MAX_SECTION+"자 이하여야 합니다. 내용은 보존됩니다.");continue;}
+          flush();
+          blocks.push({type,title:type==="note"?(title||"해석 시 유의"):title,text:full});
         }
-        i=end;continue;
+        continue;
+      }
+      if(trim.startsWith(":::")){
+        issues.push("알 수 없거나 닫힘 위치가 잘못된 블록 표기입니다: "+trim.slice(0,80));
+        paragraph.push(line);continue;
       }
       if(isPipe(line)&&i+1<lines.length&&separator(lines[i+1])){
-        const head=cells(line);
-        if(head.length>=2&&head.length<=MAX_TABLE_COLS&&cells(lines[i+1]).length===head.length){
-          flush();
-          const rows=[];
-          i+=2;
-          while(i<lines.length&&isPipe(lines[i])){
-            const row=cells(lines[i]);
-            if(row.length!==head.length){issues.push("표의 열 개수가 일치하지 않습니다.");break;}
-            if(rows.length<MAX_TABLE_ROWS)rows.push(row);
-            else if(rows.length===MAX_TABLE_ROWS){issues.push("표 행 개수 제한을 초과했습니다.");rows.push(null);}
-            i++;
-          }
-          if(rows.at(-1)===null)rows.pop();
-          i--;
-          blocks.push({type:"table",head,rows});
-          continue;
+        const head=cells(line),dashes=cells(lines[i+1]);
+        if(head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length){
+          invalid(lines.slice(i,i+2).join("\n"),"표 제목 행은 2~"+MAX_TABLE_COLS+"열이며 구분선의 열 수와 일치해야 합니다.");
+          i++;continue;
         }
+        let last=i+2;
+        while(last<lines.length&&isPipe(lines[last]))last++;
+        const original=lines.slice(i,last).join("\n");
+        const rows=lines.slice(i+2,last).map(cells);
+        i=last-1;
+        if(rows.length>MAX_TABLE_ROWS){
+          invalid(original,"표가 "+MAX_TABLE_ROWS+"행을 초과합니다. 모든 행은 원문으로 보존되며 표를 나누어야 합니다.");continue;
+        }
+        if(rows.some(x=>x.length!==head.length)){
+          invalid(original,"표 본문과 제목의 열 개수가 일치하지 않습니다. 원문 내용은 보존됩니다.");continue;
+        }
+        flush();blocks.push({type:"table",head,rows});continue;
       }
       const heading=/^(#{1,3})\s+(.+)$/.exec(trim);
       if(heading){flush();blocks.push({type:"heading",level:heading[1].length,text:heading[2]});continue;}
@@ -75,12 +98,20 @@
       paragraph.push(line);
     }
     flush();
-    return {version:VERSION,blocks,issues};
+    return {version:VERSION,ok:issues.length===0,blocks,issues};
   }
   function render(target,raw){
     if(!target||!target.ownerDocument)throw Error("DOM target required");
     const result=typeof raw==="string"?parse(raw):raw;
     target.replaceChildren();
+    if(result.issues?.length){
+      const warning=add(target,"aside","sfc-rich-validation");
+      warning.setAttribute("role","alert");
+      add(warning,"strong","","연구 본문 형식 확인 필요 ("+result.issues.length+"건)");
+      const list=add(warning,"ul");
+      result.issues.slice(0,20).forEach(msg=>add(list,"li","",msg));
+      if(result.issues.length>20)add(list,"li","","추가 오류 "+(result.issues.length-20)+"건. 저장 전 전체 원고를 확인해 주세요.");
+    }
     let list=null,listType="";
     for(const block of result.blocks){
       if(block.type==="item"||block.type==="ordered-item"){
