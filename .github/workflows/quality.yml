@@ -1,5 +1,6 @@
 name: SFC static checks
 on:
+  workflow_dispatch:
   push:
     branches: [main, preview/sfc-v2.4-about-activities, preview/sfc-v2.5-v2.6-integrated, preview/sfc-people-recruitment-v2.6.5]
   pull_request:

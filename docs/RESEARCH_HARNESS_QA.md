@@ -267,3 +267,13 @@ plus the separate RH-A harness suite and npm checks: PASS on this application.
 Late safeguard and exact failure test reside in #32 so earlier Draft heads and
 CI evidence remain reproducible. Final remote checks must be read at the latest
 #32 head; earlier successful heads do not certify a later commit.
+
+
+### Reproducible feature-only CI dispatch
+
+At the final candidate, GitHub reported no check suites or workflow runs for #32,
+even after one close/reopen of this newly created Draft PR; the PR remains open
+and Draft. Added `workflow_dispatch` to the existing **test-only** quality workflow
+on the feature branch, so its exact ref can be tested explicitly without a main
+merge. This does not add a deploy job or authorize production. The dispatch result
+and exact tested SHA are reported separately; no success is inferred from a request.
