@@ -3,7 +3,7 @@ const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const out=['preview/developer-studio-demo.html','preview/studio-review/index.html'];
 const css=['css/cms.css','css/research-rich.css','css/motion.css','css/integrated.css'].map(read).join('\n');
-const sources=['tests/fixtures/supabase-mock.js','tests/fixtures/studio-workspace-data.js','js/cms-core.js','js/research-rich.js','js/research-importer.js','js/cms-admin.js','js/cms-backup.js','js/cms-studio.js','tests/fixtures/studio-workspace-controls.js'];
+const sources=['tests/fixtures/supabase-mock.js','tests/fixtures/studio-workspace-data.js','js/cms-core.js','js/research-rich.js','js/research-editor.js','js/research-importer.js','js/cms-admin.js','js/cms-backup.js','js/cms-studio.js','tests/fixtures/studio-workspace-controls.js'];
 export function build(){
   let html=read('admin.html');
   html=html.replace(/<link\b[^>]*>/gi,'').replace(/<script\b[^>]*\bsrc="[^"]+"[^>]*><\/script>/gi,'');

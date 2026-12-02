@@ -37,3 +37,23 @@ console.log('PASS R3 prompt types, dates, units, field selection and review reim
 
 const inconsistent=parse(JSON.stringify({...valid,evidence:[{claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'20'},{claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'30'}]}));
 assert.ok(inconsistent.warnings.some(x=>x.includes('서로 다릅니다')));
+
+for(const type of ['company','industry','macro','qualitative','mixed','sparse']){
+ assert.match(ri.promptFor(type),/원문/);
+ assert.match(ri.promptFor(type),/issues/);
+ const original={...valid,article:{...valid.article,body:'TEST ONLY '+type+'\n질문과 한계만 확인된 연구'},issues:[{category:'editorial',message:'원문 대조 필요',locator:'p.TEST'}]};
+ const result=parse(JSON.stringify(original));assert.equal(result.ok,true);
+ assert.equal(result.article.body,original.article.body);
+ const roundtrip=parse(JSON.stringify(ri.reviewExport(result)));
+ assert.deepEqual(roundtrip.article,result.article);assert.deepEqual(roundtrip.issues,result.issues);
+ assert.ok(result.warnings.some(v=>v.includes('원저자 주장')));
+}
+assert.notEqual(ri.promptFor('qualitative'),ri.promptFor('company'));
+assert.match(ri.promptFor('sparse'),/결측값을 0으로/);
+const later=parse(JSON.stringify({...valid,source:{written_date:'2025-01-01',data_date:'2025-02-01'}}));
+assert.ok(later.warnings.some(v=>v.includes('사후 자료')));
+vm.runInNewContext(readFileSync('js/research-rich.js','utf8'),scope);
+const malformed=parse(JSON.stringify({...valid,article:{...valid.article,body:':::bars Invalid\nA | NaN\n:::end'}}));
+assert.equal(malformed.ok,true);assert.ok(malformed.warnings.some(v=>v.includes('본문 1행')));
+assert.equal(ri.reviewExport(malformed).article.body,':::bars Invalid\nA | NaN\n:::end');
+console.log('PASS RH-B: six research types, unverified evidence, source dates and lossless review roundtrip');
