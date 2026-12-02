@@ -1,6 +1,6 @@
 # SFC v3.x — 개발 로드맵
 
-**실행 순서:** R0~R8 선행 개발(완료) → Preflight 통합 및 배포(완료) → 개발 동결(보고서 수령 또는 12월 9일 개발자 자문 후 재평가) → 별도 승인된 H0/H1·PERF0~PERF2 및 실제 보고서·계정·공개 승인 게이트 → v3.0 정식 발행 → v3.1~v3.4 자료 의존 기능. 아래 정식 버전 목표는 유지하며 중복 구현하지 않는다.
+**실행 순서:** R0~R8 선행 개발(완료) → Preflight 통합 및 배포(완료) → 첫 연구보고서 수령(2026-12-03) 및 [RH-A~RH-F 연구 발행 하네스 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md)(RH-A 착수 승인, 코드 별도 브랜치) → 별도 승인된 운영·보안 게이트 → v3.0 정식 발행 → v3.1~v3.4 자료 의존 기능. 아래 정식 버전 목표는 유지하며 중복 구현하지 않는다.
 
 - 합의일: 2026-11-26 (KST)
 - 최신화: 2026-12-02 (KST) · 기능 기준 main `2887fb12e987c5922f498e84d872605ce92bb5fa` (PR #22, 100 mock 통과, Pages 배포 성공). PR #24 학회 디자인 유지 확정, 롤백하지 않음. H0~H4 및 PERF0~PERF4 계획 승인, 실제 작업 착수 보류. 12월 9일 개발자 자문 예정; 보고서 수령 또는 자문 후 범위와 순서를 다시 결정한다.
@@ -104,3 +104,9 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 ## 8. 보고서 수령 전 통합 선행 개발 (2026-11-27)
 
 [상세 R0–R8 명세](V3_READINESS_PLAN.md): R0 기준선, R1 편집·Reader, R2 검수·파일, R3 Importer, R4 운영·Developer, R5 도움말·E2E, R6 Library(검색/링크/관련 연구 로직), R7 Society Identity(편집/공개/상태 검증), R8 Public Reach(SEO 후보/접근성/성능/RC). v3.1~v3.4에서 데이터 독립적 기능만 앞당긴다. 실제 분류·차트·공식 인물/일정·보고서별 검색 노출 및 모든 운영 권한/DB 변경은 별도 게이트. R0–R8 및 Preflight main 병합/배포 완료; 실제 출시 전 [정비 계획](V3_RELEASE_PREPARATION.md)의 운영·자료·보안 게이트와 H0~H4 계획은 별도 관리. 계정 생성 및 H/PERF 트랙 착수는 보류. 보고서 수령 또는 개발자 자문 후 재평가.
+
+## 9. 실자료 수령 후 Research Publishing Harness RH-A~RH-F (2026-12-03)
+
+첫 GS건설 연구보고서를 실제 검수 자료로 수령함. **고정 보고서 포맷이 아닌, 연구 유형에 적응하는 범용 하네스**를 목표로 [RH-A~RH-F 실행 지시서](RESEARCH_HARNESS_EXECUTION_ROADMAP.md)를 승인함. RH-A는 draft [PR #27](https://github.com/pchjesus/sfc-website/pull/27)의 안정화, RH-B는 유형별 AI/JSON·근거 변환, RH-C는 Studio 수치/표/차트 편집 UX, RH-D는 공개 Reader·Research·Home, RH-E는 실자료와 다종 합성 테스트, RH-F는 최초 발행 전 통합·실환경 보안 검수이다. 기존 RI·Studio 기능과 데이터베이스를 재사용하고 R0~R8을 중복 개발하지 않음.
+
+**이번 main 반영은 문서만**, 기존 화면·데이터·배포 실행 코드는 그대로. PR #27 코드는 미병합. 하네스 개발은 별도 브랜치에서 RH-A부터 착수하되 main 병합/운영 변경/실제 연구자료 공개/운영 Auth/RLS/Storage/유료 API는 별도 승인 필요. H0~H4, PERF0~PERF4도 자동 착수하지 않음. 2026-12-09 개발자 자문 후 필요 시 변경 우선순위를 재검토.
