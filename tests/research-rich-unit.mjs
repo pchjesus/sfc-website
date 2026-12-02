@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const scope={};
+vm.runInNewContext(fs.readFileSync("js/research-rich.js","utf8"),scope);
+const rich=scope.SFC_RESEARCH_RICH;
+assert.equal(rich.version,"0.1");
+
+const input=[
+  "# 연구 질문",
+  "회사마다 효과는 다르게 나타날 수 있다.",
+  "",
+  ":::metrics 핵심 발견",
+  "할인율 | 5.59% | 연구 모형 기준",
+  "회사 수 | 5 | 합성 예시",
+  ":::end",
+  "## 기업별 결과",
+  "| 회사 | 민감도 | 관측치 |",
+  "| --- | ---: | ---: |",
+  "| TEST A | -14.3 | 118 |",
+  "| TEST B | -6.7 | 118 |",
+  "",
+  ":::bars 비교 그래프",
+  "TEST A | -14.3 | 합성 예시",
+  "TEST B | -6.7 | 합성 예시",
+  "TEST C | 2.5 | 합성 예시",
+  ":::end",
+  ":::note 해석 주의",
+  "연관성은 인과관계가 아니다.",
+  ":::end",
+  "> 본 문단은 연구자의 인용문이 아닌 테스트 문장이다.",
+  "- 항목 하나",
+  "- 항목 둘",
+  "1. 첫째",
+  "2. 둘째",
+  ":::formula 계산식",
+  "EV = FCFF / (WACC - g)",
+  ":::end"
+].join("\n");
+const parsed=rich.parse(input);
+assert.equal(parsed.issues.length,0);
+assert.equal(parsed.blocks.find(x=>x.type==="metrics").values.length,2);
+assert.equal(parsed.blocks.find(x=>x.type==="bars").values[0].value,-14.3);
+assert.equal(parsed.blocks.find(x=>x.type==="bars").values[2].value,2.5);
+assert.equal(parsed.blocks.find(x=>x.type==="table").rows.length,2);
+assert.ok(parsed.blocks.some(x=>x.type==="note"));
+assert.ok(parsed.blocks.some(x=>x.type==="formula"));
+assert.equal(parsed.blocks.filter(x=>x.type==="item").length,2);
+assert.equal(parsed.blocks.filter(x=>x.type==="ordered-item").length,2);
+assert.equal(parsed.blocks.filter(x=>x.type==="heading").length,2);
+
+const malicious=rich.parse("## <img src=x onerror=alert(1)>\n| key | value |\n| --- | --- |\n| <script> | javascript:alert(1) |");
+assert.equal(malicious.blocks[0].text,"<img src=x onerror=alert(1)>");
+assert.equal(malicious.blocks[1].rows[0][0],"<script>");
+assert.equal(rich.parse(":::bars broken\nA | no-number\n:::end").issues.length,1);
+assert.ok(rich.parse(":::metrics open\nA | 1").issues.length);
+assert.ok(rich.parse("| a | b |\n|---|---|\n| 1 | 2 | 3 |").issues.length);
+assert.equal(rich.parse("a".repeat(70000)).blocks[0].text.length,50000);
+const excessive=[":::metrics",...Array(15).fill("TEST | 1"),":::end"].join("\n");
+assert.equal(rich.parse(excessive).blocks[0].values.length,8);
+assert.ok(rich.parse(excessive).issues.length);
+console.log("PASS research-rich: general blocks, bounded data, invalid input, text-only content");
