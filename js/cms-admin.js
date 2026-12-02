@@ -1,6 +1,7 @@
 "use strict";
 (function(){
   const cms=window.SFC_CMS;
+  let componentEditor=null;
   const $=id=>document.getElementById(id);
   let role=null,client=null,user=null,posts=[],current=null,busy=false,dirty=false,filter="all",checking=null,recovering=false;
   let autosaveTimer=null,stashTimer=null,toastTimer=null,authRecheck=false;
@@ -61,6 +62,7 @@
     };
   }
   function applyForm(item){
+    componentEditor?.close(true);
     if(reviewTicket)closePublication();
     $("postKind").value=item?.kind||"notice";
     $("postTitle").value=item?.title||"";
@@ -136,7 +138,7 @@
     if(blockedRecovery){detail("복구본과 서버 버전이 다릅니다. 서버 최신본과 비교하기 전에는 저장할 수 없습니다. 내용을 복사하거나 복구 목록에서 다시 열 수 있습니다.");notify("저장 충돌: 복구본의 기준 버전이 다릅니다.",true);}
     else detail("이 기기의 복구본을 불러왔습니다. 확인 후 저장하세요.");
   }
-  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000"; }
+  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh(); }
   function markChanged(schedule=true){
     if(reviewTicket)closePublication();
     updateCounts();
@@ -741,6 +743,16 @@
   });
   window.SFC_STUDIO=Object.freeze({
     getClient:()=>client,getUser:()=>user,getRole:()=>role,notify,upload,showPane
+  });
+  componentEditor=window.SFC_RESEARCH_EDITOR?.attach({
+    field:$("postBody"),button:$("openRichEditor"),validation:$("researchValidation"),
+    allowed:()=>Boolean(user&&workId&&!busy&&!reviewTicket&&!current?.deleted_at&&$("postKind").value==="research"),
+    context:()=>JSON.stringify([epoch,user?.id,workId]),
+    commit:(value,caret)=>{
+      formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];
+      $("postBody").value=value;$("postBody").setSelectionRange(caret,caret);updateFormatButtons();markChanged();
+    },
+    onClose:()=>{if(dirty)markChanged();}
   });
   start();
 })();

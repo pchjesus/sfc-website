@@ -48,8 +48,45 @@ RH-A-only start gates for local feature development, not production approval.
 | Stage | Implementation | Validation | Dependency / review |
 |---|---|---|---|
 | RH-A | Stabilization complete | Local npm + 100 existing cases + harness PASS | Draft #27; main review gate remains |
-| RH-B | Pending | NOT RUN | Stack on RH-A |
-| RH-C | Pending | NOT RUN | Stack on RH-B |
+| RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Stack on RH-A |
+| RH-C | Local component creation/editing implemented | Unit + 10 RH-B/C browser cases PASS | Same BC Draft PR |
 | RH-D | Pending | NOT RUN | Stack on RH-C |
 | RH-E | Pending; actual source unavailable | NOT RUN | Synthetic evaluations permitted |
 | RH-F | Pending | NOT RUN | No release authorization implied |
+
+## RH-B / RH-C — conversion and component editing
+
+RH-B keeps schema 0.1 and adds qualitative/mixed/sparse instructions alongside
+company/industry/macro/general. Source vs AI suggestions, dates, units, missing
+values, noncausal interpretation and optional components are explicit. Validation
+warns about malformed rich source and insufficient unit/period/locator evidence;
+it never fabricates missing metadata or declares source verification. Review
+export/reimport retains all author input and AI issues, including invalid rich
+blocks, for correction. Public content still requires the existing review gate.
+
+RH-C adds a local semantic component dialog: table cells/rows/columns, metrics,
+signed decimal bars, notes, quotes and plain-text formulas. Existing valid blocks
+can be selected and edited; other article ranges remain intact. New insertion
+retains any selected prose. Values containing delimiters roundtrip through escaping;
+invalid numbers, oversized structures and stale editor contexts retain input and
+show errors. Changes enter the existing body/undo/redo/draft/recovery/CAS pipeline.
+The dialog is session-local: cancel discards its unapplied fields; only **본문에
+적용** commits to the article. Line-range validation buttons focus the raw input
+for malformed imported blocks. Unit/period/source descriptions are author-supplied
+text, not independently fact-checked. Evidence remains working-review/local export,
+not a new permanent DB column. No framework, dependency or migration was added.
+
+PASS: npm/unit checks, six component type roundtrips and bounds, **10 RH-B/C mock
+browser cases** covering create/edit/cancel, delimiters, exact decimal values,
+undo/redo, 360/390/768/1440px dialog, draft save, local unsaved recovery, stale modal
+rejection, publication guard and qualitative import/field selection. A browser test
+initially used a stale button ID, then incorrectly treated a textarea's text node
+as its current value; fixed the fixture selectors/value matcher, not application
+criteria. The in-memory backend resets on reload, so recovery tests use a distinct
+unsaved work ID rather than pretending mock rows persist remotely. Full existing
+100-case regression is repeated in RH-F. Live services and real source NOT RUN.
+
+User path: Studio → research kind → **표·지표·그래프 편집**. Choose an existing element
+or insert at the cursor; enter data → 본문에 적용 → preview → save draft. Method and
+limitations remain separate existing CMS fields. Unknown source facts stay blank
+or in review issues, not invented numeric cards. All test materials are synthetic.
