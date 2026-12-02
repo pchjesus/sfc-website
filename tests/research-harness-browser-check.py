@@ -25,6 +25,14 @@ try:
         page.on("request", lambda req: requests.append(req.url))
         response = page.goto(url, wait_until="load")
         assert response and response.status == 200
+        # The review sample now uses actual Reader markup and site white background,
+        # not a parallel editorial skin.
+        assert page.locator("#post.reader-active").is_visible()
+        assert page.locator("#readerOverview").is_visible()
+        assert page.locator("#readerToc").is_visible()
+        assert page.locator("#cmsPostBody.sfc-rich-article, #cmsPostBody").count() == 1
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(255, 255, 255)"
+        assert "기업가치" in page.locator("#cmsPostTitle").inner_text()
         assert page.locator(".sfc-rich-metric").count() == 2
         assert page.locator(".sfc-rich-table").count() == 1
         assert page.locator(".sfc-rich-bar-row").count() == 3
@@ -36,7 +44,7 @@ try:
         assert page.locator(".sfc-rich-table").count() == 1
         assert page.locator("#qualitative").get_attribute("aria-pressed") == "true"
         invalid_case = page.evaluate("""() => {
-            const host = document.getElementById('article');
+            const host = document.getElementById('cmsPostBody');
             const result = window.SFC_RESEARCH_RICH.render(host, ':::bars Invalid data\\nA | NaN\\n:::end');
             return {count: result.issues.length, issue: host.querySelector('[role=alert]')?.textContent || '', raw: host.textContent};
         }""")
@@ -77,6 +85,26 @@ try:
         expect(studio.locator("#studioMessage")).to_contain_text("형식 오류")
         assert not studio.evaluate("mock.calls.some(c=>c.payload?.status==='published')")
         assert studio.locator("#postBody").input_value()==invalid
+        # Studio's generated review HTML should work from a download (file://)
+        # without a mock API, remote scripts, or a hosted raw-HTML service.
+        offline=context.new_page()
+        offline_errors=[]
+        offline.on("pageerror",lambda e:offline_errors.append(str(e)))
+        offline.goto((ROOT/"preview/studio-review/index.html").as_uri(),wait_until="load")
+        expect(offline.locator("#studioPanel")).to_be_visible(timeout=12000)
+        assert offline.locator("#studioPreviewBootIssue").is_hidden()
+        offline.locator("#newPost").click()
+        offline.locator("#postKind").select_option("research")
+        assert offline.locator("#openRichEditor").is_visible()
+        assert not offline_errors, offline_errors
+        offline.close()
+        # Legacy #report- links and Research archive samples share one Reader.
+        legacy=context.new_page()
+        legacy.goto(origin+"/#report-0",wait_until="load")
+        expect(legacy.locator("#post.reader-demo")).to_be_visible(timeout=12000)
+        assert legacy.locator("#detail").is_hidden()
+        assert legacy.locator("#cmsPostBody").get_by_text("분석 방법").count() >= 1
+        legacy.close()
         context.close()
         browser.close()
     print("PASS research harness synthetic UI: metric/table/chart, qualitative fallback, responsive and no external requests")
