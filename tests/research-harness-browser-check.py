@@ -34,6 +34,16 @@ try:
         assert page.locator(".sfc-rich-quote").count() == 1
         assert page.locator(".sfc-rich-table").count() == 1
         assert page.locator("#qualitative").get_attribute("aria-pressed") == "true"
+        invalid_case = page.evaluate("""() => {
+            const host = document.getElementById('article');
+            const result = window.SFC_RESEARCH_RICH.render(host, ':::bars Invalid data\\nA | NaN\\n:::end');
+            return {count: result.issues.length, issue: host.querySelector('[role=alert]')?.textContent || '', raw: host.textContent};
+        }""")
+        assert invalid_case["count"] > 0, invalid_case
+        assert "검토" in invalid_case["issue"], invalid_case
+        assert "A | NaN" in invalid_case["raw"], invalid_case
+        page.locator("#qualitative").click()
+
         for width in (360, 390, 768, 1440):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), f"overflow {width}px"
