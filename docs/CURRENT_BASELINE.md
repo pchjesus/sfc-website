@@ -53,3 +53,7 @@ R0–R8 and Preflight merged, 100 mock scenarios and post-merge CI/Pages workflo
 ## 2026-12-03 Research Harness roadmap status
 
 First real research report received for private content review. [RH-A–RH-F execution roadmap](RESEARCH_HARNESS_EXECUTION_ROADMAP.md) approved for main as **docs-only**; RH-A feature-branch development approved. Draft [PR #27](https://github.com/pchjesus/sfc-website/pull/27) contains candidate rich renderer, AI prompt additions and synthetic preview, but its code is NOT merged to main. Prior R0–R8 functional baseline, Auth/DB/Storage account state, UI and runtime unchanged. The first report's real public release, real Auth/RLS/Storage tests, independent security review and actual public Pages response remain separate gates. H0–H4 and PERF0–PERF4 remain unstarted unless separately approved.
+
+## 2026-12-03 — Research Harness 실행 로드맵 편입 (문서 변경)
+
+[RH-A~RH-F](RESEARCH_HARNESS_V3_PLAN.md) 로드맵을 공식 문서에 추가한다. Research Harness 기능 구현은 별도 브랜치 `feature/research-harness-v3-pilot` / draft PR #27에 있으며, 이 문서 PR은 **실행 코드·운영 데이터·계정·실제 콘텐츠 발행을 변경하지 않는다**. RH-A QA 결과와 정식 발행 보안 게이트는 독립적으로 기록한다. 기존 R0~R8 완료 기준선은 그대로 유지한다.
