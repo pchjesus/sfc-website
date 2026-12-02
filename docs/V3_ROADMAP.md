@@ -110,3 +110,9 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 첫 GS건설 연구보고서를 실제 검수 자료로 수령함. **고정 보고서 포맷이 아닌, 연구 유형에 적응하는 범용 하네스**를 목표로 [RH-A~RH-F 실행 지시서](RESEARCH_HARNESS_EXECUTION_ROADMAP.md)를 승인함. RH-A는 draft [PR #27](https://github.com/pchjesus/sfc-website/pull/27)의 안정화, RH-B는 유형별 AI/JSON·근거 변환, RH-C는 Studio 수치/표/차트 편집 UX, RH-D는 공개 Reader·Research·Home, RH-E는 실자료와 다종 합성 테스트, RH-F는 최초 발행 전 통합·실환경 보안 검수이다. 기존 RI·Studio 기능과 데이터베이스를 재사용하고 R0~R8을 중복 개발하지 않음.
 
 **이번 main 반영은 문서만**, 기존 화면·데이터·배포 실행 코드는 그대로. PR #27 코드는 미병합. 하네스 개발은 별도 브랜치에서 RH-A부터 착수하되 main 병합/운영 변경/실제 연구자료 공개/운영 Auth/RLS/Storage/유료 API는 별도 승인 필요. H0~H4, PERF0~PERF4도 자동 착수하지 않음. 2026-12-09 개발자 자문 후 필요 시 변경 우선순위를 재검토.
+
+## 9. 실자료 기반 범용 Research Publishing Harness (2026-12-03)
+
+첫 실제 연구자료를 수령하여 [RH-A~RH-F 고도화 실행 명세](RESEARCH_HARNESS_V3_PLAN.md)를 기존 로드맵에 편입한다. GS건설 보고서는 고정 형식이 아니라 최초 검증 사례다. 기존 RI 0.1, Studio와 Reader를 유지하되 다양한 연구 유형의 구조화 표시·근거 검수·작성 편의·모바일·PDF 선택 열람을 완성한다.
+
+실행 우선순위: **RH-A PR #27 안전성·회귀 검증 → RH-B 범용 변환 → RH-C Studio UX → RH-D Reader/Research/Home → RH-E 실제·합성 문서 검수 → RH-F 별도 발행 게이트**. PR #27은 draft이며 아직 main에 코드 병합하지 않는다. 공개 GitHub에는 승인 전 실제 보고서와 변환 원고를 올리지 않는다. H0~H4/PERF0~4 미착수, 실제 Auth/RLS/Storage·계정·DB·파일·도메인 변경은 별도 승인 필요. 12/9 기술 자문과 조정 가능.
