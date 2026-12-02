@@ -40,3 +40,9 @@
  .sfc-rich-table{min-width:400px}
 }
 @media(prefers-reduced-motion:reduce){.sfc-rich-bar,.sfc-rich-metric{transition:none}}
+
+/* RH-A validation is visible in both the public reader and Studio preview. */
+.sfc-rich-validation{border:1px solid #d7b4a9;border-left:4px solid #b8664a;background:#fff8f5;padding:16px 18px;margin:8px 0 24px;color:#714438;font-size:13px;line-height:1.75}
+.sfc-rich-validation strong{font-weight:700}
+.sfc-rich-validation ul{margin:8px 0 0;padding-left:21px}
+.sfc-rich-validation li{margin:3px 0}
