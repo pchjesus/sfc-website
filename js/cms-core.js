@@ -87,7 +87,8 @@
     const research=article.kind==="research";
     title.textContent=article.title||"제목 없음";
     meta.textContent=[kindNames[article.kind]||article.kind,article.research_sector,article.research_company,article.research_author,dateText(article.published_at)].filter(Boolean).join(" / ");
-    renderBody(body,article.body||"");
+    if(research&&window.SFC_RESEARCH_RICH){window.SFC_RESEARCH_RICH.render(body,article.body||"");}
+    else renderBody(body,article.body||"");
     overview.hidden=!research;overviewText.textContent="";
     toc.replaceChildren();toc.hidden=!research;
     if(research){
