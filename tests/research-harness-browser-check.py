@@ -87,7 +87,8 @@ try:
         assert studio.locator("#postBody").input_value()==invalid
         # Studio's generated review HTML should work from a download (file://)
         # without a mock API, remote scripts, or a hosted raw-HTML service.
-        offline=context.new_page()
+        offline_context=browser.new_context(reduced_motion="reduce")
+        offline=offline_context.new_page()
         offline_errors=[]
         offline.on("pageerror",lambda e:offline_errors.append(str(e)))
         offline.goto((ROOT/"preview/studio-review/index.html").as_uri(),wait_until="load")
@@ -97,7 +98,7 @@ try:
         offline.locator("#postKind").select_option("research")
         assert offline.locator("#openRichEditor").is_visible()
         assert not offline_errors, offline_errors
-        offline.close()
+        offline_context.close()
         # Legacy #report- links and Research archive samples share one Reader.
         legacy=context.new_page()
         legacy.goto(origin+"/#report-0",wait_until="load")
