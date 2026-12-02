@@ -94,7 +94,7 @@ function renderRoute(){
     button.classList.toggle("active",selected);
     if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   });
-  document.title=(target==="home"?"SFC":target==="detail"?"Research":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
+  document.title=(target==="home"?"SFC":target==="detail"||(target==="post"&&(Boolean(demoMatch)||from==="research"))?"Research":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
   closeMenu();
   activeRoute=route;
   // Returning to a list retains its search/filter state and reading position.
