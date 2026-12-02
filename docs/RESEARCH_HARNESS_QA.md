@@ -50,7 +50,7 @@ RH-A-only start gates for local feature development, not production approval.
 | RH-A | Stabilization complete | Local npm + 100 existing cases + harness PASS | Draft #27; main review gate remains |
 | RH-B | Six-type conversion/evidence review implemented | Unit + import browser PASS | Stack on RH-A |
 | RH-C | Local component creation/editing implemented | Unit + 10 RH-B/C browser cases PASS | Same BC Draft PR |
-| RH-D | Pending | NOT RUN | Stack on RH-C |
+| RH-D | Reader/Archive/Home refinements implemented | npm + 8 public browser cases PASS | Stack on RH-B/C |
 | RH-E | Pending; actual source unavailable | NOT RUN | Synthetic evaluations permitted |
 | RH-F | Pending | NOT RUN | No release authorization implied |
 
@@ -90,3 +90,24 @@ User path: Studio → research kind → **표·지표·그래프 편집**. Choos
 or insert at the cursor; enter data → 본문에 적용 → preview → save draft. Method and
 limitations remain separate existing CMS fields. Unknown source facts stay blank
 or in review issues, not invented numeric cards. All test materials are synthetic.
+
+## RH-D — Reader, Archive and Home
+
+The first public research now uses the approved Home featured photograph and
+editorial card, linking directly to Reader; later reports use the existing list.
+Empty/revoked content restores the original DEMO text/link and image. The image
+is never replaced with an invented chart or report asset. For 1–5 public reports,
+search/sort can be expanded on demand; active URL/search/filter/view state stays
+visible. Catalog size, not filtered count, controls this behavior. Existing paging,
+history and the larger archive remain intact. Method/limitation fields matching
+an existing complete paragraph are not repeated in Reader/Studio; other fields
+are retained. Long labels/values wrap; tables scroll inside their focusable region.
+Optional PDF behavior from RH-A remains on demand, never an initial requirement.
+
+PASS: npm test, **8 RH-D synthetic browser cases**, including 0/1/5/20 reports,
+small/active query/history, featured-link and original-photo retention, duplicate
+method/caveat suppression, no mandatory PDF, four widths, keyboard table scrolling,
+200% desktop CSS zoom, and Home fallback on removal. No browser errors or mock
+writes. Text-node comparisons distinguish layout-dependent innerText from retained
+content; no application assertion was relaxed. Real browser zoom on physical
+devices, external photo transfer and actual PDF byte handling remain NOT RUN.

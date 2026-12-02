@@ -319,6 +319,12 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .rich-editor-validation button{display:block;border:0;background:none;color:#803e2c;text-align:left;line-height:1.7;padding:6px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){.rich-editor-dialog{padding:16px}.rich-editor-dialog .secondary{font-size:12px;padding:10px}.rich-editor-grid table{min-width:490px}}
 
+/* Long author labels/decimals wrap within the Reader, never outside the page. */
+.sfc-rich-bar-row{min-width:0}
+.sfc-rich-bar-label,.sfc-rich-bar-value,.sfc-rich-bar-detail,.sfc-rich-metric dt,.sfc-rich-metric small{min-width:0;overflow-wrap:anywhere}
+.sfc-rich-table td{overflow-wrap:anywhere}
+#archiveToolsToggle{margin:0 0 16px;min-height:44px}
+
 /* SFC 2.3.3 — balanced, direction-independent editorial motion */
 :root{
   --motion-ease:cubic-bezier(.4,0,.2,1);
@@ -1042,7 +1048,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       overviewText.textContent=article.excerpt||"연구 개요가 별도로 제공되지 않았습니다. 본문을 확인해 주세요.";
       for(const [label,value] of [["분석 방법",article.research_method],["가정과 한계",article.research_limitations]]){
         const valueText=String(value||"").trim();
-        if(valueText){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
+        const normalized=value=>String(value||"").normalize("NFKC").replace(/\s+/g," ").trim();
+        const alreadyPresent=valueText&&[...body.querySelectorAll("p,blockquote,pre")].some(el=>normalized(el.textContent)===normalized(valueText));
+        if(valueText&&!alreadyPresent){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
       }
       if(!body.children.length)body.append(n("p","","연구 본문은 아직 등록되지 않았습니다. 원문 파일을 확인해 주세요."));
       toc.append(n("span","","CONTENTS / RESEARCH"));

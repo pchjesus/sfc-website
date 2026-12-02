@@ -95,7 +95,9 @@
       overviewText.textContent=article.excerpt||"연구 개요가 별도로 제공되지 않았습니다. 본문을 확인해 주세요.";
       for(const [label,value] of [["분석 방법",article.research_method],["가정과 한계",article.research_limitations]]){
         const valueText=String(value||"").trim();
-        if(valueText){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
+        const normalized=value=>String(value||"").normalize("NFKC").replace(/\s+/g," ").trim();
+        const alreadyPresent=valueText&&[...body.querySelectorAll("p,blockquote,pre")].some(el=>normalized(el.textContent)===normalized(valueText));
+        if(valueText&&!alreadyPresent){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
       }
       if(!body.children.length)body.append(n("p","","연구 본문은 아직 등록되지 않았습니다. 원문 파일을 확인해 주세요."));
       toc.append(n("span","","CONTENTS / RESEARCH"));

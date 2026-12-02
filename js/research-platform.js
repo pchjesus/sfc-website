@@ -13,7 +13,7 @@
   }
   const state=readState();let pendingLiveState={...state};
   let client=null,mode="demo",demos=[],openDemo=null,sectors=[],groups=[],sectorsComplete=true,requestVersion=0,connectVersion=0,total=0;
-  let debounce=null;
+  let debounce=null,catalogCount=null,toolsExpanded=false;
   const short=logic.safeSearch;
   const node=(tag,cls,text)=>{
     const el=document.createElement(tag);
@@ -27,7 +27,8 @@
       <span class="archive-mode" id="archiveMode">예시 자료 · 공식 발행 전</span>
     </div>
     <div class="archive-workspace">
-      <div class="archive-search-row">
+      <button type="button" id="archiveToolsToggle" class="archive-reset" aria-expanded="false" aria-controls="archiveTools" hidden>검색·정렬 펼치기</button>
+      <div id="archiveTools"><div class="archive-search-row">
         <label class="archive-search"><span class="archive-search-icon" aria-hidden="true">⌕</span><span class="sr-only">보고서 검색</span>
         <input type="search" id="archiveSearch" autocomplete="off" placeholder="보고서 제목 · 기업 · 산업 검색" maxlength="60"></label>
         <button type="button" id="archiveReset" class="archive-reset">초기화 ↗</button>
@@ -45,7 +46,7 @@
           </div>
         </div>
       </div>
-      <div class="archive-result-meta"><span id="archiveCount" role="status"></span><span id="archiveReadingHint">SELECT A REPORT / EXPLORE ITS FRAMEWORK</span></div>
+      </div><div class="archive-result-meta"><span id="archiveCount" role="status"></span><span id="archiveReadingHint">SELECT A REPORT / EXPLORE ITS FRAMEWORK</span></div>
       <div id="archiveResults" class="archive-results" aria-live="polite" aria-busy="false"></div>
       <nav id="archivePager" class="archive-pager" aria-label="리서치 페이지 이동">
         <button type="button" id="archivePrev">← PREVIOUS</button>
@@ -67,7 +68,17 @@
     if(url.href===location.href)return;
     history[push?"pushState":"replaceState"](history.state,"",url.pathname+url.search+url.hash);
   }
+  function tools(){
+    const small=mode==="live"&&catalogCount!==null&&catalogCount<=5;
+    const active=Boolean(state.search||state.sector!=="all"||state.sort!=="new"||state.view!=="list"||state.page>1);
+    const expanded=!small||toolsExpanded||active;
+    $("archiveToolsToggle").hidden=!small||active;$("archiveTools").hidden=!expanded;
+    $("archiveToolsToggle").setAttribute("aria-expanded",String(expanded));
+    $("archiveToolsToggle").textContent=expanded?"검색·정렬 접기":"검색·정렬 펼치기";
+  }
+  $("archiveToolsToggle").addEventListener("click",()=>{toolsExpanded=$("archiveTools").hidden;tools();if(toolsExpanded)search.focus();});
   function controls(){
+    tools();
     const values=["all",...sectors];
     if(mode==="live"&&state.sector!=="all"){const group=groups.find(g=>logic.normalized(g.label)===logic.normalized(state.sector)||g.values.includes(state.sector));if(group)state.sector=group.label;else if(!values.includes(state.sector))values.push(state.sector);}
     else if(!values.includes(state.sector))state.sector="all";
@@ -252,6 +263,7 @@
         .or("scheduled_at.is.null,scheduled_at.lte."+now).limit(1);
       if(!active())return;
       if(probe.error)throw probe.error;
+      catalogCount=Number.isFinite(probe.count)?probe.count:null;
       if(!(probe.data?.length||probe.count>0)){pendingLiveState=null;if(mode==="live"){sectors=[];groups=[];sectorsComplete=true;state.page=1;activate(true);refresh();}return;}
       const values=[];const batch=400,cap=10000;let scanned=0;
       for(let from=0;from<cap;from+=batch){
