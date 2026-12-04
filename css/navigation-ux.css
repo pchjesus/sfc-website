@@ -65,6 +65,9 @@
   .home-shortcuts-grid a{transition:none}
 }
 
+/* NAV-5: page switching updates content immediately; Hero has its own first-visit scene. */
+#main-content .view.active{animation:none}
+
 /* NAV-7: the Home shortcuts now replace repetitive club/program/recruitment sections. */
 #home .home-section{padding:clamp(28px,4.5vw,54px) 0 clamp(38px,5vw,62px)}
 #home .home-section .section-head{margin-bottom:18px}
