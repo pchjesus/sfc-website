@@ -600,14 +600,15 @@ with sync_playwright() as p:
  assert str(forward['frames'][0]['opacity']) in ('0','0.0')
  assert str(forward['frames'][-1]['opacity']) in ('1','1.0')
  ok('activities disjoint 5-to-2 and 2-to-5 swaps share the same timeline')
- duration=x.evaluate("""()=>{navigate('recruitment');return document.querySelector('#recruitment').getAnimations()[0].effect.getTiming().duration}""")
- assert duration==1100,'v2.8.4 scene should settle between prior fast and slow variants'
+ scene=x.evaluate("""()=>{navigate('recruitment');const root=document.querySelector('#recruitment');return {root:root.getAnimations().length,head:root.querySelector('.page-head h1').getAnimations().map(a=>a.effect.getTiming().duration)}}""")
+ assert scene['root']==0,'NAV-5 removes repeated whole-page opacity/translation'
+ assert len(scene['head'])<=1 and all(d<=350 for d in scene['head']),scene
  x.locator('#applicationTrigger').scroll_into_view_if_needed()
  # Wait for viewport-triggered transforms before positioning the mouse.
  x.wait_for_function("""()=>{const e=document.querySelector('#applicationTrigger');return [e.closest('.application-cta'),e.closest('.view')].every(n=>!n||n.getAnimations().length===0)}""")
  x.locator('#applicationTrigger').hover()
  assert x.locator('#applicationTrigger').bounding_box()['height']>=44
- ok('recruitment remains interactive during softly restored scene entrance')
+ ok('recruitment remains interactive without automatic full-page entrance')
  x.context.close()
  # Activities must not shift horizontally even when the document changes
  # from 5 rows to 2 rows (or the other direction) at desktop/mobile widths.
