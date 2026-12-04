@@ -139,3 +139,10 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 학회장 2차 피드백: 홈 Hero는 유지, 탭 이동 때 반복되는 시네마틱 전환과 내부 카드/문구의 스크롤 등장 애니메이션은 피로를 유발. NAV 바로가기 하단의 Why SFC·15주 과정·모집 안내는 타 탭과 역할이 중복. [NAV 상세 계획](NAV_DISCOVERY_ROADMAP.md)에 NAV-5 탭 재방문 모션 축소, NAV-6 정보 영역 수동 애니메이션 정리, NAV-7 홈 하단을 단일 연구 미리보기·실제 공개 소식 중심으로 간소화, NAV-8 전체 회귀 및 모바일 검증을 추가한다. Home Hero/브랜드 연출 및 상호작용 상태 피드백은 유지한다.
 
 실행 방식: **로드맵 문서 main 반영 → 별도 패치 PR QA → 승인된 코드 main/Pages 배포**. 이후 RH-C Studio B+ (Issue #35) → 원본 PDF 검수 → 별도 출시 보안·콘텐츠 승인 순서를 유지한다. H0~H4/PERF0~PERF4와 실운영 DB·계정 변경은 승인하지 않는다.
+
+
+## 13. NAV-5~NAV-8 구현·배포 완료 (2026-12-04)
+
+[PR #38](https://github.com/pchjesus/sfc-website/pull/38)에서 계획 main 병합, [PR #39](https://github.com/pchjesus/sfc-website/pull/39)에서 모션 예산 및 Home 하단 정보 구조 패치를 main `cf46bb67114663222e63e40616f9468412784250`에 병합. [후보 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985718), [시각 모션 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985770), [병합 후 QA](https://github.com/pchjesus/sfc-website/actions/runs/47293585800), [Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/47293584073) SUCCESS.
+
+홈 Hero/핵심 4개 링크와 Reader·CMS·Studio·7개 탭 보존; 반복 화면/목록/스크롤 진입 효과 축소, Home 중복 소개·활동·모집 섹션 제거, 대표 연구 1건 + 공개 소식 최대 2건. **실제 기기 체감과 운영 보안은 별도 미검증**. 다음 개발은 RH-C Studio B+ [#35](https://github.com/pchjesus/sfc-website/issues/35); 코드 배포와 연구 공식 발행을 혼동하지 않는다.

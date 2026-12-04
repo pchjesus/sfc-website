@@ -68,3 +68,15 @@ H0~H4/PERF0~PERF4는 별도 승인 전 미착수. 2026-12-09 개발자 자문에
 3. 이전 v2.8 모션 계약 중 의도적으로 변경되는 항목은 실제 브라우저 **행동 검증**으로 갱신. 테스트를 삭제하거나 임계값을 단순 완화해 성공시키지 않는다.
 4. 브라우저 시연은 합성 데이터/모의 CMS로 진행하고 미승인 실제 연구 파일은 공개하지 않는다. GitHub Pages 코드 배포와 실제 보고서 콘텐츠 공개는 별도 승인.
 5. 다음 우선 단계는 RH-C Studio B+ [Issue #35](https://github.com/pchjesus/sfc-website/issues/35). 운영 데이터·Auth/RLS/Storage·호스팅·H/PERF 경로는 미변경.
+
+
+## NAV-5~NAV-8 출시 검증 결과 — 2026-12-04
+
+- 계획: docs-only [PR #38](https://github.com/pchjesus/sfc-website/pull/38) → main `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`
+- 코드: [PR #39](https://github.com/pchjesus/sfc-website/pull/39) → main `cf46bb67114663222e63e40616f9468412784250`
+- 사전 CI: [통합 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985718) / [기존 시각 모션 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985770) **SUCCESS**
+- 병합 후: [정적 + 브라우저 QA](https://github.com/pchjesus/sfc-website/actions/runs/47293585800) **SUCCESS**, [GitHub Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/47293584073) **SUCCESS**, 모두 코드 SHA 동일
+- 검증 범위: 네 폭(360/390/768/1440px)의 신규 NAV-5~8 테스트, 기존 탐색/모션/Research/People/Recruitment/Studio·권한 모의 시나리오. 사용자가 조작한 About 도식과 Hero 슬라이드 유지; 재방문 탭의 자동 화면 전환 제거.
+- **별도 미실행:** 운영 URL 실제 사용자 기기별 체감/독립 HTTP 응답, 실 Auth/JWT/RLS/Storage, 미승인 연구 원본·공개 검증. Pages workflow 성공이 모든 실사용 문제의 부재를 증명하지 않는다.
+- 복구 기준: 직전 NAV-1~4 운영 코드 `848aebe4b963e15662c164bb41384f9d8161c497` 또는 NAV-5~8 계획 병합 직후 코드 `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`(두 커밋 사이 실행 코드 동일).
+- 다음 별도 트랙: [Issue #35 Studio B+](https://github.com/pchjesus/sfc-website/issues/35). H/PERF/발행 게이트는 미착수.
