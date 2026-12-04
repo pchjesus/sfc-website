@@ -287,12 +287,6 @@ const reportBriefs=[
 const categories=["전체","기업분석","케이스","교육자료"];
 let filter="전체",query="",sort="featured",layout="list";
 function openReport(index){navigate("reader-demo-"+index)}
-function renderHomeWorks(){
-  $("homeWorks").innerHTML=reports.slice(1,3).map((r,i)=>
-    '<button class="work-link" type="button" data-index="'+(i+1)+'"><small>'+r.type.toUpperCase()+' / DEMO</small><strong>'+r.title+'</strong><small class="date">'+r.date+'</small><span class="row-arr" aria-hidden="true">↗</span></button>'
-  ).join("");
-  $("homeWorks").querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>openReport(Number(button.dataset.index))));
-}
 function setFilter(next){if(filter===next)return;filter=next;renderFilters();renderReports()}
 function renderFilters(){
   motion.controls($("reportFilters"),categories.map(c=>[c,c]),filter,setFilter);
@@ -501,7 +495,6 @@ window.SFC_DEMO=Object.freeze({
   }
 });
 window.SFC_PLATFORM?.startDemo(reports,index=>navigate("reader-demo-"+index));
-renderHomeWorks();
 renderFilters();
 renderReports();
 renderSchedule();
