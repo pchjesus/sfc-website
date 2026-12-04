@@ -48,3 +48,7 @@ URLs: https://pchjesus.github.io/sfc-website/ · https://pchjesus.github.io/sfc-
 
 ## 8. 성능 트랙 및 개발 동결 (2026-12-02)
 - [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) PERF0~PERF4 계획 승인, 실제 진단/구현 모두 미착수. 보고서 수령 또는 12월 9일 개발자 자문 후 별도 범위 승인. 현재 UI·코드·배포·운영 데이터 유지. PERF0 실제 기준선과 출시 차단 성능 이슈 확인 후 필요한 저위험 개선만 v3.0 앞당김; 전체 PERF 완료는 출시 필수 조건 아님. H0~H2 호스팅 비교와 중복 작업 금지. 기존 독립 보안/실환경 Auth/RLS/Storage/공개 승인 게이트 유지.
+
+## 2026-12-04 — 공개 탐색 UX 추가 게이트
+
+학회장 의견에 따른 NAV-0~NAV-4는 [NAV 로드맵](NAV_DISCOVERY_ROADMAP.md)에 별도 편입. 첫 공식 발행 전에 한국어 메뉴, 홈 주요 기능 바로가기, 모바일 Hero 높이·메뉴 사용성을 360/390/768/1440px 및 키보드에서 검증한다. NAV 배포는 코드 변경만이며 GS건설 원문, 실운영 Auth/RLS/Storage, 저작권, 공개 승인 L2~L6 조건을 대체하지 않는다. 실제 모바일 사용자 체감과 미승인 콘텐츠 검수는 별도 게이트로 유지한다.
