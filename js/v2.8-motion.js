@@ -115,9 +115,9 @@
     if(reduced()||enteredViews.has(root))return;
     enteredViews.add(root);
     if(root.id!=="home"){
-      // NAV-9: one synchronized, understated entrance on the FIRST visit only.
-      // The heading group and first visible content panel share a 400ms curve:
-      // no stagger, no masks, no secondary scroll-triggered reveals.
+      // NAV-9 refinement: fade from fully transparent to visible on FIRST visit.
+      // The heading and first content appear in sync without movement, stagger,
+      // clipping, or scroll-triggered replay.
       const contentByPage={
         about:[".about-photo-panel"],
         research:["#researchWorkbench","#liveResearch","#demoResearchBlock"],
@@ -129,13 +129,10 @@
       const firstVisible=(contentByPage[root.id]||[])
         .map(selector=>root.querySelector(selector))
         .find(el=>el&&!el.hidden&&el.getClientRects().length);
-      const frames=[
-        {opacity:.90,transform:"translate3d(0,7px,0)"},
-        {opacity:1,transform:"none"}
-      ];
+      const frames=[{opacity:0},{opacity:1}];
       const heading=root.querySelector(".page-head,.cms-post-head,.detail-masthead");
-      track(animate(heading,frames,400));
-      if(firstVisible)track(animate(firstVisible,frames,400));
+      track(animate(heading,frames,580));
+      if(firstVisible)track(animate(firstVisible,frames,580));
       return;
     }
     track(fade(root.querySelector(".hero-top"),890,50));
