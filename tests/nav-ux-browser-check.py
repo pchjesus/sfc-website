@@ -1,0 +1,60 @@
+"""NAV-1/2/3: synthetic, network-isolated discovery tests (not production analytics)."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args): pass
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT)))
+Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for width in [360, 390, 768, 1440]:
+        context = browser.new_context(viewport={"width":width,"height":900}, reduced_motion="reduce")
+        context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+        context.add_init_script(path=str(ROOT/"tests/fixtures/supabase-mock.js"))
+        context.add_init_script("window.mock.mode='anonymous'")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(base)
+        expect(page.locator("#navLinks button")).to_have_count(7)
+        expect(page.locator(".home-shortcuts-grid a")).to_have_count(4)
+        assert page.locator(".home-shortcuts-grid a").evaluate_all(
+            "(xs)=>xs.map(x=>x.getAttribute('href')).join(',')"
+        ) == "#research,#activities,#recruitment,#about"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
+
+        if width <= 760:
+            assert page.locator("#hero").bounding_box()["height"] <= 560, width
+            expect(page.locator("#navLinks")).to_have_attribute("inert", "")
+            page.locator("#menuToggle").click()
+            expect(page.locator("#menuToggle")).to_have_attribute("aria-expanded", "true")
+            expect(page.locator("#navLinks")).not_to_have_attribute("inert", "")
+            expect(page.locator('#navLinks [data-page="research"]')).to_be_visible()
+            page.locator('#navLinks [data-page="research"]').click()
+            expect(page.locator("#research")).to_be_visible()
+            expect(page.locator("#menuToggle")).to_have_attribute("aria-expanded", "false")
+            page.locator("#menuToggle").click()
+            page.keyboard.press("Escape")
+            expect(page.locator("#menuToggle")).to_have_attribute("aria-expanded", "false")
+            page.evaluate("navigate('home')")
+            expect(page.locator("#home")).to_be_visible()
+        else:
+            expect(page.locator("#navLinks")).not_to_have_attribute("inert", "")
+
+        page.locator('.home-shortcuts-grid a[href="#activities"]').click()
+        expect(page.locator("#activities")).to_be_visible()
+        expect(page.locator('#navLinks button[data-page="activities"]')).to_have_attribute("aria-current","page")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
+        assert not errors, (width, errors)
+        print(f"PASS NAV: links, bilingual navigation, mobile drawer, viewport {width}px")
+        context.close()
+    browser.close()
+server.shutdown()
