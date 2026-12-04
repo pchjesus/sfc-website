@@ -147,7 +147,7 @@ assert.ok(read('js/v2.8-motion.js').includes('fill:"backwards"'),'Home cinematic
 assert.match(read('js/v2.8-motion.js'),/opacity:0,clipPath:/,'Signature masks must start transparent');
 assert.match(read('js/v2.8-motion.js'),/opacity:\.90/,'NAV-9 entrance must be immediately readable');
 assert.match(read('js/v2.8-motion.js'),/translate3d\(0,7px,0\)/,'NAV-9 entrance should settle only 7px');
-assert.match(read('js/v2.8-motion.js'),/\],400\)/,'NAV-9 synchronous entrance must take 400ms');
+assert.match(read('js/v2.8-motion.js'),/track\(animate\(heading,frames,400\)\)/,'NAV-9 heading animation must take 400ms');
 assert.match(read('js/v2.8-motion.js'),/if\(firstVisible\)track\(animate\(firstVisible,frames,400\)\)/,'Heading and first panel should share the same timing');
 assert.ok(read('js/motion.js').includes('function reveal('),'Shared visible-content renderer must remain');
 assert.ok(publicHtml.includes('css/v2.8-cinematic.css?v=2.8.4'));
