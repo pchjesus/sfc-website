@@ -666,59 +666,41 @@ with sync_playwright() as p:
   assert x.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
   x.context.close()
  ok('Activities title scale matches Research at four desktop/mobile widths')
- # Balanced-duration opacity regression: the title must genuinely start
- # transparent, remain partially faded mid-way, then finish fully visible.
- # A delayed WAAPI effect must use fill:backwards to prevent pre-animation flashes.
- x=page('anonymous')
- x.goto(base+'/#home')
- x.evaluate("navigate('about')")
- heading=x.locator('#about .page-head h1')
- x.wait_for_timeout(120)
- early=float(heading.evaluate("e=>getComputedStyle(e).opacity"))
- x.wait_for_timeout(650)
- middle=float(heading.evaluate("e=>getComputedStyle(e).opacity"))
- x.wait_for_timeout(1650)
- finished=float(heading.evaluate("e=>getComputedStyle(e).opacity"))
- assert 0<=early<0.12,(early,middle,finished)
- assert early<middle<0.93,(early,middle,finished)
- assert finished>=.98,(early,middle,finished)
- x.evaluate("navigate('activities')")
- activity_title=x.locator('#activities .page-head h1')
- x.wait_for_timeout(150)
- early_activity=float(activity_title.evaluate("e=>getComputedStyle(e).opacity"))
- assert early_activity<0.15,early_activity
- x.wait_for_timeout(2300)
- assert float(activity_title.evaluate("e=>getComputedStyle(e).opacity"))>=.98
- ok('v2.8.4: headings remain transparent initially at a moderate pace')
- x.context.close()
- # Every tab requires a different composition grammar; not just direction stagger.
- x=page('anonymous')
- x.goto(base+'/#home')
+ # NAV-5/6: interior pages should read immediately; only a brief first-visit
+ # title cue is allowed. Labels retain the route's visual identity metadata.
+ x=page('anonymous');x.goto(base+'/#home')
+ expect(x.locator('#heroHeading')).to_be_visible()
+ home_animations=x.locator('#heroHeading').evaluate('el=>el.getAnimations().length')
+ assert home_animations>=1,'Home Hero should retain its cinematic initial reveal'
  expected={
-  'home':('photographic-typographic-mask','#heroHeading'),
-  'about':('diagram-connect-and-column-reveal','.about-photo-panel'),
-  'research':('workspace-expand-and-spatial-flip','.archive-search-row'),
-  'activities':('fifteen-week-timeline-drop','#scheduleList .session[data-active="true"]'),
-  'people':('typographic-index-print','.page-head h1'),
-  'recruitment':('fact-grid-center-bloom','.recruit-fact'),
-  'updates':('publication-line-ink','.updates-section-heading')
+  'about':'diagram-connect-and-column-reveal',
+  'research':'workspace-expand-and-spatial-flip',
+  'activities':'fifteen-week-timeline-drop',
+  'people':'typographic-index-print',
+  'recruitment':'fact-grid-center-bloom',
+  'updates':'publication-line-ink'
  }
- starts={}
- for route,(signature,selector) in expected.items():
-  x.evaluate("(r)=>navigate(r)",route)
-  assert x.locator('#'+route).get_attribute('data-motion-signature')==signature,(route,signature)
-  snapshot=x.evaluate("""({route,selector})=>{
-    const el=document.querySelector('#'+route+' '+selector);
-    const animation=el?.getAnimations()[0];
-    return animation?{duration:animation.effect.getTiming().duration,
-      start:animation.effect.getKeyframes()[0]?.clipPath||null}:null;
-  }""",{'route':route,'selector':selector})
-  assert snapshot and snapshot['start'],(route,snapshot)
-  starts[route]=snapshot['start']
- assert starts['home']!=starts['people']
- assert starts['research']!=starts['activities']
- assert starts['recruitment']!=starts['updates']
- ok('v2.8.4: seven independent page signatures and structural motion keyframes')
+ for route,signature in expected.items():
+  x.evaluate('(r)=>navigate(r)',route)
+  expect(x.locator('#'+route+' .page-head h1')).to_be_visible()
+  assert x.locator('#'+route).get_attribute('data-motion-signature')==signature
+  timing=x.locator('#'+route+' .page-head h1').evaluate('''el=>el.getAnimations().map(a=>({duration:a.effect.getTiming().duration,opacity:a.effect.getKeyframes()[0].opacity,clip:a.effect.getKeyframes()[0].clipPath||null}))''')
+  assert len(timing)<=1,(route,timing)
+  assert all(a['duration']<=350 and float(a['opacity'])>=.8 and not a['clip'] for a in timing),(route,timing)
+  # A first-visit title does not justify a second stagger on content or controls.
+  probes={'about':'.about-photo-panel','research':'.archive-search-row',
+          'activities':'#scheduleList .session[data-active="true"]',
+          'people':'.people-editorial-lead p','recruitment':'.recruit-fact',
+          'updates':'.updates-section-heading'}
+  assert x.locator('#'+route+' '+probes[route]).first.evaluate('e=>e.getAnimations().length')==0,route
+  # Information outside the viewport is not withheld behind an observer.
+  assert x.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),route
+ x.evaluate("navigate('home')")
+ x.evaluate("navigate('research')")
+ assert x.locator('#research .page-head h1').evaluate('e=>e.getAnimations().length')==0
+ x.evaluate("navigate('home')")
+ assert x.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0
+ ok('NAV-5/6: Home Hero retained, interior information immediate, no repeat entrances')
  x.context.close()
  # About experience communicates 4 distinct stages without a real-results claim.
  x=page('anonymous');x.goto(base+'/#about')
@@ -740,8 +722,9 @@ with sync_playwright() as p:
  for width in [1440,900,768,390,360]:
   x=page('anonymous',width)
   x.goto(base+'/#home')
-  expect(x.locator('.home-value-copy h2')).to_contain_text('숫자를 아는 것에서')
-  expect(x.locator('.home-value-copy .editorial-copy')).to_contain_text('15주 과정')
+  expect(x.locator('.home-shortcuts-grid a')).to_have_count(4)
+  expect(x.locator('#home .home-section .featured-work')).to_be_visible()
+  assert x.locator('#home .home-value, #home .process-band, #home .join-strip').count()==0
   for route in ['home','about','research','activities','people','recruitment','updates']:
    x.evaluate('(r)=>navigate(r)',route)
    expect(x.locator('#'+route)).to_be_visible()
@@ -754,7 +737,7 @@ with sync_playwright() as p:
    assert x.evaluate("""()=>[...document.querySelectorAll('.view.active h1,.view.active h2,.view.active h3')]
       .every(el=>el.getBoundingClientRect().right <= innerWidth+3)"""),(width,route)
   x.context.close()
- ok('semantic copy grouping and responsive line wrapping at 1440/900/768/390/360px')
+ ok('lean Home editorial structure and responsive headings at 1440/900/768/390/360px')
  # User-approved About copy: exact Korean wording, desktop line grouping,
  # and natural mobile reflow across all four interactive learning stages.
  expected_intro=["SFC는 상명대학교 경영학부 기업재무분석 학회로,",
