@@ -80,3 +80,19 @@ H0~H4/PERF0~PERF4는 별도 승인 전 미착수. 2026-12-09 개발자 자문에
 - **별도 미실행:** 운영 URL 실제 사용자 기기별 체감/독립 HTTP 응답, 실 Auth/JWT/RLS/Storage, 미승인 연구 원본·공개 검증. Pages workflow 성공이 모든 실사용 문제의 부재를 증명하지 않는다.
 - 복구 기준: 직전 NAV-1~4 운영 코드 `848aebe4b963e15662c164bb41384f9d8161c497` 또는 NAV-5~8 계획 병합 직후 코드 `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`(두 커밋 사이 실행 코드 동일).
 - 다음 별도 트랙: [Issue #35 Studio B+](https://github.com/pchjesus/sfc-website/issues/35). H/PERF/발행 게이트는 미착수.
+
+
+## NAV-9 — 첫 탭 진입의 단일 미세 모션 (2026-12-04, 검수 후보)
+
+사용자 피드백: NAV-5~8의 과도한 모션 제거 결과가 다소 밋밋하다. 과거의 긴 시차·다방향·스크롤 등장 효과는 되돌리지 않고, **내부 탭의 최초 진입에만 한 번 부드러운 표현**을 추가한다.
+
+- 범위: About, Research, Activities, People, Recruitment, Updates 6개 공개 탭. Home Hero의 기존 첫 진입/슬라이드는 그대로 유지한다.
+- 동작: 탭 내 `page-head`와 첫 번째 **현재 표시되는** 콘텐츠 패널에 동일한 `opacity: .90 → 1`, `translateY(7px) → 0`를 `400ms`, **delay=0**으로 동시 적용. 차례로 등장하거나 서로 다른 방향에서 나타나지 않는다.
+- 재방문: 기존 `enteredViews` 방문 기록을 유지하여 탭 전환 시 재연출하지 않음. SPA 새로고침 시만 최초 진입으로 판단.
+- 스크롤: 전체 본문은 즉시 표시하고 패널/목록의 scroll reveal을 재도입하지 않음.
+- 상호작용: About 4단계 SVG, 필터·정렬·아코디언, Home Hero 컨트롤 동작 보존.
+- 접근성: `prefers-reduced-motion`에서는 이 효과를 생략. 360/390/768/1440px, 중단·재방문·focus/overflow·UI 회귀 검사.
+- 데이터·권한: RI 0.1, Reader, Studio, Auth/RLS/Storage, 콘텐츠 공개 상태, CMS 저장 체계 변경 없음.
+- 배포 정책: **분리 브랜치/PR에서 사용자 미리보기 검수 후** 추가 승인을 받아 main에 병합·Pages 배포. 브랜치/시안의 성공은 실제 운영 배포 성공을 의미하지 않는다.
+
+NAV-9는 이전 NAV-5~8의 철학(정보가 바로 읽히고 이동 피로가 낮은 경험)을 유지하면서 첫인상만 조금 더 유연하게 만드는 작은 UX 조정이다.
