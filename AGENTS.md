@@ -61,3 +61,8 @@ Current code baseline: main merge commit `3ca885b7f65140683bc5db255745beaec13768
 ## NAV discoverability execution (2026-12-04)
 
 Read [NAV discovery roadmap](docs/NAV_DISCOVERY_ROADMAP.md) before changing the public header, Home Hero or responsive menu. The society chair requested Korean-first menu labels, direct Home entry points and less dominant mobile photography. Preserve all seven routes, approved hero photos, academic affiliation, page signatures/motion, reader disclosure and public anonymous access. Test 360/390/768/1440px, Escape/keyboard and reduced motion; keep user-facing navigation changes separate from RH-C Studio B+ work and from actual content-publication authorization. The NAV work has explicit owner authorization for QA and main/Pages release only if checks pass.
+
+
+## Approved NAV-5–NAV-8 follow-up (2026-12-04)
+
+The owner authorized a roadmap-first, code-second release following the society chair's second review. Preserve cinematic Home Hero identity, all routes, approved imagery, Korean navigation, four shortcuts and user-triggered functional feedback; remove repetitive page-entry/scroll choreography and redundant Home marketing blocks. Favor a readable, immediate first paint on interior tabs, no automatic replay on repeat visits, and a compact Home with one clearly disclosed sample or real featured report and genuine published updates when present. Maintain CMS live research placeholders/links, honest DEMO labeling, accessibility and reduced-motion behavior. Update superseded v2.8 motion tests with stronger interaction/behavior verification; do not silently weaken existing auth/editor/Reader/route regression. Separate roadmap PR from patch PR and record both SHA and CI/Pages results.
