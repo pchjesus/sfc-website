@@ -278,3 +278,20 @@ RH-A harness suite, performance cost, user paths and explicit NOT RUN release
 requirements. This is a separate feature stack (#27 → #30 → #31 → #32), not
 main/Pages approval. Real source, independent security and live authorization
 are not certified by these mocks. Production data and accounts were not changed.
+
+
+## 2026-12-04 NAV-5~8 — Home 간소화·모션 피로 감소 패치
+
+**실행 기준:** NAV-1~4 운영 HEAD `848aebe4`; 로드맵 PR #38 main `a97a063d`; 구현 PR #39 main `cf46bb67`. 경로 [NAV Discovery Roadmap](NAV_DISCOVERY_ROADMAP.md).
+
+**동작:** Home Hero의 기존 3장 슬라이드·첫 진입 타이포·사진·슬라이드 조작 연출 유지. 내부 탭 첫 방문 280ms / 시작 불투명도 .88 제목 전환만 허용; 페이지 전체 .34s CSS 입장 효과, 스크롤 내용/목록/카드 자동 등장, 재방문 재생 제거. About 단계 도식, Research 필터·정렬, Activities 구간 전환, People/FAQ 펼치기 등 사용자 조작의 의미 있는 반응은 유지. 홈의 Why SFC·15 weeks·Join strip는 각 상세 탭이 담당하게 하고, 4개 바로가기/대표 연구 1개/실제 공지·활동 최대 2건(존재 시)만 남김. 원문 미발행 시 Featured는 DEMO로 표시하고 새 연구의 실제 공개 승인은 진행하지 않음.
+
+**합격 증거:**
+- PR #39 [통합 CI](https://github.com/pchjesus/sfc-website/actions/runs/47292985718) **SUCCESS**: `npm test`, 기존 9개 브라우저 스크립트 및 `tests/nav-calm-browser-check.py`; 360·390·768·1440px 새 탭/홈 검증.
+- PR #39 [독립 모션 시각 CI](https://github.com/pchjesus/sfc-website/actions/runs/47292985770) **SUCCESS**: 정적 계약, Playwright, 모션 비디오·스크린샷 아티팩트.
+- main [사후 QA](https://github.com/pchjesus/sfc-website/actions/runs/47293585800) **SUCCESS**; [Pages](https://github.com/pchjesus/sfc-website/actions/runs/47293584073) build/deploy **SUCCESS**, code SHA `cf46bb67114663222e63e40616f9468412784250`.
+- 이전 PR 임시 커밋에서 구 모션 시간·효과를 전제한 검증이 실패했으며, 새 요구사항의 *실제 행동 검증*으로 교체하고 재실행하여 최종 후보 두 워크플로에서 모두 합격했다. 기능/보안 테스트는 제거하지 않음.
+
+**미검증 / 해석 한계:** GitHub Actions의 네트워크 차단 모의 브라우저 결과는 외부 이미지 로드·실제 단말 피로감이나 운영 Supabase Auth/RLS/Storage를 인증하지 않는다. 운영 주소의 외부 HTTP 응답 별도 독립 확인 NOT RUN. 실제 보고서 PDF·작성자 허가·정식 발행 NOT RUN. 성능 개선 수치 미측정. 새 라이브러리나 DB 변경 없음.
+
+**복구:** patch 직전 code-equivalent `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`; 이전 NAV-1~4 `848aebe4b963e15662c164bb41384f9d8161c497`. 실 콘텐츠 발행을 수반하지 않는 코드 롤백은 별도 조작 승인에 따라 수행.
