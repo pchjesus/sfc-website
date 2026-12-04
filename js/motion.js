@@ -8,7 +8,6 @@
   const running=new WeakMap();
   const handlers=new WeakMap();
   const seen=new WeakSet();
-  let observer;
   const reduced=()=>media.matches;
   function play(el,frames,options){
     if(reduced()||!el.animate)return null;
@@ -200,45 +199,29 @@
       if(panel){panel.setAttribute("aria-hidden",String(!on));panel.inert=!on;}
     });
   }
+  // NAV-6: Reading content must not wait for scroll-triggered decoration.
+  // Reveal visibility immediately, including a route revisited after moving back.
+  // User-initiated filters, accordions, layouts and About diagrams retain their own motion.
   function reveal(root=document.querySelector(".view.active")){
     if(!root)return;
-    if(!observer&&"IntersectionObserver" in window)observer=new IntersectionObserver(entries=>{
-      for(const e of entries)if(e.isIntersecting){
-        const el=e.target;observer.unobserve(el);
-        if(seen.has(el))continue;seen.add(el);
-        el.classList.add("visible");
-        // Distinct page choreography takes precedence over generic reveal.
-        // All text is present and legible before a non-blocking animation starts.
-        if(window.SFC_V28?.visible?.(el))continue;
-        let kind=el.dataset.motion||"rise";
-        if(innerWidth<760&&(kind==="left"||kind==="right"))kind="rise";
-        const starts={rise:"translateY(19px)",left:"translateX(-25px)",right:"translateX(25px)",scale:"scale(.985)",fade:"none"};
-        const duration=kind==="unveil"?timing.unveil:timing.reveal;
-        play(el,[
-          {opacity:0,transform:starts[kind]||starts.rise,offset:0},
-          {opacity:.16,transform:starts[kind]||starts.rise,offset:.22},
-          {opacity:.66,transform:"translateY(3px)",offset:.68},
-          {opacity:.92,transform:"none",offset:.9},
-          {opacity:1,transform:"none",offset:1}
-        ],{duration,delay:Math.min((Number(el.dataset.motionDelay)||0)*1.9,250),fill:"backwards"});
-      }
-    },{threshold:.06});
     root.querySelectorAll(".reveal,[data-motion]").forEach(el=>{
-      if(seen.has(el))return;
-      if(reduced()||!observer){seen.add(el);el.classList.add("visible");return;}
-      observer.observe(el);
+      seen.add(el);
+      el.classList.add("visible");
     });
-    // Re-measure tab underline after hidden pages become visible.
+    // Re-measure the active control after a tab is made visible.
     root.querySelectorAll(".motion-controls").forEach(group=>{
       const a=group.querySelector('[aria-pressed="true"]');
-      if(a){const r=group.getBoundingClientRect(),b=a.getBoundingClientRect();group.style.setProperty("--indicator-x",(b.left-r.left+group.scrollLeft)+"px");group.style.setProperty("--indicator-w",b.width+"px");}
+      if(a){
+        const r=group.getBoundingClientRect(),b=a.getBoundingClientRect();
+        group.style.setProperty("--indicator-x",(b.left-r.left+group.scrollLeft)+"px");
+        group.style.setProperty("--indicator-w",b.width+"px");
+      }
     });
   }
   function page(root){
     if(!root)return;
-    // v2.8.2: cinematic composition restores a visible, smoothly settling
-    // scene on every route entry, with semantic child choreography.
-    // DOM state and pointer interaction remain available throughout.
+    // NAV-5: Home keeps its cinematic arrival; interior pages use one restrained
+    // first-visit cue. Repeated route visits do not replay page choreography.
     reveal(root);
     window.SFC_V28?.enter?.(root);
   }
