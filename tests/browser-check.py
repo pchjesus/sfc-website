@@ -682,10 +682,8 @@ with sync_playwright() as p:
   'updates':'publication-line-ink'
  }
  for route,signature in expected.items():
-  x.evaluate('(r)=>navigate(r)',route)
-  expect(x.locator('#'+route+' .page-head h1')).to_be_visible()
-  assert x.locator('#'+route).get_attribute('data-motion-signature')==signature
   entrance=x.evaluate("""route=>{
+    navigate(route);
     const root=document.getElementById(route);
     const selectors={about:['.about-photo-panel'],
       research:['#researchWorkbench','#liveResearch','#demoResearchBlock'],
@@ -702,6 +700,8 @@ with sync_playwright() as p:
     })):[];
     return {head:snap(root.querySelector('.page-head')),first:snap(first),root:snap(root)};
   }""",route)
+  expect(x.locator('#'+route+' .page-head h1')).to_be_visible()
+  assert x.locator('#'+route).get_attribute('data-motion-signature')==signature
   assert len(entrance['head'])==1 and len(entrance['first'])==1,(route,entrance)
   assert not entrance['root'],(route,'No whole-page animation allowed',entrance)
   for effect in entrance['head']+entrance['first']:
