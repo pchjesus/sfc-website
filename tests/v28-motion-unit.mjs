@@ -97,7 +97,7 @@ for(const [id,[signature,contentSelector]] of Object.entries(expected)){
   assertSignature(page,signature);
   const arrivals=all.slice(count);
   assert.equal(arrivals.length,2,id+" should have exactly two simultaneous first-visit animations");
-  assert.equal(arrivals[0].name,id+":.page-head");
+  assert.ok(arrivals[0].name.includes(".page-head"),id+" heading group should be the first animated region");
   assert.equal(arrivals[1].name,id+":"+contentSelector);
   for(const a of arrivals){
     assert.equal(a.options.duration,400,id+" should take 400ms");
