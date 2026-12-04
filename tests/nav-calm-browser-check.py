@@ -33,12 +33,15 @@ try:
    assert page.locator('#home .home-value, #home .process-band, #home .join-strip, #homeWorks').count()==0
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
    for route in ['about','research','activities','people','recruitment','updates']:
-    page.evaluate('(route)=>navigate(route)',route)
+    first=page.evaluate('''route=>{
+     navigate(route);
+     const head=document.querySelector('#'+route+' .page-head');
+     return [...head.getAnimations()].map(a=>({duration:a.effect.getTiming().duration,delay:a.effect.getTiming().delay,opacity:a.effect.getKeyframes()[0].opacity,transform:a.effect.getKeyframes()[0].transform}));
+    }''',route)
     expect(page.locator('#'+route)).to_be_visible()
     title=page.locator('#'+route+' .page-head h1')
     expect(title).to_be_visible()
     head=page.locator('#'+route+' .page-head')
-    first=head.evaluate('e=>e.getAnimations().map(a=>({duration:a.effect.getTiming().duration,delay:a.effect.getTiming().delay,opacity:a.effect.getKeyframes()[0].opacity,transform:a.effect.getKeyframes()[0].transform}))')
     assert len(first)==1 and all(a['duration']==400 and a['delay']==0 and float(a['opacity'])>=.9 and '7px' in a['transform'] for a in first),(width,route,first)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,route)
     assert page.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),(width,route)
