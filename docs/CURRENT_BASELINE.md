@@ -82,3 +82,15 @@ have not been started by this feature work; the local RH-F comparison is not PER
 ## 2026-12-04 — NAV 발견성 개선 후보 및 RH-C B+ 후속
 
 학회장의 첫 방문 피드백(영어 메뉴 인지·메뉴 발견 어려움·Home 바로가기 부재·모바일 시각 비중)을 바탕으로 [NAV-0~NAV-4](NAV_DISCOVERY_ROADMAP.md)를 v3.0 코드 발행 이전 단계에 추가. NAV 기능 후보는 별도 `feature/nav-1-mobile-discovery` 브랜치에서 개발하며 해당 변경은 별도 QA 및 사용자 승인된 main 병합/Pages 검증 후 운영 완료로 표기한다. RH-C B+는 기존 Studio와 저장·Reader 형식을 유지하는 Google Docs/Sheets 조작 패턴의 선택적 참고로, Issue #35 후속 별도 PR이며 미착수. 원본 보고서·실운영 인증·권한·Storage 검증과 H0/PERF0 작업은 여전히 별도.
+
+
+## 2026-12-04 — NAV-5~8 운영 코드 기준선
+
+이전 'NAV 후보' 상태는 현재 이력이며, 학회장 2차 피드백을 반영한 **반복 탭 모션 축소 + Home 중복 제거** 패치가 main에 병합되었다. 로드맵 [PR #38](https://github.com/pchjesus/sfc-website/pull/38) (문서만) → 실행 [PR #39](https://github.com/pchjesus/sfc-website/pull/39), code main HEAD `cf46bb67114663222e63e40616f9468412784250`. 복구 기준 `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`(NAV-1~4 코드, 새 로드맵 반영) 또는 `848aebe4b963e15662c164bb41384f9d8161c497`(계획 문서 이전).
+
+- 후보 QA [run 47292985718](https://github.com/pchjesus/sfc-website/actions/runs/47292985718): static + 전체 mock browser **SUCCESS**, `tests/nav-calm-browser-check.py` 신규 포함
+- 후보 시각 모션 [run 47292985770](https://github.com/pchjesus/sfc-website/actions/runs/47292985770): static/browser/9개 비디오·스크린샷 capture **SUCCESS**
+- main push 후 QA [run 47293585800](https://github.com/pchjesus/sfc-website/actions/runs/47293585800): static + browser **SUCCESS**
+- main Pages [run 47293584073](https://github.com/pchjesus/sfc-website/actions/runs/47293584073): build/deploy **SUCCESS**; 외부 실제 HTTP·사용자 실기기 사용성 확인은 별도
+
+변경 범위: `index.html`, `js/motion.js`, `js/v2.8-motion.js`, `js/site.js`, `js/cms-public.js`, `css/navigation-ux.css`, 테스트와 CI. Home Hero/사진/슬라이드 유지; 첫 방문 내부 타이틀만 짧게 표시, 재방문/스크롤 수동 애니메이션 제거; 홈에 기존 4개 바로가기+대표 연구 1건+게시된 소식만 보존(미발행시 DEMO 명시). RI 0.1/Studio/Reader/권한/DB/Storage/실제 PDF 미변경. [NAV QA 상세](NAV_DISCOVERY_ROADMAP.md). **다음 우선작업: Studio B+ Issue #35**, GS건설 원문·권리 대조 및 실제 Auth/RLS/Storage/파일 공개 게이트는 별도 승인 전 NOT RUN, H0~H4/PERF0~4 미착수.
