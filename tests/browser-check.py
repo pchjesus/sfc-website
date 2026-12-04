@@ -667,12 +667,12 @@ with sync_playwright() as p:
   assert x.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
   x.context.close()
  ok('Activities title scale matches Research at four desktop/mobile widths')
- # NAV-5/6: interior pages should read immediately; only a brief first-visit
- # title cue is allowed. Labels retain the route's visual identity metadata.
+ # NAV-9: a synchronized 400ms subtle entrance for heading and first content,
+ # only on initial entry, with other information immediately available.
  x=page('anonymous');x.goto(base+'/#home')
  expect(x.locator('#heroHeading')).to_be_visible()
  home_animations=x.locator('#heroHeading').evaluate('el=>el.getAnimations().length')
- assert home_animations>=1,'Home Hero should retain its cinematic initial reveal'
+ assert home_animations>=1,'Home Hero must retain its cinematic first entrance'
  expected={
   'about':'diagram-connect-and-column-reveal',
   'research':'workspace-expand-and-spatial-flip',
@@ -682,26 +682,39 @@ with sync_playwright() as p:
   'updates':'publication-line-ink'
  }
  for route,signature in expected.items():
-  x.evaluate('(r)=>navigate(r)',route)
+  entrance=x.evaluate("""route=>{
+    navigate(route);
+    const root=document.getElementById(route);
+    const selectors={about:['.about-photo-panel'],
+      research:['#researchWorkbench','#liveResearch','#demoResearchBlock'],
+      activities:['#journeyContext'],people:['.people-editorial-lead'],
+      recruitment:['.recruit-intro'],updates:['.updates-section-heading']};
+    const first=(selectors[route]||[]).map(s=>root.querySelector(s))
+      .find(e=>e&&!e.hidden&&e.getClientRects().length);
+    const snap=e=>e?[...e.getAnimations()].map(a=>({
+      duration:a.effect.getTiming().duration,
+      delay:a.effect.getTiming().delay,
+      opacity:a.effect.getKeyframes()[0]?.opacity,
+      transform:a.effect.getKeyframes()[0]?.transform||'',
+      clip:a.effect.getKeyframes()[0]?.clipPath||null
+    })):[];
+    return {head:snap(root.querySelector('.page-head')),first:snap(first),root:snap(root)};
+  }""",route)
   expect(x.locator('#'+route+' .page-head h1')).to_be_visible()
   assert x.locator('#'+route).get_attribute('data-motion-signature')==signature
-  timing=x.locator('#'+route+' .page-head h1').evaluate('''el=>el.getAnimations().map(a=>({duration:a.effect.getTiming().duration,opacity:a.effect.getKeyframes()[0].opacity,clip:a.effect.getKeyframes()[0].clipPath||null}))''')
-  assert len(timing)<=1,(route,timing)
-  assert all(a['duration']<=350 and float(a['opacity'])>=.8 and not a['clip'] for a in timing),(route,timing)
-  # A first-visit title does not justify a second stagger on content or controls.
-  probes={'about':'.about-photo-panel','research':'.archive-search-row',
-          'activities':'#scheduleList .session[data-active="true"]',
-          'people':'.people-editorial-lead p','recruitment':'.recruit-fact',
-          'updates':'.updates-section-heading'}
-  assert x.locator('#'+route+' '+probes[route]).first.evaluate('e=>e.getAnimations().length')==0,route
-  # Information outside the viewport is not withheld behind an observer.
+  assert len(entrance['head'])==1 and len(entrance['first'])==1,(route,entrance)
+  assert not entrance['root'],(route,'No whole-page animation allowed',entrance)
+  for effect in entrance['head']+entrance['first']:
+   assert effect['duration']==400 and effect['delay']==0,(route,effect)
+   assert float(effect['opacity'])>=.9 and '7px' in effect['transform'] and not effect['clip'],(route,effect)
+  # A long article, a list, and every offscreen card remain visible without scroll animation.
   assert x.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),route
  x.evaluate("navigate('home')")
  x.evaluate("navigate('research')")
- assert x.locator('#research .page-head h1').evaluate('e=>e.getAnimations().length')==0
+ assert x.locator('#research .page-head').evaluate('e=>e.getAnimations().length')==0
  x.evaluate("navigate('home')")
  assert x.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0
- ok('NAV-5/6: Home Hero retained, interior information immediate, no repeat entrances')
+ ok('NAV-9: simultaneous subtle first entrance, unchanged Home Hero, zero replay')
  x.context.close()
  # About experience communicates 4 distinct stages without a real-results claim.
  x=page('anonymous');x.goto(base+'/#about')

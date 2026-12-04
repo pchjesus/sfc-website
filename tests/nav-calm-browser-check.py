@@ -33,17 +33,21 @@ try:
    assert page.locator('#home .home-value, #home .process-band, #home .join-strip, #homeWorks').count()==0
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
    for route in ['about','research','activities','people','recruitment','updates']:
-    page.evaluate('(route)=>navigate(route)',route)
+    first=page.evaluate('''route=>{
+     navigate(route);
+     const head=document.querySelector('#'+route+' .page-head');
+     return [...head.getAnimations()].map(a=>({duration:a.effect.getTiming().duration,delay:a.effect.getTiming().delay,opacity:a.effect.getKeyframes()[0].opacity,transform:a.effect.getKeyframes()[0].transform}));
+    }''',route)
     expect(page.locator('#'+route)).to_be_visible()
     title=page.locator('#'+route+' .page-head h1')
     expect(title).to_be_visible()
-    first=title.evaluate('e=>e.getAnimations().map(a=>a.effect.getTiming().duration)')
-    assert len(first)<=1 and all(duration<=350 for duration in first),(width,route,first)
+    head=page.locator('#'+route+' .page-head')
+    assert len(first)==1 and all(a['duration']==400 and a['delay']==0 and float(a['opacity'])>=.9 and '7px' in a['transform'] for a in first),(width,route,first)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,route)
     assert page.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),(width,route)
     page.evaluate("navigate('home')")
     page.evaluate('(route)=>navigate(route)',route)
-    assert title.evaluate('e=>e.getAnimations().length')==0,(width,route,'revisit')
+    assert head.evaluate('e=>e.getAnimations().length')==0,(width,route,'revisit')
    page.evaluate("navigate('about')")
    page.locator('.about-reason').first.scroll_into_view_if_needed()
    assert page.locator('.about-reason').first.evaluate('e=>e.getAnimations().length')==0
@@ -52,7 +56,7 @@ try:
    page.evaluate("navigate('home')")
    assert page.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0,(width,'home revisit')
    assert not errors,(width,errors)
-   print('PASS NAV-5–8: calm pages, no revisits, semantic About control, lean Home',width)
+   print('PASS NAV-9: synchronized first entrance, no revisits, semantic About control, lean Home',width)
    count+=1
    context.close()
   browser.close()

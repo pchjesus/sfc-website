@@ -115,9 +115,27 @@
     if(reduced()||enteredViews.has(root))return;
     enteredViews.add(root);
     if(root.id!=="home"){
-      track(animate(root.querySelector(".page-head h1,.cms-post-head h1,.detail-masthead h1"),[
-        {opacity:.88},{opacity:1}
-      ],280));
+      // NAV-9: one synchronized, understated entrance on the FIRST visit only.
+      // The heading group and first visible content panel share a 400ms curve:
+      // no stagger, no masks, no secondary scroll-triggered reveals.
+      const contentByPage={
+        about:[".about-photo-panel"],
+        research:["#researchWorkbench","#liveResearch","#demoResearchBlock"],
+        activities:["#journeyContext"],
+        people:[".people-editorial-lead"],
+        recruitment:[".recruit-intro"],
+        updates:[".updates-section-heading"]
+      };
+      const firstVisible=(contentByPage[root.id]||[])
+        .map(selector=>root.querySelector(selector))
+        .find(el=>el&&!el.hidden&&el.getClientRects().length);
+      const frames=[
+        {opacity:.90,transform:"translate3d(0,7px,0)"},
+        {opacity:1,transform:"none"}
+      ];
+      const heading=root.querySelector(".page-head,.cms-post-head,.detail-masthead");
+      track(animate(heading,frames,400));
+      if(firstVisible)track(animate(firstVisible,frames,400));
       return;
     }
     track(fade(root.querySelector(".hero-top"),890,50));

@@ -146,3 +146,8 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 [PR #38](https://github.com/pchjesus/sfc-website/pull/38)에서 계획 main 병합, [PR #39](https://github.com/pchjesus/sfc-website/pull/39)에서 모션 예산 및 Home 하단 정보 구조 패치를 main `cf46bb67114663222e63e40616f9468412784250`에 병합. [후보 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985718), [시각 모션 QA](https://github.com/pchjesus/sfc-website/actions/runs/47292985770), [병합 후 QA](https://github.com/pchjesus/sfc-website/actions/runs/47293585800), [Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/47293584073) SUCCESS.
 
 홈 Hero/핵심 4개 링크와 Reader·CMS·Studio·7개 탭 보존; 반복 화면/목록/스크롤 진입 효과 축소, Home 중복 소개·활동·모집 섹션 제거, 대표 연구 1건 + 공개 소식 최대 2건. **실제 기기 체감과 운영 보안은 별도 미검증**. 다음 개발은 RH-C Studio B+ [#35](https://github.com/pchjesus/sfc-website/issues/35); 코드 배포와 연구 공식 발행을 혼동하지 않는다.
+
+
+## 14. NAV-9 — Subtle First Entrance (2026-12-04, 검수 후보)
+
+[NAV 로드맵](NAV_DISCOVERY_ROADMAP.md)에 **내부 6개 탭 첫 진입 시 상단 제목·첫 콘텐츠 동시 400ms 페이드/7px 상승**을 추가. Home Hero와 검색·아코디언·About 도식의 기능성 애니메이션은 보존하고, 재방문·스크롤의 반복 수동 연출은 복구하지 않는다. 별도 PR에서 테스트·사용자 조작 미리보기 제공 후 승인 시 병합; 실제 발행 및 Studio B+ Issue #35와 독립된 소규모 패치다.
