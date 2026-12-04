@@ -42,7 +42,7 @@ try:
     title=page.locator('#'+route+' .page-head h1')
     expect(title).to_be_visible()
     head=page.locator('#'+route+' .page-head')
-    assert len(first)==1 and all(a['duration']==580 and a['delay']==0 and float(a['opacity'])==0 and not a['transform'] for a in first),(width,route,first)
+    assert len(first)==1 and all(a['duration']==580 and a['delay']==0 and float(a['opacity'])==0 and not a.get('transform') for a in first),(width,route,first)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,route)
     assert page.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),(width,route)
     page.evaluate("navigate('home')")
