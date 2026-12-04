@@ -43,3 +43,4 @@ jobs:
       - run: python tests/research-public-browser-check.py
       - run: python tests/research-generality-browser-check.py
       - run: python tests/nav-ux-browser-check.py
+      - run: python tests/nav-calm-browser-check.py
