@@ -33,28 +33,25 @@
   const featuredHome=document.querySelector(".featured-work");
   const featuredSelectors=[".featured-copy .eyebrow",".featured-copy h3",".featured-copy p",".featured-copy .line-link"];
   const featuredDefaults=featuredHome?{href:featuredHome.getAttribute("href"),label:featuredHome.getAttribute("aria-label"),text:featuredSelectors.map(selector=>featuredHome.querySelector(selector)?.textContent||"")}:null;
+  // NAV-7: Home highlights one actual report (if published), never a second grid.
+  // The public archive is the canonical place for the full Research library.
   function renderHome(){
-    const list=posts.filter(x=>x.kind==="research").slice(0,3),home=$("homeLiveResearch"),demos=$("homeWorks");
-    if(!home)return;home.replaceChildren();
-    const first=list[0];if(demos)demos.hidden=Boolean(first);
-    if(featuredHome&&featuredDefaults){
-      featuredHome.hidden=false;
-      featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
-      featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
-      const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;
-      featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
-    }
-    home.hidden=list.length<=1;if(home.hidden)return;
-    const wrap=element("div","cms-live-list");
-    list.slice(1).forEach((post,i)=>{const el=card(post,true);el.dataset.motion="rise";el.dataset.motionDelay=String(i*45);wrap.append(el);});
-    home.append(wrap);
+    const first=posts.find(post=>post.kind==="research");
+    const home=$("homeLiveResearch");
+    if(home){home.replaceChildren();home.hidden=true;}
+    if(!featuredHome||!featuredDefaults)return;
+    featuredHome.hidden=false;
+    featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
+    featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
+    const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;
+    featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
   }
   function renderHomeUpdates(){
     const root=$("homeUpdates"),list=$("homeUpdatesList");
     if(!root||!list)return;
-    const latest=posts.filter(p=>p.kind==="notice"||p.kind==="activity").slice(0,3);
+    const latest=posts.filter(p=>p.kind==="notice"||p.kind==="activity").slice(0,2);
     root.hidden=!latest.length;list.replaceChildren();
-    latest.forEach((p,i)=>{const el=card(p,true);el.dataset.motion="rise";el.dataset.motionDelay=String(i*40);list.append(el);});
+    latest.forEach(p=>list.append(card(p,true)));
   }
   function matchingResearch(){
     return posts.filter(p=>{
