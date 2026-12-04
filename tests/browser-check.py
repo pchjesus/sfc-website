@@ -667,7 +667,7 @@ with sync_playwright() as p:
   assert x.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
   x.context.close()
  ok('Activities title scale matches Research at four desktop/mobile widths')
- # NAV-9: a synchronized 400ms subtle entrance for heading and first content,
+ # NAV-9 refinement: synchronized 580ms fully transparent fade for heading and first content,
  # only on initial entry, with other information immediately available.
  x=page('anonymous');x.goto(base+'/#home')
  expect(x.locator('#heroHeading')).to_be_visible()
@@ -705,8 +705,8 @@ with sync_playwright() as p:
   assert len(entrance['head'])==1 and len(entrance['first'])==1,(route,entrance)
   assert not entrance['root'],(route,'No whole-page animation allowed',entrance)
   for effect in entrance['head']+entrance['first']:
-   assert effect['duration']==400 and effect['delay']==0,(route,effect)
-   assert float(effect['opacity'])>=.9 and '7px' in effect['transform'] and not effect['clip'],(route,effect)
+   assert effect['duration']==580 and effect['delay']==0,(route,effect)
+   assert float(effect['opacity'])==0 and not effect['transform'] and not effect['clip'],(route,effect)
   # A long article, a list, and every offscreen card remain visible without scroll animation.
   assert x.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),route
  x.evaluate("navigate('home')")
@@ -714,7 +714,7 @@ with sync_playwright() as p:
  assert x.locator('#research .page-head').evaluate('e=>e.getAnimations().length')==0
  x.evaluate("navigate('home')")
  assert x.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0
- ok('NAV-9: simultaneous subtle first entrance, unchanged Home Hero, zero replay')
+ ok('NAV-9: simultaneous transparent fade without movement, unchanged Home Hero, zero replay')
  x.context.close()
  # About experience communicates 4 distinct stages without a real-results claim.
  x=page('anonymous');x.goto(base+'/#about')

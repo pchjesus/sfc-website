@@ -80,7 +80,7 @@ assert.ok(all.slice(0,before).some(a=>a.cancelled),"Leaving a scene cancels inte
 api.slide(node("slide-copy"));
 assert.equal(last("slide-copy").options.duration,930,"User-controlled Hero slide motion is preserved");
 
-// NAV-9: first-visit only, simultaneous head + first visible content.
+// NAV-9 refinement: pure fade from transparent, first-visit only, synchronized head + content.
 // No delayed stagger, opaque masks, scroll reveals or return-entry replay.
 const expected={
   about:["diagram-connect-and-column-reveal",".about-photo-panel"],
@@ -100,12 +100,13 @@ for(const [id,[signature,contentSelector]] of Object.entries(expected)){
   assert.ok(arrivals[0].name.includes(".page-head"),id+" heading group should be the first animated region");
   assert.equal(arrivals[1].name,id+":"+contentSelector);
   for(const a of arrivals){
-    assert.equal(a.options.duration,400,id+" should take 400ms");
+    assert.equal(a.options.duration,580,id+" should take 580ms");
     assert.equal(a.options.delay,0,id+" should have no stagger");
-    assert.equal(a.frames[0].opacity,.90,id+" should already be readable");
-    assert.equal(a.frames[0].transform,"translate3d(0,7px,0)",id+" should settle by 7px");
-    assert.equal(a.frames.at(-1).transform,"none",id+" should end at native position");
-    assert.equal(a.frames[0].clipPath,undefined,id+" should not mask the content");
+    assert.equal(a.frames[0].opacity,0,id+" must start fully transparent");
+    assert.equal(a.frames.at(-1).opacity,1,id+" must finish fully visible");
+    assert.equal(a.frames[0].transform,undefined,id+" must not translate or scale");
+    assert.equal(a.frames.at(-1).transform,undefined,id+" must preserve natural layout");
+    assert.equal(a.frames[0].clipPath,undefined,id+" must not mask the content");
   }
   api.enter(page);
   assert.equal(all.length,count+2,id+" must not replay after revisiting");

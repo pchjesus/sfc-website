@@ -68,7 +68,7 @@ assert.ok(read('js/cms-config.js').includes('sb_publishable_'),'Public config sh
 assert.doesNotMatch(read('js/cms-config.js'),/sb_secret_[A-Za-z0-9]/);
 assert.doesNotMatch(read('js/cms-config.js'),/service_role\s*:\s*["']/);
 assert.match(publicHtml,/src="js\/motion\.js\?v=3\.0-nav8"/);
-assert.match(publicHtml,/src="js\/v2\.8-motion\.js\?v=3\.0-nav9"/);
+assert.match(publicHtml,/src="js\/v2\.8-motion\.js\?v=3\.0-nav9-fade"/);
 assert.doesNotMatch(publicHtml,/id="heroPause"/);
 assert.match(publicHtml,/id="heroProgress"/);
 assert.match(read('js/motion.js'),/layout:670/);
@@ -145,13 +145,13 @@ for(const signature of ['photographic-typographic-mask','diagram-connect-and-col
 }
 assert.ok(read('js/v2.8-motion.js').includes('fill:"backwards"'),'Home cinematic and interaction frame consistency');
 assert.match(read('js/v2.8-motion.js'),/opacity:0,clipPath:/,'Signature masks must start transparent');
-assert.match(read('js/v2.8-motion.js'),/opacity:\.90/,'NAV-9 entrance must be immediately readable');
-assert.match(read('js/v2.8-motion.js'),/translate3d\(0,7px,0\)/,'NAV-9 entrance should settle only 7px');
-assert.match(read('js/v2.8-motion.js'),/track\(animate\(heading,frames,400\)\)/,'NAV-9 heading animation must take 400ms');
-assert.match(read('js/v2.8-motion.js'),/if\(firstVisible\)track\(animate\(firstVisible,frames,400\)\)/,'Heading and first panel should share the same timing');
+assert.match(read('js/v2.8-motion.js'),/const frames=\[\{opacity:0\},\{opacity:1\}\]/,'NAV-9 entrance must fade from fully transparent to visible');
+assert.match(read('js/v2.8-motion.js'),/track\(animate\(heading,frames,580\)\)/,'NAV-9 heading fade must take 580ms');
+assert.match(read('js/v2.8-motion.js'),/if\(firstVisible\)track\(animate\(firstVisible,frames,580\)\)/,'Heading and first panel should fade simultaneously');
+assert.doesNotMatch(read('js/v2.8-motion.js').split('const frames=[{opacity:0},{opacity:1}];')[1]?.split('return;')[0]||'',/translate3d|translateY|clipPath/,'NAV-9 intro should not translate or clip content');
 assert.ok(read('js/motion.js').includes('function reveal('),'Shared visible-content renderer must remain');
 assert.ok(publicHtml.includes('css/v2.8-cinematic.css?v=2.8.4'));
-console.log('PASS: NAV-9 restrained synchronized first entrance, no replay, Home identity retained');
+console.log('PASS: NAV-9 transparent synchronized fade-in, no replay, Home identity retained');
 
 const developerMigration=read('sql/sfc-developer-access.sql');
 assert.match(developerMigration,/singleton boolean primary key default true check\(singleton\)/);
