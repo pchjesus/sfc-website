@@ -3,13 +3,27 @@ document.documentElement.classList.add("js");
 const $=id=>document.getElementById(id);
 const motion=window.SFC_MOTION;
 const pages=["home","about","research","activities","people","recruitment","updates"];
-const navLabels=["HOME","ABOUT","RESEARCH","ACTIVITIES","PEOPLE","RECRUITMENT","UPDATES"];
+const navLabels=[
+  ["홈","HOME"],["학회 소개","ABOUT"],["연구","RESEARCH"],
+  ["활동","ACTIVITIES"],["구성원","PEOPLE"],["모집 안내","RECRUITMENT"],["소식","UPDATES"]
+];
 const nav=$("navLinks");
+const navTitle=document.createElement("p");
+navTitle.className="nav-drawer-title";
+navTitle.textContent="SFC 둘러보기";
+nav.appendChild(navTitle);
 pages.forEach((name,i)=>{
   const button=document.createElement("button");
   button.type="button";
-  button.textContent=navLabels[i];
   button.dataset.page=name;
+  button.setAttribute("aria-label",navLabels[i][0]);
+  const title=document.createElement("span");
+  title.className="nav-label";
+  title.textContent=navLabels[i][0];
+  const english=document.createElement("span");
+  english.className="nav-english";
+  english.textContent=navLabels[i][1];
+  button.append(title,english);
   button.addEventListener("click",()=>navigate(name));
   nav.appendChild(button);
 });
@@ -21,7 +35,8 @@ function closeMenu(){
   syncMenuAccess();
   $("scrim").classList.remove("open");
   $("menuToggle").setAttribute("aria-expanded","false");
-  $("menuToggle").textContent="☰";
+  $("menuToggle").textContent="메뉴 ☰";
+  $("menuToggle").setAttribute("aria-label","메뉴 열기");
   document.body.style.overflow="";
 }
 function toggleMenu(){
@@ -29,7 +44,8 @@ function toggleMenu(){
   syncMenuAccess();
   $("scrim").classList.toggle("open",opened);
   $("menuToggle").setAttribute("aria-expanded",String(opened));
-  $("menuToggle").textContent=opened?"×":"☰";
+  $("menuToggle").textContent=opened?"닫기 ×":"메뉴 ☰";
+  $("menuToggle").setAttribute("aria-label",opened?"메뉴 닫기":"메뉴 열기");
   document.body.style.overflow=opened?"hidden":"";
   if(opened)nav.querySelector("button.active,button")?.focus({preventScroll:true});
 }
