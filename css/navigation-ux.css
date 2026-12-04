@@ -1,0 +1,66 @@
+/* NAV-1/NAV-2/NAV-3: discoverability without changing the seven page signatures.
+   Loaded after the approved cinematic stylesheet so legacy views retain their styling. */
+.nav-drawer-title{display:none}
+.nav-links .nav-label{display:inline}
+.nav-links .nav-english{display:none}
+.nav-links button{white-space:nowrap}
+.home-shortcuts{border-bottom:1px solid #dce3e6;background:#fafbfa}
+.home-shortcuts-layout{display:grid;grid-template-columns:156px minmax(0,1fr);gap:26px;align-items:center;padding-top:23px;padding-bottom:23px}
+.home-shortcuts-intro{display:flex;flex-direction:column;gap:5px}
+.home-shortcuts-intro .eyebrow{font-size:9px;letter-spacing:.15em;color:#a36b56}
+.home-shortcuts-intro strong{font-weight:600;font-size:16px;letter-spacing:-.035em;color:#173449}
+.home-shortcuts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-left:1px solid #dce3e6}
+.home-shortcuts-grid a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:11px 17px;border-right:1px solid #dce3e6;color:#203c4e;text-decoration:none;transition:background-color .22s ease,color .22s ease}
+.home-shortcuts-grid a:hover,.home-shortcuts-grid a:focus-visible{background:#edf3f4;color:#b05a3e}
+.home-shortcuts-grid a>span:first-child{display:flex;flex-direction:column;min-width:0;gap:5px}
+.home-shortcuts-grid strong{font-size:14px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.home-shortcuts-grid small{font-size:9px;letter-spacing:.07em;color:#748592;white-space:nowrap}
+.home-shortcuts-grid a>span:last-child{font-size:17px;flex-shrink:0}
+@media(max-width:1100px) and (min-width:761px){
+  .nav-links{gap:16px}
+  .nav-links button{font-size:11px;letter-spacing:0}
+  .home-shortcuts-layout{grid-template-columns:112px minmax(0,1fr);gap:14px}
+  .home-shortcuts-grid a{padding:10px}
+  .home-shortcuts-grid strong{font-size:12px}
+}
+@media(max-width:760px){
+  .menu-toggle{display:flex;align-items:center;justify-content:center;gap:6px;min-width:68px;min-height:44px;padding:4px 3px;font-size:12px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
+  #navLinks{top:68px;left:auto;right:0;bottom:0;width:min(365px,90vw);max-width:100%;padding:29px 25px max(36px,env(safe-area-inset-bottom));justify-content:flex-start;align-items:stretch;gap:0;background:#fff;box-shadow:-12px 0 40px rgba(20,42,58,.07);overflow-y:auto;overscroll-behavior:contain}
+  #navLinks .nav-drawer-title{display:block;margin:0 0 17px;padding-bottom:18px;border-bottom:1px solid #d8e1e5;color:#73848d;font-size:12px;font-weight:600;letter-spacing:.015em}
+  #navLinks button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:55px;padding:14px 3px;border-bottom:1px solid #e5eaec;text-align:left;font-size:20px;font-weight:600;letter-spacing:-.035em;line-height:1.35}
+  #navLinks button::after{display:none}
+  #navLinks button .nav-english{display:block;color:#8796a0;font-size:10px;letter-spacing:.08em;font-weight:600;white-space:nowrap}
+  #navLinks button.active .nav-label{color:#ab6046}
+  .home-shortcuts-layout{display:block;padding-top:23px;padding-bottom:26px}
+  .home-shortcuts-intro{flex-direction:row;align-items:baseline;gap:11px;margin-bottom:13px}
+  .home-shortcuts-intro strong{font-size:16px}
+  .home-shortcuts-grid{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #dce3e6}
+  .home-shortcuts-grid a{min-height:66px;padding:12px 11px;border-bottom:1px solid #dce3e6}
+  .home-shortcuts-grid strong{font-size:13px}
+  .home-shortcuts-grid small{font-size:9px}
+  /* Mobile imagery is an introduction, not an entire page of mandatory scrolling. */
+  #home .hero{height:clamp(390px,64svh,560px);min-height:390px;max-height:560px}
+  #home .hero-inner{padding:18px 22px 19px}
+  #home .hero-num{margin-bottom:12px}
+  #home .hero h1{font-size:clamp(39px,10vw,57px);line-height:1.08;margin-bottom:13px}
+  #home .hero p{font-size:13px;line-height:1.7;margin-bottom:16px}
+  #home .hero-button{min-width:194px;padding:13px 16px;min-height:48px;font-size:11px;letter-spacing:.045em}
+  #home .hero-control-group{width:175px}
+  #home .hero-controls button{min-height:40px}
+}
+@media(max-width:420px){
+  #home .hero h1{font-size:clamp(37px,10.4vw,44px)}
+  #home .hero-affiliation-name{font-size:clamp(11px,3.4vw,14px)}
+  #home .hero-affiliation .hero-since{font-size:9px}
+}
+@media(max-width:350px){
+  .brand-name{display:none}
+  .home-shortcuts-grid strong{font-size:12px}
+}
+@media(max-width:760px) and (max-height:570px){
+  #home .hero{height:clamp(365px,74svh,440px);min-height:365px}
+  #home .hero h1{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-shortcuts-grid a{transition:none}
+}
