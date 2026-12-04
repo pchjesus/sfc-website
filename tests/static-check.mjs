@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const files=['index.html','admin.html','assets/sangmyung-university-mark.svg','css/v2.7-review.css','css/v2.8-motion.css','css/v2.8-cinematic.css','js/v2.8-motion.js','css/site.css','css/cms-public.css','css/cms.css',
-  'js/motion.js','css/motion.css','css/editorial.css','css/integrated.css','css/people-recruitment.css','js/about-experience.js','js/visual-story.js','js/people-recruitment.js','js/research-platform.js','js/research-reader.js','js/site.js','js/cms-core.js','js/cms-public.js','js/cms-admin.js','js/cms-studio.js',
+  'js/motion.js','css/motion.css','css/navigation-ux.css','css/editorial.css','css/integrated.css','css/people-recruitment.css','js/about-experience.js','js/visual-story.js','js/people-recruitment.js','js/research-platform.js','js/research-reader.js','js/site.js','js/cms-core.js','js/cms-public.js','js/cms-admin.js','js/cms-studio.js',
   'js/cms-config.js','sql/sfc-cms.sql','sql/sfc-roles-v1.4.sql',
   'sql/sfc-integrated-2.0.sql','robots.txt','sitemap.xml'];
 for(const path of files){assert.ok(read(path).length>0,path+' missing or empty');}
@@ -41,6 +41,18 @@ assert.doesNotMatch(publicHtml,/ADMIN LOGIN/,'Footer login should be removed');
 assert.match(publicHtml,/id="applicationDialog"/);
 assert.match(publicHtml,/id="applicationTrigger"/);
 assert.match(publicHtml,/id="homeLiveResearch"/);
+assert.match(publicHtml,/class="home-shortcuts"/,"Home shortcuts must be reachable without opening the menu");
+assert.match(publicHtml,/href="#research"/);
+assert.match(publicHtml,/href="#activities"/);
+assert.match(publicHtml,/href="#recruitment"/);
+assert.match(publicHtml,/href="#about"/);
+assert.match(publicHtml,/css\/navigation-ux\.css\?v=3\.0-nav1/,"Navigation stylesheet must be versioned");
+assert.match(read('js/site.js'),/\["학회 소개","ABOUT"\]/,"Navigation must be Korean-first");
+assert.match(read('js/site.js'),/nav-drawer-title/);
+assert.match(read('css/navigation-ux.css'),/max-width:760px/);
+assert.match(read('css/navigation-ux.css'),/#home \.hero/);
+console.log("PASS NAV static contracts");
+
 assert.match(adminHtml,/data-pane="recruitment"/);
 assert.match(adminHtml,/data-pane="access"/);
 assert.doesNotMatch(adminHtml,/value="member"|value="admin"/,'Role selector should not exist');

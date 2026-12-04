@@ -73,3 +73,9 @@
 | S-15 | 기존 v2.9 테스트 | 기존 전체 정적/브라우저 시나리오 회귀 없음 |
 
 테스트는 mock/local/staging과 승인된 실제 Auth/RLS/Storage 환경을 분리. 실제 환경 미실행 시 NOT RUN. 모든 코드/DB 변경은 별도 브랜치와 검수 승인. 본 문서는 현황과 잔여 수용 기준이며 모든 항목의 구현/통과를 의미하지 않는다. 실제 증거는 CURRENT_BASELINE.md 참조.
+
+## 2026-12-04 — RH-C B+ 편집 UX 선택적 참고 (후속 작업, 미착수)
+
+사용자와 합의한 B+ 방향: Google Docs/Sheets/Notion 등에서 널리 쓰이는 **편집 동작과 탐색 패턴**을 참고하되 UI/상표나 비공개 코드를 그대로 복제하지 않고 SFC의 Research Studio에서 필요한 기능만 구현한다. 표의 셀·행·열 조작, TSV/CSV 붙여넣기와 실패 시 입력 보존, 차트 수치·라벨·단위·기간, 기존 블록 재편집, 입력 옆 즉시 미리보기, 적용 전 취소/이탈 경고가 우선이다.
+
+대형 WYSIWYG 전면 교체, 별도 운영 DB migration, 공개본/작업본 완전 분리는 이번 필수 작업이 아니다. 현재 `research-editor.js`, `research-rich.js`, `cms-admin.js`의 본문 source-of-truth, RI JSON 0.1, 자동저장·로컬 복구·CAS·undo/redo, Reader와 PDF 호환을 유지한다. 실제 사용자 검수/QA 및 별도 PR/main 승인 규칙 유지. [Issue #35](https://github.com/pchjesus/sfc-website/issues/35), [NAV 로드맵](NAV_DISCOVERY_ROADMAP.md). NAV 공개 탐색 UX를 먼저 별도 트랙으로 진행한다.

@@ -57,3 +57,7 @@ Before modifying Research/Studio rendering, read [RH-A–RH-F execution plan](do
 ## Post-RH baseline and next work (2026-12-03)
 
 Current code baseline: main merge commit `3ca885b7f65140683bc5db255745beaec1376863`. The next editor improvement is [issue #35](https://github.com/pchjesus/sfc-website/issues/35): simplify Studio tables and charts without new heavy frameworks, data loss or unauthorized DB changes (RH-C follow-up, v3.2 prelaunch UX). Real GS report verification, publication rights, production Auth/RLS/Storage tests, H0/PERF0 field audits and eventual organizational handover remain separately gated. Existing QA/mock results never authorize actual publication or private PDF upload.
+
+## NAV discoverability execution (2026-12-04)
+
+Read [NAV discovery roadmap](docs/NAV_DISCOVERY_ROADMAP.md) before changing the public header, Home Hero or responsive menu. The society chair requested Korean-first menu labels, direct Home entry points and less dominant mobile photography. Preserve all seven routes, approved hero photos, academic affiliation, page signatures/motion, reader disclosure and public anonymous access. Test 360/390/768/1440px, Escape/keyboard and reduced motion; keep user-facing navigation changes separate from RH-C Studio B+ work and from actual content-publication authorization. The NAV work has explicit owner authorization for QA and main/Pages release only if checks pass.
