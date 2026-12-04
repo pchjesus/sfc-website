@@ -42,7 +42,7 @@ try:
     title=page.locator('#'+route+' .page-head h1')
     expect(title).to_be_visible()
     head=page.locator('#'+route+' .page-head')
-    assert len(first)==1 and all(a['duration']==400 and a['delay']==0 and float(a['opacity'])>=.9 and '7px' in a['transform'] for a in first),(width,route,first)
+    assert len(first)==1 and all(a['duration']==580 and a['delay']==0 and float(a['opacity'])==0 and not a['transform'] for a in first),(width,route,first)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,route)
     assert page.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),(width,route)
     page.evaluate("navigate('home')")
@@ -56,10 +56,10 @@ try:
    page.evaluate("navigate('home')")
    assert page.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0,(width,'home revisit')
    assert not errors,(width,errors)
-   print('PASS NAV-9: synchronized first entrance, no revisits, semantic About control, lean Home',width)
+   print('PASS NAV-9: pure synchronized fade-in, no revisits, semantic About control, lean Home',width)
    count+=1
    context.close()
   browser.close()
 finally:
  server.shutdown()
-print('PASS NAV-5–8:',count,'viewports, mock-only')
+print('PASS NAV-9 fade-in:',count,'viewports, mock-only')
