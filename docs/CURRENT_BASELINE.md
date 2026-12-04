@@ -78,3 +78,7 @@ have not been started by this feature work; the local RH-F comparison is not PER
 기존 네 기능 단계 최신 HEAD는 각자 GitHub Actions QA/browser **SUCCESS**. 마지막 UI 수정은 사용자 직접 시연 검수, 전체 JS 구문·렌더러 예외·모의 Reader 데이터, Studio/Reader 독립 HTML 생성 일치 검증을 완료했으나 **사전 PR Playwright는 NOT RUN**(GitHub App 기반 PR에 워크플로 미트리거). 최종 main 병합 후 [통합 QA](https://github.com/pchjesus/sfc-website/actions/runs/46933777695)와 [Pages](https://github.com/pchjesus/sfc-website/actions/runs/46933774999)에서 실행·배포 결과를 확인해야 한다. 이 문서가 동작 테스트의 성공을 선제적으로 선언하지 않는다.
 
 사용자 검수: Studio와 Reader 시안은 표시가 되었으나 표·그래프 삽입 경험은 개선 필요 [#35](https://github.com/pchjesus/sfc-website/issues/35) (RH-C 후속 / v3.2 작성 UX). **실제 GS건설 원본 수치·저작권/발행 권한 대조, 실제 Auth/JWT/RLS/Storage, 백업·복구 실증, 개인정보·파일/문서 공개 승인 및 H0/PERF0은 아직 수행되지 않았다.** 테스트용 모의 연구만 코드에 포함하며 외부 실제 보고서 공개는 별도 승인이다. 다음 단계와 출시 게이트는 [v3 로드맵](V3_ROADMAP.md) 10항 및 [발행 준비](V3_RELEASE_PREPARATION.md)를 따른다.
+
+## 2026-12-04 — NAV 발견성 개선 후보 및 RH-C B+ 후속
+
+학회장의 첫 방문 피드백(영어 메뉴 인지·메뉴 발견 어려움·Home 바로가기 부재·모바일 시각 비중)을 바탕으로 [NAV-0~NAV-4](NAV_DISCOVERY_ROADMAP.md)를 v3.0 코드 발행 이전 단계에 추가. NAV 기능 후보는 별도 `feature/nav-1-mobile-discovery` 브랜치에서 개발하며 해당 변경은 별도 QA 및 사용자 승인된 main 병합/Pages 검증 후 운영 완료로 표기한다. RH-C B+는 기존 Studio와 저장·Reader 형식을 유지하는 Google Docs/Sheets 조작 패턴의 선택적 참고로, Issue #35 후속 별도 PR이며 미착수. 원본 보고서·실운영 인증·권한·Storage 검증과 H0/PERF0 작업은 여전히 별도.
