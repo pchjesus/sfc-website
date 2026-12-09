@@ -23,12 +23,14 @@ body) are unchanged. No dependency or framework was added.
   cell text. Tab on the last cell adds a row when that row has content and
   otherwise leaves the grid, so focus is never trapped. Ctrl/Cmd+Enter applies.
   Header and row numbers stay visible while a long grid scrolls.
-- **Paste.** A clipboard with tabs or line breaks (spreadsheet copy), or
-  consistent comma-separated lines with optional quoted cells, fills from the
-  focused cell and grows the grid. A clipboard that would exceed the limits, or
-  that carries a line break inside a cell, changes nothing and says why with the
-  pasted size and the limit. Overwriting already-typed cells asks first.
-  Single-cell text is left to the browser.
+- **Paste.** A clipboard with tabs (spreadsheet copy) fills from the focused
+  cell and grows the grid. Without tabs, each line goes into one cell down the
+  column; commas split cells automatically only for quoted CSV, and otherwise
+  only through the `쉼표로 칸 나누기` button (changed after review, see below).
+  A clipboard that would exceed the limits, or that carries a line break inside
+  a cell, changes nothing and says why with the pasted size and the limit.
+  Overwriting already-typed cells asks first. Single-cell text pastes at the
+  caret as usual.
 - **Chart and key figures.** Items add, delete and move up or down. A bar value
   that is not a unitless number is explained in the same cell as it is typed
   (`12.5%` → keep `12.5`, put `%` in the title or description; thousands commas;
@@ -147,6 +149,70 @@ table wrapping fix), 20:51:40-20:53:27 KST, 107 s, no sleep in between:
 `browser-check.py` was also run three times side by side on untouched main and
 on main with both patches applied: 63 of 63 in all six runs.
 
+## Independent review (2026-12-09)
+
+An independent code review of `4eedfb9` and `e773088` reported no P0, one P1 and
+several P2 findings. Each was reproduced with the reviewer's scripts before the
+change and rerun after it. Fixes are in `js/research-editor.js` and
+`js/cms-admin.js`; `admin.html` only moves those two scripts to cache version
+`3.2-rhc-bplus-r1`. `js/research-rich.js` and the public site are untouched.
+
+| # | Finding | Resolution | Tests |
+|---|---|---|---|
+| 1 (P1) | One pasted column of figures with units was split at commas (`1,200억` → `1` and `200억`) and drawn without any error | A clipboard without tabs is one column. Commas split cells automatically only for quoted CSV with no possible grouped number outside the quotes. Any other comma split needs the `쉼표로 칸 나누기` button, shown in the status line after the paste, confirmed when it overwrites, and undone to the state before the paste | unit: `1,200억`, `(1,200)`, `$1,200`, `1,200%`, mixed lines, quoted cases; browser 14 |
+| 2 | A clipboard above about 125,000 rows threw before the default paste was cancelled and landed in one cell | Spread calls replaced by loops. A clipboard with a tab or line break is cancelled first, parsing is wrapped, and any failure changes nothing and says so. A single cell with a trailing line break is typed at the caret by the editor | unit: 130,000 rows parsed and refused; browser 15; reviewer's real-clipboard run up to 200,000 rows |
+| 3 | `encode()` accepted output that did not read back: a description ending in `\|`, and U+2028/U+2029 in a table cell | `encode()` now reparses and compares every cell, title and text with the input and throws with the cell named. U+2028/U+2029 are refused like line breaks, on paste, in the cell note and on apply. A description ending in a pipe is written with a closing ` \|` so it reads back as typed | unit: 10 delimiter cases in 6 positions, separator cases, a stubbed-parser drift case; browser 16 |
+| 4 | Replacing a note with a table directly under another table merged the two | A replacement that is a table gets a blank line when the line above or below is a pipe line (same for quotes next to quote lines). After building the result the editor checks that the element exists at exactly that range and refuses otherwise | browser 17 |
+| 5 | With the caret inside an invalid `:::` block a new element was inserted into it | Any `:::` block, valid or not, any run of pipe lines and any quote run is an occupied range. Insertion moves below it. For a block with no `:::end` insertion moves above the opener and the dialog says why | unit: `occupied`, `place`; browser 17 |
+| 6 | In an article with validation errors a previewed element opened another element's editor, so deleting removed the wrong lines | `components()` follows the parser: it stops at an unclosed block, recognises indented quotes, and steps over a rejected heading pair the way the renderer does. The preview opens an editor only when rendered elements, parser blocks and source elements match one for one in order, type and content; otherwise it opens nothing and says the body has validation errors | unit: parity with the parser on 7 documents; browser 18 |
+| 7 | Focus fell to the page after `빈 행 지우기` and after Tab on the last cell of a 60-row table; the preview was redrawn on every blur; a note appearing on blur moved `되돌리기` away from the pointer | Focus returns to the grid when the focused control disappears. Blur only updates cell notes; the preview is redrawn only when its source text changes. A note caused by a pointer press is shown after the click | browser 19 |
+| 8 | A title typed alone was dropped without a question when the type changed to a table | The switch asks when the new type has no title field. The typed title is kept for the way back and counts as unapplied input | browser 20 |
+| 9 | The browser test accepted any unexpected dialog | Every dialog must match the next expected text and kind; an unexpected or missing dialog fails the scenario. All 13 earlier scenarios were converted | whole file |
+
+Each of the seven new browser scenarios was also run against an archive of
+`5c70291` and failed there (15 shares its set-up with 14 and stops at the same
+assertion).
+
+Decisions that differ from the review's suggested direction:
+
+- 3: a description ending in a pipe is made representable instead of refused.
+  The read-back comparison stays as the net for anything else.
+- 1: quoted CSV with a possible grouped number outside the quotes
+  (`"가상 A사",100,200`) is treated as ambiguous and not split automatically.
+- 8: besides asking, the typed title is retained while a table or quote is
+  shown, so closing the dialog at that point also asks.
+
+Left as reported, by instruction:
+
+- The toolbar edit button does nothing while a save is in flight (existing
+  behaviour; apply inside the dialog does explain it).
+- A pasted value wholly wrapped in double quotes loses the quotes (CSV
+  convention).
+- Applying an element without changing it still normalises its text: cell
+  padding, a default note title, `B | -0.2500` becoming `B | -0.2500 | `.
+- Losing the session clears unapplied dialog input (pinned by an existing test).
+
+Not covered by the review or by these fixes: live Supabase, Safari and Firefox,
+real Excel or Google Sheets clipboards, Enter and Tab during Korean IME
+composition, screen readers.
+
+Tests after the review fixes, one sequence on 2026-12-10 00:25:28-00:27:17 KST,
+on power with the lid open and no sleep or wake event in `pmset -g log`:
+`npm test` PASS (47 PASS/OK lines; `research-editor-unit.mjs` 3 groups, 125
+assertion lines), `browser-check.py` 63, `integrated-check.py` 11,
+`people-recruitment-check.py` 13, `v29-structured-studio-check.py` 12,
+`research-harness-browser-check.py` PASS, `research-editor-browser-check.py` 12
+(file unchanged), `research-editor-bplus-browser-check.py` **20**,
+`research-public-browser-check.py` 8, `research-table-wrap-browser-check.py` 4,
+`research-generality-browser-check.py` 6, `nav-ux` and `nav-calm` PASS. No
+existing assertion was weakened; the only edits to earlier scenarios replace the
+accept-everything dialog handler with exact expected texts.
+
+Visible changes: a `쉼표로 칸 나누기` button can appear beside `되돌리기`; the
+position line can start with a sentence about moving below or above a block; the
+Studio preview can show one line saying the body has validation errors. Layout
+is otherwise as in the earlier captures.
+
 ## NOT RUN
 
 - Live Supabase Auth/JWT/RLS/Storage, real accounts, real conflict between two
@@ -164,10 +230,10 @@ on main with both patches applied: 63 of 63 in all six runs.
 
 ## Known limitations
 
-- One line of comma-separated text is pasted as ordinary text, not split. A
-  single column of numbers that all carry thousands commas is kept as one
-  column; other consistent comma lines are read as CSV. A wrong guess is
-  reversible with `되돌리기`.
+- One line of comma-separated text is pasted as ordinary text, not split.
+  Several lines without tabs are one column. Comma-separated lines become
+  columns automatically only when a field is quoted and no unquoted part could
+  be a grouped number; otherwise the operator presses `쉼표로 칸 나누기`.
 - Pasted bar values keep their original spelling. `12.5%` or `1,200` is flagged
   in the cell and must be corrected by hand; nothing is converted silently.
 - A cell cannot hold a line break (the stored table row is one line). Such a
@@ -185,9 +251,11 @@ on main with both patches applied: 63 of 63 in all six runs.
 - Selecting an element type by keyboard relies on the native `<select>`; the
   keyboard-only test sets that one value through the select API because arrow
   keys on a closed select behave differently on macOS and Linux Chromium.
-- The Studio preview maps rendered elements to source by order within each
-  type. When the body has a block the renderer rejects in a way that changes
-  the count, that type is not clickable there and is edited from the body.
+- The Studio preview opens an element only when the rendered elements, the
+  parser's blocks and the editable source elements agree one for one in order,
+  type and content. Otherwise nothing opens and the operator is sent to the
+  body. Elements below an unclosed `:::` block are not editable until it is
+  closed, because the renderer reads everything below it as that block.
 - The old `.rich-editor-dialog` / `.rich-editor-grid` rules remain in
   `css/research-rich.css` unused, because that file is shared with the public
   site and was left untouched. `.rich-editor-validation` is still in use.
