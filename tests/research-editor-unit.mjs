@@ -140,3 +140,74 @@ same(editor.problems({type:'note',title:'T'.repeat(141),text:''}).map(v=>v.field
 same(editor.problems({type:'formula',title:'',text:'x'.repeat(3001)}).map(v=>v.field),['text']);
 same(editor.problems({type:'quote',title:'',text:'TEST quotation'}),[]);
 console.log('PASS RH-C B+: clipboard formats, lossless paste limits, row/column edits, exact removal and inline number guidance');
+
+const LS=String.fromCharCode(0x2028),PS=String.fromCharCode(0x2029);
+const column=lines=>({format:'lines',rows:lines.map(line=>[line])});
+for(const lines of [['1,200억','3,400억','5,600억'],['(1,200)','(3,400)'],['$1,200','$3,400','$5,600'],['1,200%','3,400%'],['1,234,567원','2,345,678원'],['-1,200.50','+3,400']])
+ same(editor.parseClipboard(lines.join('\n')),column(lines),'one copied column of grouped figures stays one column: '+lines[0]);
+same(editor.parseClipboard('1,200\n3,400\nN/A, 미공시'),{...column(['1,200','3,400','N/A, 미공시']),alternative:[['1','200'],['3','400'],['N/A',' 미공시']]},'mixed lines stay one column; comma split is only offered');
+same(editor.parseClipboard('TEST 도시, KR\nTEST 도시, JP'),{...column(['TEST 도시, KR','TEST 도시, JP']),alternative:[['TEST 도시',' KR'],['TEST 도시',' JP']]});
+same(editor.parseClipboard('a,b\nc,d\n\n'),{...column(['a,b','c,d']),alternative:[['a','b'],['c','d']]});
+same(editor.parseClipboard('"가상 A사",100,200\n"가상 B사",300,400'),{...column(['"가상 A사",100,200','"가상 B사",300,400']),alternative:[['가상 A사','100','200'],['가상 B사','300','400']]},'quoted CSV with a possible grouped number is not split silently');
+same(editor.parseClipboard('"가상 A사","1,200",5\n"가상 B사","3,400",6'),{format:'csv',rows:[['가상 A사','1,200','5'],['가상 B사','3,400','6']]},'quoted figures keep their commas');
+same(editor.parseClipboard('a,b\nc'),column(['a,b','c']),'uneven comma counts are never offered as columns');
+const trio={type:'metrics',title:'',values:['가상 A사','가상 B사','가상 C사'].map(label=>({label,value:'',detail:''}))};
+const units=editor.paste(trio,0,1,editor.parseClipboard('1,200억\n3,400억\n5,600억').rows);
+same(units.block.values.map(v=>[v.label,v.value,v.detail]),[['가상 A사','1,200억',''],['가상 B사','3,400억',''],['가상 C사','5,600억','']],'the reviewed P1 case: values keep their meaning');
+same([units.cols,units.rows,units.replaced],[0,0,0]);
+const flood=editor.parseClipboard(Array.from({length:130000},(_,i)=>'r'+i+'\tx').join('\n'));
+assert.equal(flood.rows.length,130000);
+const untouched=plain(grid);
+assert.throws(()=>editor.paste(grid,1,0,flood.rows),/2열 130000행.*최대 8열·60행/s);
+same(grid,untouched);
+assert.throws(()=>editor.paste(grid,1,0,[['ok','line'+LS+'two']]),/1행 2열 칸에 보이지 않는 줄 나눔 문자/);
+assert.throws(()=>editor.paste(grid,1,0,[['para'+PS+'graph','ok']]),/1행 1열 칸에 보이지 않는 줄 나눔 문자/);
+
+for(const value of ['|','||','x|','\\\\|','x\\|','a|b','a\\|b','a\\','\\','|x']){
+ for(const block of [
+  {type:'table',head:['H1','H2'],rows:[[value,'k']]},{type:'table',head:['H1','H2'],rows:[['k',value]]},
+  {type:'metrics',title:'',values:[{label:value,value:'1',detail:''}]},{type:'metrics',title:'',values:[{label:'L',value,detail:''}]},
+  {type:'metrics',title:'',values:[{label:'L',value:'1',detail:value}]},{type:'bars',title:'',values:[{label:'L',value:'1',detail:value}]}]){
+  const back=stable(block),cells=back.type==='table'?back.rows[0]:[back.values[0].label,back.values[0].rawValue??back.values[0].value,back.values[0].detail];
+  assert.ok(cells.includes(value.trim()),'reads back as typed: '+JSON.stringify(value)+' in '+block.type);
+ }
+}
+same(editor.components(editor.encode({type:'table',head:['H1','H2'],rows:[[' x ','k']]}))[0].block.rows,[['x','k']],'surrounding spaces are the only thing a cell loses');
+assert.equal(editor.encode({type:'metrics',title:'',values:[{label:'가상 지표',value:'12.5%',detail:'출처 p.3 |'}]}),':::metrics\n가상 지표 | 12.5% | 출처 p.3 \\| |\n:::end');
+assert.throws(()=>editor.encode({type:'table',head:['A'+LS+'x','B'],rows:[['1','2']]}),/제목 행 1열: .*U\+2028/);
+assert.throws(()=>editor.encode({type:'table',head:['A','B'],rows:[['1','2'],['3'+LS,'4']]}),/2행 1열: /);
+assert.throws(()=>editor.encode({type:'table',head:['A','B'],rows:[['1 '+PS+'z','2']]}),/1행 1열: /);
+assert.throws(()=>editor.encode({type:'metrics',title:'',values:[{label:'A'+LS,value:'1',detail:''}]}),/1번 항목 이름: /);
+assert.throws(()=>editor.encode({type:'bars',title:'TEST'+LS+'title',values:[{label:'A',value:'1',detail:''}]}),/제목: /);
+assert.throws(()=>editor.encode({type:'quote',text:'first'+LS+'second'}),/다른 모양으로 읽힙니다/);
+same(editor.problems({type:'table',head:['A','B'],rows:[['1'+LS+'2','3']]}).map(v=>[v.row,v.col,/줄 나눔 문자/.test(v.message)]),[[1,0,true]]);
+same(editor.problems({type:'bars',title:'T'+PS,values:[{label:'A',value:'1'+LS,detail:''}]}).map(v=>[v.field||v.row+':'+v.col]),[['title'],['0:1']]);
+const drift={};
+drift.SFC_RESEARCH_RICH={parse:()=>({ok:true,issues:[],blocks:[{type:'table',head:['A','B'],rows:[['changed','2']]}]})};
+vm.runInNewContext(readFileSync('js/research-editor.js','utf8'),drift);
+assert.throws(()=>drift.SFC_RESEARCH_EDITOR.encode({type:'table',head:['A','B'],rows:[['1','2']]}),/1행 1열 칸을 저장 형식으로 그대로 옮길 수 없습니다.*「1」.*「changed」/s);
+drift.SFC_RESEARCH_RICH={parse:()=>({ok:true,issues:[],blocks:[{type:'paragraph',text:'x'}]})};
+assert.throws(()=>drift.SFC_RESEARCH_EDITOR.encode({type:'table',head:['A','B'],rows:[['1','2']]}),/다른 모양으로 읽힙니다/);
+
+const lineup=raw=>plain(editor.components(raw).flatMap(v=>v.block.type==='quote'?v.block.text.split('\n').map(text=>({type:'quote',text})):[v.block]));
+const drawn=raw=>plain(rich.parse(raw).blocks.filter(v=>['table','metrics','bars','note','quote','formula'].includes(v.type)));
+const broken=' > 들여쓴 인용\n\n본문 문단\n\n:::note 닫지 않은 주의\n> 블록 안의 줄\n| A | B |\n| --- | --- |\n| 1 | 2 |';
+same(editor.components(broken).map(v=>[v.block.type,v.line,v.block.text]),[['quote',1,'들여쓴 인용']],'nothing below an unclosed block is offered for editing');
+const shifted='| 한 칸 |\n| --- |\n| 유효 A | 유효 B |\n| --- | --- |\n| 1 | 2 |\n\n문단\n\n:::formula 닫지 않음\n| 안쪽 A | 안쪽 B |\n| --- | --- |\n| 9 | 8 |';
+same(editor.components(shifted).map(v=>[v.line,v.endLine,v.block.head]),[[3,5,['유효 A','유효 B']]],'a rejected heading pair does not hide the table the renderer draws next');
+for(const raw of [article,broken,shifted,ragged,'> a\n>\n > b\n\n:::bars TEST\nA | x\n:::end\n\n:::metrics\nA | 1\n:::end\n| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 |\n\n:::note\nTEST\n:::end','| A | B |\n| --- | --- |\n'+Array.from({length:61},()=>'| 1 | 2 |').join('\n')+'\n\n> TEST','  :::formula TEST\n| a | b |\n| --- | --- |\n  :::end\n> q'])
+ same(lineup(raw),drawn(raw),'editable elements are exactly the ones the renderer draws, in order');
+
+const faulty='앞 문단\n\n:::bars TEST\nA | 12%\nB | 15%\n:::end\n\n뒤 문단';
+assert.equal(editor.components(faulty).length,0);
+same(editor.occupied(faulty).map(v=>[v.line,v.endLine,v.open]),[[3,6,false]]);
+assert.equal(editor.place(faulty,faulty.indexOf('A | 12%')+2),faulty.indexOf(':::end')+6,'a new element goes below an invalid block, not into it');
+const unclosed='앞 문단\n\n:::note 닫지 않음\n첫 줄\n둘째 줄';
+same(editor.occupied(unclosed).map(v=>[v.line,v.open,v.end]),[[3,true,unclosed.length]]);
+assert.equal(editor.place(unclosed,unclosed.length),unclosed.indexOf(':::note'),'an unclosed block is left intact: insert above it');
+assert.equal(editor.place(unclosed,unclosed.indexOf('첫 줄')+1),unclosed.indexOf(':::note'));
+assert.equal(editor.place(unclosed,3),4,'text above an unclosed block is placed as usual');
+const rows='| 한 칸 |\n| --- |\n| x | y |\n\n> one\n> two\n\ntail';
+assert.equal(editor.place(rows,rows.indexOf('| x')+2),rows.indexOf('| x | y |')+9,'rows the renderer rejects are still not split');
+assert.equal(editor.place(rows,rows.indexOf('> one')+3),rows.indexOf('> two')+5);
+console.log('PASS RH-C B+ review: one-column paste, huge clipboards, read-back check, renderer-aligned elements and safe placement');

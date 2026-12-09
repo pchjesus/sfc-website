@@ -481,18 +481,22 @@
     $("postForm").hidden=true;$("previewPanel").hidden=false;
   }
   function previewLinks(){
-    const holder=$("previewComponents"),links=$("postKind").value==="research"&&componentEditor?componentEditor.links($("previewBody")):[];
-    const starts=[...new Set(links.map(link=>link.start))];
-    holder.replaceChildren();holder.hidden=!links.length;$("previewBody").classList.toggle("has-editable-components",links.length>0);
-    if(links.length)holder.append(node("span","","표·그래프를 누르거나 아래 단추로 바로 고칠 수 있습니다."));
+    const holder=$("previewComponents"),found=$("postKind").value==="research"&&componentEditor?componentEditor.links($("previewBody")):{links:[],blocked:false};
+    const starts=[...new Set(found.links.map(link=>link.start))];
+    holder.replaceChildren();holder.hidden=!found.links.length&&!found.blocked;$("previewBody").classList.toggle("has-editable-components",found.links.length>0);
+    if(found.blocked)holder.append(node("span","","본문에 검증 오류가 있어 미리보기에서 표·그래프를 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요."));
+    else if(starts.length)holder.append(node("span","","표·그래프를 누르거나 아래 단추로 바로 고칠 수 있습니다."));
     starts.forEach((start,index)=>{
-      const b=node("button","",links.find(link=>link.start===start).label+" 편집");b.type="button";
+      const b=node("button","",found.links.find(link=>link.start===start).label+" 편집");b.type="button";
       b.addEventListener("click",()=>editFromPreview(start,index));holder.append(b);
     });
   }
+  function previewCurrent(){
+    if(previewedBody===$("postBody").value.trim())return true;
+    preview();notify("본문이 바뀌어 미리보기를 다시 그렸습니다. 고칠 요소를 다시 선택하세요.");return false;
+  }
   function editFromPreview(start,index){
-    if(!user||busy)return;
-    if(previewedBody!==$("postBody").value.trim()){preview();notify("본문이 바뀌어 미리보기를 다시 그렸습니다. 고칠 요소를 다시 선택하세요.");return;}
+    if(!user||busy||!previewCurrent())return;
     if(!componentEditor.edit(start,()=>($("previewComponents").querySelectorAll("button")[index]||$("closePreview")).focus()))notify("지금은 이 요소를 열 수 없습니다. 저장이 끝난 뒤 다시 시도하세요.",true);
   }
   function compareSnapshot(remote,label){
@@ -754,9 +758,10 @@
   });
   $("previewButton").addEventListener("click",preview);
   $("previewBody").addEventListener("click",event=>{
-    if(!componentEditor||!$("previewBody").classList.contains("has-editable-components")||String(window.getSelection()))return;
-    const links=componentEditor.links($("previewBody")),link=links.find(item=>item.element.contains(event.target));
-    if(link)editFromPreview(link.start,[...new Set(links.map(item=>item.start))].indexOf(link.start));
+    if(!componentEditor||!user||busy||String(window.getSelection())||!componentEditor.drawn(event.target)||!previewCurrent())return;
+    const found=componentEditor.links($("previewBody")),link=found.links.find(item=>item.element.contains(event.target));
+    if(link)editFromPreview(link.start,[...new Set(found.links.map(item=>item.start))].indexOf(link.start));
+    else notify("본문에 검증 오류가 있어 이 요소를 미리보기에서 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요.",true);
   });
   $("closePreview").addEventListener("click",()=>{clearPreviewFile();$("previewPanel").hidden=true;$("postForm").hidden=false;});
   $("postForm").addEventListener("submit",event=>event.preventDefault());

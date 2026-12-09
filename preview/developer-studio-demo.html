@@ -1370,56 +1370,110 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   const object=word=>word+(final(word)?"을":"를");
   const toward=word=>word+(final(word)===0||final(word)===8?"로":"으로");
   const span=entry=>entry.line===entry.endLine?entry.line+"행":entry.line+"~"+entry.endLine+"행";
-  function scalar(value){
-    if(typeof value!=="string"||/[\r\n]/.test(value))throw Error("셀·제목은 한 줄로 입력하세요. 줄바꿈을 삭제하지 않았습니다.");
+  const breaks=/[\r\n\u2028\u2029]/;
+  const cellName=(type,row,col)=>type==="table"?(row?row+"행 ":"제목 행 ")+(col+1)+"열":(row+1)+"번 항목 "+["이름","값","설명"][col];
+  function scalar(value,where){
+    if(typeof value!=="string"||breaks.test(value))throw Error((where?where+": ":"")+"셀·제목은 한 줄로 입력하세요. 줄바꿈과 보이지 않는 줄 나눔 문자(U+2028·U+2029)는 넣을 수 없고, 삭제하지 않았습니다.");
     return value;
   }
-  const escape=value=>scalar(value).replace(/\\/g,"\\\\").replace(/\|/g,"\\|");
+  const escape=value=>value.replace(/\\/g,"\\\\").replace(/\|/g,"\\|");
+  function faithful(block,title,blocks){
+    const type=block.type;
+    const shape=()=>Error(object(names[type])+" 저장 형식으로 옮기면 다른 모양으로 읽힙니다. 줄 첫머리의 기호나 보이지 않는 문자를 확인해 주세요."+kept);
+    const cell=(row,col,wanted,got)=>Error(cellName(type,row,col)+" 칸을 저장 형식으로 그대로 옮길 수 없습니다. 입력한 「"+wanted+"」가 저장하면 「"+got+"」로 읽힙니다. 칸 끝의 | 와 \\ 를 확인해 주세요."+kept);
+    if(type==="quote"){
+      const lines=block.text.split("\n");
+      if(blocks.length!==lines.length||blocks.some((item,i)=>item.type!=="quote"||item.text!==("> "+lines[i]).trim().slice(2)))throw shape();
+      return;
+    }
+    const got=blocks[0];
+    if(blocks.length!==1||got.type!==type)throw shape();
+    if(type==="table"){
+      const wanted=[block.head,...block.rows],read=[got.head,...got.rows];
+      if(read.length!==wanted.length)throw shape();
+      wanted.forEach((line,row)=>line.forEach((value,col)=>{if(read[row][col]!==value.trim())throw cell(row,col,value,read[row][col]);}));
+    }else if(series(type)){
+      if(got.values.length!==block.values.length||got.title!==title.trim())throw shape();
+      block.values.forEach((entry,row)=>{
+        const read=[got.values[row].label,type==="bars"?got.values[row].rawValue:got.values[row].value,got.values[row].detail];
+        [entry.label,entry.rawValue??entry.value,entry.detail||""].forEach((value,col)=>{if(read[col]!==value.trim())throw cell(row,col,value,read[col]);});
+      });
+    }else if(got.text!==block.text||title.trim()&&got.title!==title.trim())throw shape();
+  }
   function encode(block){
     if(!Object.hasOwn(names,block?.type))throw Error("지원하지 않는 요소입니다.");
-    const title=scalar(block.title||"");let text;
-    if(block.type==="table"){
+    const type=block.type,title=scalar(block.title||"","제목");let text;
+    if(type==="table"){
       if(!Array.isArray(block.head)||!Array.isArray(block.rows))throw Error("표 제목과 행이 필요합니다.");
       if(block.head.length<2||block.head.length>8||!block.rows.length||block.rows.length>60)throw Error("표는 2~8열, 1~60행이어야 합니다.");
-      if(block.head.some(v=>!scalar(v).trim()))throw Error("표의 열 제목을 입력하세요.");
       if(block.rows.some(row=>!Array.isArray(row)||row.length!==block.head.length))throw Error("모든 행의 열 수가 일치해야 합니다.");
+      [block.head,...block.rows].forEach((line,row)=>line.forEach((value,col)=>scalar(value,cellName(type,row,col))));
+      if(block.head.some(v=>!v.trim()))throw Error("표의 열 제목을 입력하세요.");
       const row=values=>"| "+values.map(escape).join(" | ")+" |";
       text=[row(block.head),row(block.head.map(()=>"---")),...block.rows.map(row)].join("\n");
-    }else if(block.type==="metrics"||block.type==="bars"){
+    }else if(series(type)){
       if(!Array.isArray(block.values))throw Error("항목과 값이 필요합니다.");
-      text=[":::"+block.type+(title?" "+title:""),...block.values.map(v=>[v.label,v.rawValue??v.value,v.detail||""].map(escape).join(" | ")),":::end"].join("\n");
+      const lines=block.values.map((v,row)=>{
+        const cells=[v.label,v.rawValue??v.value,v.detail||""];
+        cells.forEach((value,col)=>scalar(value,cellName(type,row,col)));
+        return cells.map(escape).join(" | ")+(cells[2].trim().endsWith("|")?" |":"");
+      });
+      text=[":::"+type+(title?" "+title:""),...lines,":::end"].join("\n");
     }else{
       if(typeof block.text!=="string"||!block.text.trim())throw Error("내용을 입력하세요.");
-      text=block.type==="quote"?block.text.split("\n").map(v=>"> "+v).join("\n"):[":::"+block.type+(title?" "+title:""),block.text,":::end"].join("\n");
+      text=type==="quote"?block.text.split("\n").map(v=>"> "+v).join("\n"):[":::"+type+(title?" "+title:""),block.text,":::end"].join("\n");
     }
     const parsed=rich().parse(text);
     if(!parsed.ok)throw Error(parsed.issues.join(" / "));
+    faithful(block,title,parsed.blocks);
     return text;
   }
   const pipe=line=>/^\s*\|.+\|\s*$/.test(line);
-  const rule=line=>pipe(line)&&line.trim().slice(1,-1).split("|").every(cell=>/^:?-{3,}:?$/.test(cell.trim()));
-  function components(raw){
+  const quoting=line=>/^>\s?(.*)$/.test(line.trim());
+  const opener=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/;
+  function scan(raw){
     const lines=raw.split("\n"),found=[];let offset=0;
     for(let i=0;i<lines.length;i++){
-      const start=offset;let end=i;
-      if(/^:::(metrics|bars|note|formula)(?:\s|$)/.test(lines[i].trim())){
+      const start=offset;let end=i,kind="";
+      if(opener.test(lines[i].trim())){
         end=i+1;while(end<lines.length&&lines[end].trim()!==":::end")end++;
-        if(end>=lines.length){offset+=lines[i].length+1;continue;}
-      }else if(pipe(lines[i])&&rule(lines[i+1]||"")){
-        end=i+1;while(end+1<lines.length&&pipe(lines[end+1]))end++;
-      }else if(/^>\s?/.test(lines[i])){
-        while(end+1<lines.length&&/^>\s?/.test(lines[end+1]))end++;
-      }else{offset+=lines[i].length+1;continue;}
-      const source=lines.slice(i,end+1).join("\n"),parsed=rich().parse(source),kind=parsed.blocks[0]?.type;
-      if(parsed.ok&&Object.hasOwn(names,kind)&&parsed.blocks.every(v=>v.type===kind)&&(kind==="quote"||parsed.blocks.length===1)){
-        const block=parsed.blocks[0];
-        if(kind==="quote")block.text=parsed.blocks.map(v=>v.text).join("\n");
-        found.push({start,end:start+source.length,line:i+1,endLine:end+1,block});
-      }
-      offset+=source.length+1;i=end;
+        if(end>=lines.length){found.push({kind:"open",start,end:raw.length,line:i+1,endLine:lines.length});break;}
+        kind="block";
+      }else if(pipe(lines[i])&&i+1<lines.length&&pipe(lines[i+1])){
+        const top=rich().parse(lines[i]+"\n"+lines[i+1]);
+        if(!top.ok){kind="broken";end=i+1;}
+        else if(top.blocks[0].type==="table"){kind="table";end=i+1;while(end+1<lines.length&&pipe(lines[end+1]))end++;}
+      }else if(quoting(lines[i])){kind="quote";while(end+1<lines.length&&quoting(lines[end+1]))end++;}
+      const length=lines.slice(i,end+1).join("\n").length;
+      if(kind)found.push({kind,start,end:start+length,line:i+1,endLine:end+1});
+      offset+=length+1;i=end;
     }
     return found;
   }
+  function components(raw){
+    const found=[];
+    for(const part of scan(raw)){
+      if(part.kind==="open"||part.kind==="broken")continue;
+      const parsed=rich().parse(raw.slice(part.start,part.end)),kind=parsed.blocks[0]?.type;
+      if(!parsed.ok||!Object.hasOwn(names,kind)||parsed.blocks.some(v=>v.type!==kind)||kind!=="quote"&&parsed.blocks.length!==1)continue;
+      const block=parsed.blocks[0];
+      if(kind==="quote")block.text=parsed.blocks.map(v=>v.text).join("\n");
+      found.push({start:part.start,end:part.end,line:part.line,endLine:part.endLine,block});
+    }
+    return found;
+  }
+  function occupied(raw){
+    const zones=scan(raw).filter(part=>part.kind!=="table"&&part.kind!=="broken").map(part=>({start:part.start,end:part.end,line:part.line,endLine:part.endLine,open:part.kind==="open"}));
+    const lines=raw.split("\n");let offset=0;
+    for(let i=0;i<lines.length;i++){
+      let end=i;while(pipe(lines[end])&&end+1<lines.length&&pipe(lines[end+1]))end++;
+      const length=lines.slice(i,end+1).join("\n").length;
+      if(end>i)zones.push({start:offset,end:offset+length,line:i+1,endLine:end+1,open:false});
+      offset+=length+1;i=end;
+    }
+    return zones;
+  }
+  const zoneAt=(raw,caret)=>occupied(raw).find(zone=>caret>zone.start&&(zone.open?caret<=zone.end:caret<zone.end))||null;
   const matrixOf=block=>block.type==="table"
     ?[block.head.slice(),...block.rows.map(row=>row.slice())]
     :block.values.map(v=>[v.label||"",String(v.rawValue??v.value??""),v.detail||""]);
@@ -1452,7 +1506,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const matrix=matrixOf(block);matrix.forEach(row=>row.splice(at,1));return withMatrix(block,matrix);
   }
   function split(text,delimiter){
-    const rows=[];let row=[],i=0;
+    const rows=[];let row=[],i=0,quoted=false;
     for(;;){
       let cell,next;
       if(text[i]==='"'){
@@ -1461,38 +1515,37 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
           if(text[j]==='"'){if(text[j+1]==='"'){value+='"';j+=2;continue;}closed=true;j++;break;}
           value+=text[j++];
         }
-        if(closed&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;}
+        if(closed&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;quoted=true;}
       }
       if(cell===undefined){next=i;while(next<text.length&&text[next]!=="\n"&&text[next]!==delimiter)next++;cell=text.slice(i,next);}
       row.push(cell);
-      if(next>=text.length){rows.push(row);return rows;}
+      if(next>=text.length){rows.push(row);break;}
       if(text[next]==="\n"){rows.push(row);row=[];}
       i=next+1;
     }
+    while(rows.length>1&&rows[rows.length-1].every(cell=>!cell))rows.pop();
+    return {rows,quoted};
   }
+  function widest(rows){let width=0;for(const line of rows)if(line.length>width)width=line.length;return width;}
   function parseClipboard(text){
     let value=typeof text==="string"?text.replace(/\r\n?/g,"\n"):"";
     if(value.endsWith("\n"))value=value.slice(0,-1);
     if(!/[\t\n]/.test(value))return {format:"text",rows:[[value]]};
-    let format="tsv",rows;
-    if(value.includes("\t"))rows=split(value,"\t");
-    else{
-      const csv=split(value,",");
-      const grouped=value.split("\n").every(line=>!line.includes(",")||/^\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*%?\s*$/.test(line));
-      if(!grouped&&csv.length>1&&csv[0].length>1&&csv.every(line=>line.length===csv[0].length)){format="csv";rows=csv;}
-      else{format="lines";rows=split(value,"");}
-    }
-    while(rows.length>1&&rows[rows.length-1].every(cell=>!cell))rows.pop();
-    const width=Math.max(...rows.map(line=>line.length));
-    rows=rows.map(line=>line.concat(Array(width-line.length).fill("")));
+    const tab=value.includes("\t"),rows=split(value,tab?"\t":"").rows,width=widest(rows);
+    for(const line of rows)while(line.length<width)line.push("");
     if(rows.length===1&&width===1&&!rows[0][0].includes("\n"))return {format:"text",rows};
-    return {format,rows};
+    if(tab)return {format:"tsv",rows};
+    const comma=split(value,","),columns=comma.rows[0].length;
+    if(columns<2||comma.rows.some(line=>line.length!==columns))return {format:"lines",rows};
+    if(comma.quoted&&!/\d,\d{3}(?!\d)/.test(value.replace(/"(?:[^"]|"")*"/g,"")))return {format:"csv",rows:comma.rows};
+    const figures=value.split("\n").every(line=>!line.includes(",")||/^[^\d,]*\d{1,3}(?:,\d{3})+(?:\.\d+)?[^\d,]*$/.test(line));
+    return figures?{format:"lines",rows}:{format:"lines",rows,alternative:comma.rows};
   }
   function paste(block,row,col,cells){
     const table=block.type==="table",matrix=matrixOf(block),head=table?1:0;
-    const height=cells.length,width=Math.max(...cells.map(line=>line.length));
+    const height=cells.length,width=widest(cells);
     cells.forEach((line,r)=>line.forEach((cell,c)=>{
-      if(/[\r\n]/.test(cell))throw Error("붙여넣은 내용의 "+(r+1)+"행 "+(c+1)+"열 칸에 줄바꿈이 있습니다. 칸에는 한 줄만 넣을 수 있어 아무것도 붙여넣지 않았습니다. 원본 칸의 줄바꿈을 지운 뒤 다시 붙여넣으세요."+kept);
+      if(breaks.test(cell))throw Error("붙여넣은 내용의 "+(r+1)+"행 "+(c+1)+"열 칸에 "+(/[\r\n]/.test(cell)?"줄바꿈이":"보이지 않는 줄 나눔 문자(U+2028·U+2029)가")+" 있습니다. 칸에는 한 줄만 넣을 수 있어 아무것도 붙여넣지 않았습니다. 원본 칸에서 지운 뒤 다시 붙여넣으세요."+kept);
     }));
     const maxCols=table?MAX_COLS:3,maxRows=rowLimit(block.type),needCols=col+width,needRows=row+height-head;
     if(needCols>maxCols||needRows>maxRows)throw Error(table
@@ -1515,9 +1568,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const gap=Math.max(head.length-before.length,tail.length-after.length,2);
     return {value:before&&after?before+"\n".repeat(gap)+after:before||after,caret:before.length};
   }
-  function place(raw,caret,entries){
-    const inside=entries.find(entry=>caret>entry.start&&caret<entry.end);
-    if(inside)return inside.end;
+  function place(raw,caret){
+    const zone=zoneAt(raw,caret);
+    if(zone)return zone.open?zone.start:zone.end;
     if(caret===0||raw[caret-1]==="\n")return caret;
     const next=raw.indexOf("\n",caret);return next<0?raw.length:next;
   }
@@ -1541,15 +1594,22 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   function problems(block){
     const found=[],add=(message,row,col,field)=>found.push({message,row,col,field});
-    const title=(block.title||"").trim();
-    if(block.type!=="table"&&block.type!=="quote"&&title.length>MAX_TITLE)add("제목은 "+MAX_TITLE+"자 이하여야 합니다. 지금 "+title.length+"자입니다.",-1,-1,"title");
-    if(block.type==="table")block.head.forEach((value,col)=>{if(!value.trim())add("열 제목을 입력하세요.",0,col);});
+    const title=(block.title||"").trim(),hidden="보이지 않는 줄 나눔 문자(U+2028·U+2029)가 들어 있습니다. 이 칸을 지우고 다시 입력하세요.";
+    if(block.type!=="table"&&block.type!=="quote"){
+      if(breaks.test(block.title||""))add(hidden,-1,-1,"title");
+      else if(title.length>MAX_TITLE)add("제목은 "+MAX_TITLE+"자 이하여야 합니다. 지금 "+title.length+"자입니다.",-1,-1,"title");
+    }
+    if(block.type==="table")[block.head,...block.rows].forEach((line,row)=>line.forEach((value,col)=>{
+      if(breaks.test(value))add(hidden,row,col);
+      else if(!row&&!value.trim())add("열 제목을 입력하세요.",0,col);
+    }));
     else if(series(block.type))block.values.forEach((entry,row)=>{
-      const label=(entry.label||"").trim(),value=String(entry.rawValue??entry.value??"").trim();
+      const cells=[entry.label||"",String(entry.rawValue??entry.value??""),entry.detail||""],label=cells[0].trim(),value=cells[1].trim();
       if(hollowEntry(entry)&&compact(block)!==block)return;
+      cells.forEach((cell,col)=>{if(breaks.test(cell))add(hidden,row,col);});
       if(!label)add("항목 이름을 입력하세요.",row,0);
       if(!value)add("값을 입력하세요.",row,1);
-      else if(block.type==="bars"&&!numeric(value))add(numberAdvice(value),row,1);
+      else if(block.type==="bars"&&!breaks.test(cells[1])&&!numeric(value))add(numberAdvice(value),row,1);
     });
     else{
       const text=block.text||"";
@@ -1558,14 +1618,13 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     }
     return found;
   }
+  const marked=Object.values(marks).join(",");
   function locate(raw,container){
-    const entries=components(raw),found=[];
-    for(const [type,selector] of Object.entries(marks)){
-      const nodes=[...container.querySelectorAll(selector)],group=entries.filter(entry=>entry.block.type===type);
-      const owners=type==="quote"?group.flatMap(entry=>entry.block.text.split("\n").map(()=>entry)):group;
-      if(nodes.length===owners.length)nodes.forEach((element,i)=>found.push({element,entry:owners[i]}));
-    }
-    return found.sort((a,b)=>a.entry.start-b.entry.start);
+    const drawn=[...container.querySelectorAll(marked)];
+    const owners=components(raw).flatMap(entry=>entry.block.type==="quote"?entry.block.text.split("\n").map(text=>({entry,block:{type:"quote",text}})):[{entry,block:entry.block}]);
+    const wanted=rich().parse(raw).blocks.filter(block=>Object.hasOwn(names,block.type));
+    const sure=drawn.length===owners.length&&wanted.length===owners.length&&owners.every((owner,i)=>drawn[i].matches(marks[owner.block.type])&&JSON.stringify(wanted[i])===JSON.stringify(owner.block));
+    return {links:sure?drawn.map((element,i)=>({element,entry:owners[i].entry})):[],blocked:!sure&&drawn.length+owners.length>0};
   }
   function attach({field,button,validation,allowed,context,commit,onClose}){
     const doc=field.ownerDocument,idle=button.textContent;
@@ -1600,6 +1659,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const colRight=action("richAddCol","오른쪽에 추가",()=>addColumn(true),"");
     const colDrop=action("richRemoveCol","삭제",dropColumn,"");
     const undoButton=action("richUndo","되돌리기",undo,"");
+    const splitButton=action("richSplitCommas","쉼표로 칸 나누기",splitCommas,"");
     const [rowTools,rowsLabel]=group("행",rowAbove,rowBelow,rowUp,rowDown,rowDrop);
     const [colTools]=group("열",colLeft,colRight,colDrop);
     colLeft.setAttribute("aria-label","선택한 칸 왼쪽에 열 추가");colRight.setAttribute("aria-label","선택한 칸 오른쪽에 열 추가");colDrop.setAttribute("aria-label","선택한 칸의 열 삭제");
@@ -1610,7 +1670,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const hollowText=n("span"),hollowDrop=action("richDropEmpty","빈 행 지우기",dropHollow,"");
     const hollow=n("p","component-grid-status component-grid-hollow");hollow.id="richEmptyRows";hollow.append(hollowText,hollowDrop);
     const gridHint=n("p","editor-hint");gridHint.id="richGridHint";
-    const feedback=n("div","component-grid-feedback");feedback.append(gridStatus,undoButton);
+    const feedback=n("div","component-grid-feedback");feedback.append(gridStatus,splitButton,undoButton);
     const gridSection=n("div","component-grid-section");gridSection.append(tools,meta,grid,feedback,hollow,gridHint);
     const previewTitle=n("h3","","미리보기");previewTitle.id="richPreviewTitle";
     const preview=n("div","cms-richtext studio-reader-body");preview.id="richPreview";
@@ -1633,6 +1693,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     dialog.append(head,form);doc.body.append(dialog);
     let base="",token=null,range=null,entries=[],model=null,insertion=0,anchor=0,pristine="",back=null;
     let cursor=null,history=[],typed=false,attempted=false,drawing=false,lastFocus=null,seen=null,known=[];
+    let offer=null,shown=null,pressing=false,owed=false;
     const touched=new Set();
     const blank=kind=>kind==="table"?{type:kind,head:["",""],rows:[["",""]]}:series(kind)?{type:kind,title:"",values:[{label:"",value:"",detail:""}]}:{type:kind,title:"",text:""};
     const offset=()=>model.type==="table"?1:0;
@@ -1644,10 +1705,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!gridded(model.type))return result;
       return withMatrix(result,[...grid.querySelectorAll("tr")].map(row=>[...row.querySelectorAll("input")].map(e=>e.value)).filter(row=>row.length));
     }
-    function signature(){
-      const block=read();
-      return JSON.stringify([block.type,block.type==="table"||block.type==="quote"?"":block.title,gridded(block.type)?matrixOf(block):block.text]);
-    }
+    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text]);
+    const signature=()=>sign(read());
     const unapplied=()=>Boolean(model)&&signature()!==pristine;
     function say(value,warn=false){gridStatus.textContent=value;gridStatus.classList.toggle("is-warning",warn);}
     function cellInput(value,row,col,caption){
@@ -1683,14 +1742,17 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         ?object(names[model.type])+" 고칩니다. 적용하면 이 요소만 바뀌고 나머지 본문은 그대로입니다."
         :names[range.block.type]+" 자리에 "+object(names[model.type])+" 대신 넣습니다. 적용하기 전까지 본문은 그대로입니다.");
       if(!base.trim())return "본문이 비어 있어 맨 앞에 들어갑니다.";
+      const zone=zoneAt(base,anchor),moved=!zone?"":zone.open
+        ?"본문 "+zone.line+"행에서 연 블록이 :::end 로 닫히지 않아 그 아래는 모두 그 블록으로 읽힙니다. 블록을 건드리지 않도록 그 위에 넣습니다. "
+        :"커서가 본문 "+span(zone)+"의 요소 안에 있어, 그 요소를 나누지 않고 바로 아래에 넣습니다. ";
       const line=base.slice(0,insertion).split("\n").length,start=insertion?base.lastIndexOf("\n",insertion-1)+1:0;
       const stop=base.indexOf("\n",insertion),near=clip(base.slice(start,stop<0?base.length:stop));
-      return "새 요소는 본문 "+line+"행"+(near?" 「"+near+"」 바로 "+(insertion===start?"위":"아래"):" (빈 줄)")+"에 들어갑니다. 적용한 뒤 '미리보기'에서 같은 자리에 보입니다.";
+      return moved+"새 요소는 본문 "+line+"행"+(near?" 「"+near+"」 바로 "+(insertion===start?"위":"아래"):" (빈 줄)")+"에 들어갑니다. 적용한 뒤 '미리보기'에서 같은 자리에 보입니다.";
     }
     function describe(){
       heading.textContent=!range?"새 "+names[model.type]+" 넣기":model.type===range.block.type?names[model.type]+" 편집":names[range.block.type]+" → "+names[model.type]+" 교체";
       where.textContent=whereText();removeButton.hidden=!range;
-      undoButton.hidden=!history.length;
+      undoButton.hidden=!history.length;splitButton.hidden=!offer;
       if(!gridded(model.type))return;
       const tab=model.type==="table",matrix=matrixOf(read()),rows=matrix.length-offset(),cols=matrix[0].length;
       const chosen=cursor?(tab?(cursor.row?cursor.row+"행 ":"제목 행 ")+(cursor.col+1)+"열":(cursor.row+1)+"번 항목"):"";
@@ -1708,8 +1770,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(value){input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby",note.id);}
       else{input.removeAttribute("aria-invalid");input.removeAttribute("aria-describedby");}
     }
-    function review(){
-      const block=read(),found=problems(block);let titleIssue="",textIssue="";
+    function annotate(block=read(),found=problems(block)){
+      let titleIssue="",textIssue="";owed=false;
       for(const input of grid.querySelectorAll("input"))flag(input,input.nextElementSibling,"");
       for(const item of found){
         if(item.field==="title"){titleIssue=item.message;continue;}
@@ -1719,22 +1781,32 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       }
       titleNote.textContent=titleIssue||title.value.trim().length+"/"+MAX_TITLE+"자";titleNote.classList.toggle("is-error",Boolean(titleIssue));
       if(titleIssue)title.setAttribute("aria-invalid","true");else title.removeAttribute("aria-invalid");
-      const shown=textIssue&&(attempted||text.value.trim()||touched.has("text"))?textIssue:"";
-      textNote.textContent=shown||(block.type==="quote"?"":text.value.length.toLocaleString("en-US")+"/"+MAX_SECTION.toLocaleString("en-US")+"자");textNote.classList.toggle("is-error",Boolean(shown));
-      if(shown)text.setAttribute("aria-invalid","true");else text.removeAttribute("aria-invalid");
+      const visible=textIssue&&(attempted||text.value.trim()||touched.has("text"))?textIssue:"";
+      textNote.textContent=visible||(block.type==="quote"?"":text.value.length.toLocaleString("en-US")+"/"+MAX_SECTION.toLocaleString("en-US")+"자");textNote.classList.toggle("is-error",Boolean(visible));
+      if(visible)text.setAttribute("aria-invalid","true");else text.removeAttribute("aria-invalid");
       const tab=block.type==="table",total=tab?block.rows.length:series(block.type)?block.values.length:0;
       const empty=tab?block.rows.filter(row=>row.every(v=>!v.trim())).length:total?total-compact(block).values.length:0;
       hollow.hidden=!(empty&&empty<total);hollowDrop.textContent="빈 "+unit()+" 지우기";
       hollowText.textContent=tab?"빈 행이 "+empty+"개 있습니다. 그대로 적용하면 빈 행으로 보입니다.":"빈 항목 "+empty+"개는 적용할 때 넣지 않습니다.";
+    }
+    function draw(block,found){
       let encoded=null,failure="";
       if(!found.length)try{encoded=encode(compact(block));}catch(error){failure=error.message;}
-      preview.replaceChildren();previewEmpty.replaceChildren();previewFrame.hidden=encoded===null;previewEmpty.hidden=encoded!==null;
-      if(encoded!==null){rich().render(preview,encoded);return;}
+      previewFrame.hidden=encoded===null;previewEmpty.hidden=encoded!==null;previewEmpty.replaceChildren();
+      if(encoded!==null){if(encoded!==shown){rich().render(preview,encoded);shown=encoded;}return;}
+      preview.replaceChildren();shown=null;
       const list=n("ul");
-      for(const item of found.slice(0,8))list.append(n("li","",(item.field==="title"?"제목":item.field==="text"?"내용":tab?(item.row?item.row+"행 ":"제목 행 ")+(item.col+1)+"열":(item.row+1)+"번 항목 "+["이름","값","설명"][item.col])+": "+item.message));
+      for(const item of found.slice(0,8))list.append(n("li","",(item.field==="title"?"제목":item.field==="text"?"내용":cellName(block.type,item.row,item.col))+": "+item.message));
       if(found.length>8)list.append(n("li","","그 밖에 "+(found.length-8)+"곳"));
       if(failure)list.append(n("li","",failure));
       previewEmpty.append(n("p","",found.length?"아래 "+found.length+"곳을 채우거나 고치면 여기에 실제 모습이 보입니다.":"아직 그릴 수 없습니다."),list);
+    }
+    function review(){const block=read(),found=problems(block);annotate(block,found);draw(block,found);}
+    function propose(value){offer=value;splitButton.hidden=!value;}
+    function refocus(){
+      const active=doc.activeElement;
+      if(active!==dialog&&dialog.contains(active)&&active.getClientRects().length)return;
+      (cursor&&cellAt(cursor.row,cursor.col)||grid.querySelector("input")||cancel).focus();
     }
     function paint(){
       const kind=model.type,tab=kind==="table";
@@ -1748,11 +1820,11 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         :kind==="bars"
           ?"그래프 값은 단위 없는 숫자만 받습니다. 음수(-3.2)와 소수(0.25)를 쓸 수 있고, 단위와 기준 기간은 제목이나 설명에 적습니다. 스프레드시트의 2~3열을 그대로 붙여넣을 수 있습니다."
           :"값에는 단위를 함께 적을 수 있습니다(예: 12.5%). 스프레드시트의 2~3열을 그대로 붙여넣을 수 있습니다.";
-      cursor=null;history=[];typed=false;attempted=false;touched.clear();
+      cursor=null;history=[];typed=false;attempted=false;touched.clear();propose(null);
       drawGrid();describe();review();
     }
     function load(entry){
-      range=entry;model=entry?structuredClone(entry.block):blank(type.value);insertion=place(base,anchor,entries);
+      range=entry;model=entry?structuredClone(entry.block):blank(type.value);insertion=place(base,anchor);
       paint();pristine=signature();
     }
     function spot(){
@@ -1764,7 +1836,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       try{after=change(before);}catch(error){say(error.message,true);return false;}
       if(question&&!root.confirm(question))return false;
       history.push({label,block:before,cursor});if(history.length>30)history.shift();
-      model=after;cursor=next;typed=false;touched.clear();message.textContent="";drawGrid();describe();review();return true;
+      model=after;cursor=next;typed=false;touched.clear();message.textContent="";propose(null);drawGrid();describe();review();refocus();return true;
     }
     function addRow(below){
       const at=spot(),index=below?at.row-offset()+1:Math.max(at.row-offset(),0);
@@ -1794,9 +1866,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     function undo(){
       const last=history[history.length-1];
       if(!last||typed&&!root.confirm("'"+last.label+"' 뒤에 입력한 내용도 함께 되돌아갑니다. 계속할까요?"))return;
-      history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();
-      drawGrid();describe();review();say("'"+last.label+"' 전으로 되돌렸습니다.");
-      if(undoButton.hidden)(cursor&&cellAt(cursor.row,cursor.col)||grid.querySelector("input")).focus();
+      history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();propose(null);
+      drawGrid();describe();review();refocus();say("'"+last.label+"' 전으로 되돌렸습니다.");
     }
     function focusCell(row,col,edge){
       const input=cellAt(row,col);if(!input)return;
@@ -1814,7 +1885,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     });
     grid.addEventListener("focusout",event=>{
       const input=event.target.closest("input[data-row]");if(!input||!model||drawing)return;
-      touched.add(input.dataset.row+":"+input.dataset.col);review();
+      touched.add(input.dataset.row+":"+input.dataset.col);
+      if(pressing)owed=true;else annotate();
     });
     grid.addEventListener("keydown",event=>{
       const input=event.target.closest("input[data-row]");
@@ -1832,22 +1904,45 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       else if(event.key==="ArrowLeft"&&caret===0&&col>0){event.preventDefault();focusCell(row,col-1,"start");}
       else if(event.key==="ArrowRight"&&caret===input.value.length&&col<at.cols-1){event.preventDefault();focusCell(row,col+1,"end");}
     });
+    const grown=result=>result.cols||result.rows?" 모자란 "+[result.cols?"열 "+result.cols+"개":"",result.rows?unit()+" "+result.rows+"개":""].filter(Boolean).join("와 ")+"를 늘렸습니다.":"";
+    function fill(before,row,col,cells){
+      let result;
+      try{result=paste(before,row,col,cells);}catch(error){say(error.message,true);return null;}
+      if(result.replaced&&!root.confirm("붙여넣으면 이미 입력한 칸 "+result.replaced+"개의 내용이 바뀝니다. 계속할까요? '되돌리기'로 복구할 수 있습니다.")){say("붙여넣지 않았습니다."+kept);return null;}
+      return result;
+    }
     grid.addEventListener("paste",event=>{
-      const input=event.target.closest("input[data-row]");if(!input)return;
-      const data=parseClipboard(event.clipboardData?.getData("text/plain")??"");
-      if(data.format==="text")return;
+      const input=event.target.closest("input[data-row]"),raw=event.clipboardData?.getData("text/plain")??"";
+      if(!input||!/[\t\r\n]/.test(raw))return;
       event.preventDefault();
-      const row=Number(input.dataset.row),col=Number(input.dataset.col);let result;
-      try{result=paste(read(),row,col,data.rows);}catch(error){say(error.message,true);return;}
-      if(result.replaced&&!root.confirm("붙여넣으면 이미 입력한 칸 "+result.replaced+"개의 내용이 바뀝니다. 계속할까요? '되돌리기'로 복구할 수 있습니다.")){say("붙여넣지 않았습니다."+kept);return;}
-      mutate("붙여넣기",()=>result.block,{row,col});focusCell(row,col);
-      say(result.width+"열 "+result.height+"행을 붙여넣었습니다."+(result.cols||result.rows?" 모자란 "+[result.cols?"열 "+result.cols+"개":"",result.rows?unit()+" "+result.rows+"개":""].filter(Boolean).join("와 ")+"를 늘렸습니다.":"")+(data.format==="csv"?" 쉼표를 칸 구분으로 읽었습니다.":"")+" '되돌리기'로 복구할 수 있습니다.");
+      const row=Number(input.dataset.row),col=Number(input.dataset.col);let data;
+      try{data=parseClipboard(raw);}catch(error){say("붙여넣은 내용을 읽지 못해 아무것도 붙여넣지 않았습니다."+kept,true);return;}
+      if(data.format==="text"){
+        input.setRangeText(data.rows[0][0],input.selectionStart,input.selectionEnd,"end");
+        input.dispatchEvent(new root.Event("input",{bubbles:true}));return;
+      }
+      const result=fill(read(),row,col,data.rows);
+      if(!result||!mutate("붙여넣기",()=>result.block,{row,col}))return;
+      focusCell(row,col);if(data.alternative)propose({row,col,cells:data.alternative});
+      say(result.width+"열 "+result.height+"행을 붙여넣었습니다."+grown(result)+(data.format==="csv"?" 쉼표를 칸 구분으로 읽었습니다.":data.alternative?" 쉼표는 칸 구분으로 읽지 않았습니다. 나누려면 '쉼표로 칸 나누기'를 누르세요.":"")+" '되돌리기'로 복구할 수 있습니다.");
     });
-    text.addEventListener("blur",()=>{if(model){touched.add("text");review();}});
+    function splitCommas(){
+      const last=history[history.length-1];
+      if(!offer||!last)return;
+      const {row,col,cells}=offer,result=fill(last.block,row,col,cells);
+      if(!result)return;
+      propose(null);model={...result.block,title:title.value,text:text.value};cursor={row,col};typed=false;touched.clear();
+      drawGrid();describe();review();focusCell(row,col);
+      say(result.width+"열 "+result.height+"행으로 쉼표에서 나눠 붙여넣었습니다."+grown(result)+" '되돌리기'를 누르면 붙여넣기 전으로 돌아갑니다.");
+    }
+    text.addEventListener("blur",()=>{if(model){touched.add("text");annotate();}});
     form.addEventListener("input",event=>{
       if(!model||event.target===existing||event.target===type)return;
-      typed=true;message.textContent="";say("");review();
+      typed=true;message.textContent="";propose(null);say("");review();
     });
+    dialog.addEventListener("pointerdown",()=>{pressing=true;},true);
+    for(const name of ["pointerup","pointercancel"])doc.addEventListener(name,()=>{pressing=false;},true);
+    doc.addEventListener("click",()=>{if(owed&&model)annotate();});
     function guard(){
       if(token!==context()||field.value!==base){message.textContent="편집 대상 본문이 이 창을 연 뒤에 바뀌었습니다. 입력은 지우지 않았습니다. 필요한 내용을 복사해 둔 뒤 닫고 최신 본문에서 다시 열어 주세요.";return false;}
       if(!allowed()){message.textContent="저장 또는 검수가 진행 중입니다. 잠시 뒤 다시 눌러 주세요."+kept;return false;}
@@ -1856,6 +1951,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     function close(reset=false){
       const restore=back;
       base="";token=null;range=null;entries=[];model=null;back=null;cursor=null;history=[];typed=false;attempted=false;pristine="";lastFocus=null;touched.clear();
+      shown=null;pressing=false;owed=false;propose(null);
       if(reset){seen=null;known=[];}
       if(dialog.open)dialog.close();
       grid.replaceChildren();preview.replaceChildren();previewEmpty.replaceChildren();existing.replaceChildren();
@@ -1872,11 +1968,14 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       try{
         const encoded=encode(compact(read())),from=range?range.start:insertion,to=range?range.end:from;
         const before=base.slice(0,from),after=base.slice(to);
-        const prefix=range||!before?"":before.endsWith("\n\n")?"":before.endsWith("\n")?"\n":"\n\n";
-        const suffix=range||!after?"":after.startsWith("\n\n")?"":after.startsWith("\n")?"\n":"\n\n";
-        const result=before+prefix+encoded+suffix+after;
+        const above=before.slice(before.lastIndexOf("\n",before.length-2)+1).replace(/\n$/,""),below=after.replace(/^\n/,"").split("\n",1)[0];
+        const merges=line=>encoded.startsWith("|")?pipe(line):encoded.startsWith(">")&&quoting(line);
+        const prefix=!before?"":range?(merges(above)?"\n":""):before.endsWith("\n\n")?"":before.endsWith("\n")?"\n":"\n\n";
+        const suffix=!after?"":range?(merges(below)?"\n":""):after.startsWith("\n\n")?"":after.startsWith("\n")?"\n":"\n\n";
+        const result=before+prefix+encoded+suffix+after,at=from+prefix.length;
         if(result.length>MAX_BODY)throw Error("본문 50,000자 제한을 초과합니다. 편집 입력은 유지됩니다.");
-        commit(result,from+prefix.length+encoded.length);
+        if(!components(result).some(entry=>entry.start===at&&entry.end===at+encoded.length&&entry.block.type===model.type))throw Error("이 자리에 적용하면 이웃한 줄과 합쳐져 다르게 읽힙니다. 바로 붙은 줄이나 닫히지 않은 블록이 있는지 본문에서 확인해 주세요."+kept);
+        commit(result,at+encoded.length);
       }catch(error){
         attempted=true;review();message.textContent=error.message;
         const first=problems(read())[0];
@@ -1914,15 +2013,21 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(unapplied()&&!root.confirm("적용하지 않은 입력이 있습니다. 버리고 다른 요소로 옮길까요?")){existing.value=range?String(entries.indexOf(range)):"";return;}
       load(existing.value===""?null:entries[Number(existing.value)]);
     });
+    const titled=kind=>kind!=="table"&&kind!=="quote";
     type.addEventListener("change",()=>{
-      const before=read(),next=blank(type.value),dirty=unapplied();let carried=false;
-      if(series(before.type)&&series(next.type)){next.title=before.title;next.values=before.values;carried=true;}
-      else if(!gridded(before.type)&&!gridded(next.type)){next.title=before.title;next.text=before.text;carried=true;}
+      const before=read(),next={...blank(type.value),title:before.title},dirty=unapplied();let carried=false;
+      if(series(before.type)&&series(next.type)){next.values=before.values;carried=true;}
+      else if(!gridded(before.type)&&!gridded(next.type)){next.text=before.text;carried=true;}
       const filled=gridded(before.type)?matrixOf(before).some(row=>row.some(v=>v.trim())):Boolean(before.text.trim());
-      if(!carried&&dirty&&filled&&!root.confirm("입력한 내용을 비우고 "+toward(names[next.type])+" 바꿀까요? 본문은 '본문에 적용'을 누르기 전까지 바뀌지 않습니다.")){type.value=model.type;return;}
+      const question=!carried&&filled
+        ?"입력한 내용을 비우고 "+toward(names[next.type])+" 바꿀까요? 본문은 '본문에 적용'을 누르기 전까지 바뀌지 않습니다."
+        :titled(before.type)&&!titled(next.type)&&before.title.trim()
+          ?names[next.type]+"에는 제목 칸이 없어 입력한 제목 「"+clip(before.title)+"」은 적용할 때 들어가지 않습니다. "+toward(names[next.type])+" 바꿀까요?"
+          :"";
+      if(dirty&&question&&!root.confirm(question)){type.value=model.type;return;}
       if(range&&!carried&&next.type===range.block.type){load(range);return;}
       model=next;paint();
-      if(!(carried&&dirty))pristine=signature();
+      if(!dirty)pristine=signature();else if(!carried)pristine=sign(blank(next.type));
     });
     dialog.addEventListener("cancel",event=>{event.preventDefault();requestClose();});
     dialog.addEventListener("close",()=>{
@@ -1931,6 +2036,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     });
     dialog.addEventListener("focusin",event=>{lastFocus=event.target;});
     dialog.addEventListener("keydown",event=>{
+      pressing=false;
       if(event.key==="Enter"&&(event.ctrlKey||event.metaKey)&&!event.isComposing){event.preventDefault();applyBlock();}
     });
     button.addEventListener("click",()=>open());
@@ -1956,12 +2062,12 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       relabel();
     }
     function links(container){
-      if(!rich())return [];
-      return locate(field.value,container).map(({element,entry})=>({element,start:entry.start,label:"본문 "+span(entry)+" · "+names[entry.block.type]+(entry.block.title?" · "+clip(entry.block.title):"")}));
+      const found=rich()?locate(field.value,container):{links:[],blocked:false};
+      return {blocked:found.blocked,links:found.links.map(({element,entry})=>({element,start:entry.start,label:"본문 "+span(entry)+" · "+names[entry.block.type]+(entry.block.title?" · "+clip(entry.block.title):"")}))};
     }
-    return {close,refresh,pending:unapplied,links,edit:(start,restore)=>open({start,restore})};
+    return {close,refresh,pending:unapplied,links,drawn:target=>Boolean(target.closest(marked)),edit:(start,restore)=>open({start,restore})};
   }
-  root.SFC_RESEARCH_EDITOR=Object.freeze({encode,components,parseClipboard,paste,insertRow,removeRow,moveRow,insertColumn,removeColumn,compact,remove,place,problems,locate,attach});
+  root.SFC_RESEARCH_EDITOR=Object.freeze({encode,components,occupied,parseClipboard,paste,insertRow,removeRow,moveRow,insertColumn,removeColumn,compact,remove,place,problems,locate,attach});
 })(typeof window==="object"?window:globalThis);
 
 ;
@@ -2522,18 +2628,22 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     $("postForm").hidden=true;$("previewPanel").hidden=false;
   }
   function previewLinks(){
-    const holder=$("previewComponents"),links=$("postKind").value==="research"&&componentEditor?componentEditor.links($("previewBody")):[];
-    const starts=[...new Set(links.map(link=>link.start))];
-    holder.replaceChildren();holder.hidden=!links.length;$("previewBody").classList.toggle("has-editable-components",links.length>0);
-    if(links.length)holder.append(node("span","","표·그래프를 누르거나 아래 단추로 바로 고칠 수 있습니다."));
+    const holder=$("previewComponents"),found=$("postKind").value==="research"&&componentEditor?componentEditor.links($("previewBody")):{links:[],blocked:false};
+    const starts=[...new Set(found.links.map(link=>link.start))];
+    holder.replaceChildren();holder.hidden=!found.links.length&&!found.blocked;$("previewBody").classList.toggle("has-editable-components",found.links.length>0);
+    if(found.blocked)holder.append(node("span","","본문에 검증 오류가 있어 미리보기에서 표·그래프를 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요."));
+    else if(starts.length)holder.append(node("span","","표·그래프를 누르거나 아래 단추로 바로 고칠 수 있습니다."));
     starts.forEach((start,index)=>{
-      const b=node("button","",links.find(link=>link.start===start).label+" 편집");b.type="button";
+      const b=node("button","",found.links.find(link=>link.start===start).label+" 편집");b.type="button";
       b.addEventListener("click",()=>editFromPreview(start,index));holder.append(b);
     });
   }
+  function previewCurrent(){
+    if(previewedBody===$("postBody").value.trim())return true;
+    preview();notify("본문이 바뀌어 미리보기를 다시 그렸습니다. 고칠 요소를 다시 선택하세요.");return false;
+  }
   function editFromPreview(start,index){
-    if(!user||busy)return;
-    if(previewedBody!==$("postBody").value.trim()){preview();notify("본문이 바뀌어 미리보기를 다시 그렸습니다. 고칠 요소를 다시 선택하세요.");return;}
+    if(!user||busy||!previewCurrent())return;
     if(!componentEditor.edit(start,()=>($("previewComponents").querySelectorAll("button")[index]||$("closePreview")).focus()))notify("지금은 이 요소를 열 수 없습니다. 저장이 끝난 뒤 다시 시도하세요.",true);
   }
   function compareSnapshot(remote,label){
@@ -2795,9 +2905,10 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   });
   $("previewButton").addEventListener("click",preview);
   $("previewBody").addEventListener("click",event=>{
-    if(!componentEditor||!$("previewBody").classList.contains("has-editable-components")||String(window.getSelection()))return;
-    const links=componentEditor.links($("previewBody")),link=links.find(item=>item.element.contains(event.target));
-    if(link)editFromPreview(link.start,[...new Set(links.map(item=>item.start))].indexOf(link.start));
+    if(!componentEditor||!user||busy||String(window.getSelection())||!componentEditor.drawn(event.target)||!previewCurrent())return;
+    const found=componentEditor.links($("previewBody")),link=found.links.find(item=>item.element.contains(event.target));
+    if(link)editFromPreview(link.start,[...new Set(found.links.map(item=>item.start))].indexOf(link.start));
+    else notify("본문에 검증 오류가 있어 이 요소를 미리보기에서 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요.",true);
   });
   $("closePreview").addEventListener("click",()=>{clearPreviewFile();$("previewPanel").hidden=true;$("postForm").hidden=false;});
   $("postForm").addEventListener("submit",event=>event.preventDefault());
