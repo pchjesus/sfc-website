@@ -224,3 +224,88 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .publication-review h2{margin:0 0 12px;font-size:24px}.publication-review p{font-size:13px;line-height:1.65}.publication-review label,#importFields label{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:13px;line-height:1.6}.publication-review input[type=checkbox],#importFields input[type=checkbox]{width:auto;flex:none;margin-top:3px}.publication-review .editor-toolbar{flex-wrap:wrap;justify-content:flex-end}#importFields{margin:12px 0;max-height:280px;overflow:auto}#importFields label{overflow-wrap:anywhere;word-break:break-word}
 
 .studio-help{margin:0 0 14px}.studio-help-content{padding:12px 0;max-width:900px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}.studio-help-content h3{font-size:15px;margin:16px 0 5px}.studio-help-content dl{margin:0}.studio-help-content dt{font-weight:700;margin-top:10px}.studio-help-content dd{margin:2px 0 0}.studio-help-content ol{padding-left:20px}
+
+/* RH-C B+ (issue #35): Studio-only component editor. The article body stays the only source. */
+.component-editor{width:min(1120px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid #cbd5db;color:var(--ink);background:#fff;overflow:hidden}
+.component-editor[open]{display:flex;flex-direction:column}
+.component-editor::backdrop{background:rgba(23,36,51,.55)}
+.component-editor-head{flex:none;padding:20px 24px 14px;border-bottom:1px solid var(--line)}
+.component-editor-head h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.3}
+.component-editor-where{margin:6px 0 0;font-size:12px;line-height:1.7;color:#55636c;overflow-wrap:anywhere}
+.component-editor-form{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.component-editor-body{flex:1;min-height:0;overflow:auto;padding:18px 24px 6px}
+.component-editor-pick{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 16px}
+.component-editor label{margin-bottom:16px}
+.component-field{margin-bottom:16px}
+.component-field label{margin-bottom:0}
+.component-field-note{display:block;margin-top:6px;font-size:11px;line-height:1.6;color:#7f8b94}
+.component-field-note.is-error{color:#983f39}
+.component-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:2px 0 8px}
+.component-tools-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.component-tools-label{min-width:26px;font-size:11px;font-weight:700;color:#55636c}
+.component-tools button,.component-grid-hollow button,.component-grid-feedback button{min-width:44px;min-height:44px;border:1px solid #c9d3d9;background:#fff;color:var(--ink);font-size:12px;font-weight:600;padding:8px 12px}
+.component-tools button:hover,.component-grid-hollow button:hover,.component-grid-feedback button:hover{background:#f2f5f6}
+.component-tools button[aria-disabled=true]{color:#98a4ac;border-color:#e3e8eb;background:#fafbfb}
+.component-grid-meta{margin:0 0 8px;font-size:11px;line-height:1.6;color:#697985}
+.component-grid{max-width:100%;max-height:min(46dvh,430px);overflow:auto;border:1px solid #cfd8dd;background:#fff}
+.component-grid table{width:100%;border-collapse:separate;border-spacing:0}
+.component-grid th,.component-grid td{padding:0;border-right:1px solid #e3e8eb;border-bottom:1px solid #e3e8eb;background:#fff;vertical-align:top;text-align:left;font-weight:400}
+.component-grid tr>:last-child{border-right:0}
+.component-grid tbody tr:last-child>*{border-bottom:0}
+.component-grid thead th{position:sticky;top:0;z-index:2;background:#f3f6f7;font-size:11px;font-weight:700;color:#55636c}
+.component-grid thead th:not(.component-grid-corner):not(:has(input)){padding:13px 11px;line-height:1.5}
+.component-grid .component-grid-corner,.component-grid .component-grid-number{position:sticky;left:0;z-index:1;width:42px;min-width:42px;padding:0 4px;background:#f3f6f7;font-size:11px;font-weight:700;color:#7a8891;text-align:center;vertical-align:middle}
+.component-grid thead .component-grid-corner{z-index:3}
+.component-grid input{display:block;width:100%;min-width:132px;min-height:44px;margin:0;border:0;padding:10px 11px;background:transparent;font-size:13px}
+.component-grid thead input{font-weight:600}
+.component-grid input:focus-visible{outline:2px solid var(--coral);outline-offset:-2px}
+.component-grid td.is-current,.component-grid th.is-current:has(input){background:#edf3f6}
+.component-grid .component-grid-number.is-current{background:#dfe8ed;color:var(--ink)}
+.component-grid input[aria-invalid=true]{box-shadow:inset 0 -2px 0 #b8584c}
+.component-cell-note{display:block;padding:0 11px 9px;font-size:11px;font-weight:400;line-height:1.55;color:#983f39;white-space:normal;overflow-wrap:anywhere}
+.component-grid-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
+.component-grid-status{margin:0;font-size:12px;line-height:1.7;color:#3d5566;overflow-wrap:anywhere}
+.component-grid-status:empty{display:none}
+.component-grid-status.is-warning{color:#983f39;font-weight:600}
+.component-grid-hollow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
+.component-grid-section>.editor-hint{margin:8px 0 0}
+.component-preview{margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+.component-preview h3{margin:0;font-size:13px;font-weight:700}
+.component-preview>.editor-hint{margin:3px 0 12px}
+.component-preview-frame{padding:0;min-width:0}
+.component-preview-frame .studio-reader-body>*{margin-top:0}
+.component-preview-empty{border:1px dashed #c5d0d6;padding:14px 16px;font-size:12px;line-height:1.8;color:#55636c}
+.component-preview-empty p{margin:0}
+.component-preview-empty ul{margin:6px 0 0;padding-left:18px}
+.component-editor-body>.editor-hint{margin:14px 0 12px}
+.component-editor-foot{flex:none;padding:12px 24px 16px;border-top:1px solid var(--line);background:#fff}
+.component-editor-status{margin:0 0 10px;font-size:12px;font-weight:600;line-height:1.7;color:#983f39;overflow-wrap:anywhere}
+.component-editor-status:empty{display:none}
+.component-editor-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.component-editor-actions .primary,.component-editor-actions .secondary{min-height:46px;justify-content:center}
+.component-delete{margin-right:auto;min-height:44px;border:0;border-bottom:1px solid #b45c4a;background:none;color:#aa5d4c;font-size:12px;padding:9px 0}
+.preview-components{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.preview-components>span{flex:0 0 100%;font-size:12px;line-height:1.6;color:#55636c}
+.preview-components button{min-height:44px;border:1px solid #c9d3d9;background:#fff;color:var(--ink);font-size:12px;padding:8px 12px;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.preview-components button:hover{background:#f2f5f6}
+#previewBody.has-editable-components :is(.sfc-rich-table-scroll,.sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-note,.sfc-rich-quote,.sfc-rich-formula){cursor:pointer}
+#previewBody.has-editable-components :is(.sfc-rich-table-scroll,.sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-note,.sfc-rich-quote,.sfc-rich-formula):hover{outline:2px solid #547f9e;outline-offset:5px}
+@media(min-width:1024px){
+  .component-editor.is-split .component-editor-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:30px;align-content:start}
+  .component-editor.is-split .component-editor-body>*{grid-column:1}
+  .component-editor.is-split .component-editor-body>.component-preview{grid-column:2;grid-row:1/span 8;align-self:start;position:sticky;top:0;margin:0;padding-top:0;border-top:0}
+}
+@media(max-width:640px){
+  .component-editor{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+  .component-editor-head{padding:16px 16px 12px}
+  .component-editor-head h2{font-size:19px}
+  .component-editor-body{padding:14px 16px 4px}
+  .component-editor-pick{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 10px}
+  .component-editor-pick select{padding:11px 10px;font-size:13px}
+  .component-editor-foot{padding:10px 16px 14px}
+  .component-tools{gap:8px 14px}
+  .component-tools button{padding:8px 10px}
+  .component-grid{max-height:min(42dvh,360px)}
+  .component-editor-actions .primary,.component-editor-actions .secondary{flex:1 1 0;padding:12px 10px}
+  .component-delete{flex:0 0 100%;text-align:left;margin-right:0;border-bottom:0;text-decoration:underline;text-underline-offset:5px}
+}
