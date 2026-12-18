@@ -46,20 +46,29 @@ try:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,route)
     assert page.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),(width,route)
     page.evaluate("navigate('home')")
-    page.evaluate('(route)=>navigate(route)',route)
-    assert head.evaluate('e=>e.getAnimations().length')==0,(width,route,'revisit')
+    again=page.evaluate('''route=>{
+     navigate(route);
+     const head=document.querySelector('#'+route+' .page-head');
+     return [...head.getAnimations()].map(a=>({duration:a.effect.getTiming().duration,delay:a.effect.getTiming().delay,opacity:a.effect.getKeyframes()[0].opacity,transform:a.effect.getKeyframes()[0].transform}));
+    }''',route)
+    assert len(again)==1 and all(a['duration']==580 and a['delay']==0 and float(a['opacity'])==0 and not a.get('transform') for a in again),(width,route,'revisit',again)
    page.evaluate("navigate('about')")
    page.locator('.about-reason').first.scroll_into_view_if_needed()
    assert page.locator('.about-reason').first.evaluate('e=>e.getAnimations().length')==0
    page.locator('[data-experience-step="1"]').click()
    expect(page.locator('[data-experience-step="1"]')).to_have_attribute('aria-selected','true')
-   page.evaluate("navigate('home')")
-   assert page.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0,(width,'home revisit')
+   home_again=page.evaluate('''()=>{
+    navigate('home');
+    return [...document.querySelector('#home .hero-inner').getAnimations()]
+     .map(a=>({duration:a.effect.getTiming().duration,opacity:a.effect.getKeyframes()[0].opacity}));
+   }''')
+   assert len(home_again)==1 and home_again[0]['duration']==580 and float(home_again[0]['opacity'])==0,(width,'home revisit',home_again)
+   assert page.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0,(width,'Home cinematic must not replay')
    assert not errors,(width,errors)
-   print('PASS NAV-9: pure synchronized fade-in, no revisits, semantic About control, lean Home',width)
+   print('PASS NAV-10: re-entry fade, Home calm return, semantic About control, lean Home',width)
    count+=1
    context.close()
   browser.close()
 finally:
  server.shutdown()
-print('PASS NAV-9 fade-in:',count,'viewports, mock-only')
+print('PASS NAV-10 repeat fade:',count,'viewports, mock-only')
