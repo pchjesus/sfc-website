@@ -220,8 +220,8 @@
   }
   function page(root){
     if(!root)return;
-    // NAV-5: Home keeps its cinematic arrival; interior pages use one restrained
-    // first-visit cue. Repeated route visits do not replay page choreography.
+    // NAV-10: on navigation, interiors replay one gentle fade. Home retains
+    // its first-only cinematic entrance and a smaller fade on subsequent visits.
     reveal(root);
     window.SFC_V28?.enter?.(root);
   }
