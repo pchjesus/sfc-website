@@ -26,7 +26,7 @@
   function unwrapJson(text){
     const trimmed=text.trim();
     // Accept only one whole-document JSON code fence; all schema/security checks still apply.
-    const fenced=/^```(?:json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n```[ \\t]*$/i.exec(trimmed);
+    const fenced=/^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i.exec(trimmed);
     return fenced?fenced[1].trim():trimmed;
   }
   function parse(text){
