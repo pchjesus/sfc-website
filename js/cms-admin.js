@@ -4,7 +4,7 @@
   let componentEditor=null;
   const $=id=>document.getElementById(id);
   let role=null,client=null,user=null,posts=[],current=null,busy=false,dirty=false,filter="all",checking=null,recovering=false;
-  let autosaveTimer=null,stashTimer=null,toastTimer=null,authRecheck=false;
+  let autosaveTimer=null,stashTimer=null,toastTimer=null,authRecheck=false,splitPreviewTimer=null;
   const testPrefix=window.SFC_TEST_WORKSPACE===true?"sfc-test-workspace:":"";
   const legacyKey=testPrefix+"sfc-editor-draft-v2", recoveryPrefix=testPrefix+"sfc-editor-draft-v3:";
   let workId=null,epoch=0,blockedRecovery=false,pendingFiles={},previewUrl=null;
@@ -138,7 +138,40 @@
     if(blockedRecovery){detail("복구본과 서버 버전이 다릅니다. 서버 최신본과 비교하기 전에는 저장할 수 없습니다. 내용을 복사하거나 복구 목록에서 다시 열 수 있습니다.");notify("저장 충돌: 복구본의 기준 버전이 다릅니다.",true);}
     else detail("이 기기의 복구본을 불러왔습니다. 확인 후 저장하세요.");
   }
-  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh(); }
+  function renderSplitPreview(){
+    const pane=$("splitPreviewPane");
+    if(!pane||pane.hidden||!user)return;
+    const post={
+      kind:$("postKind").value,
+      title:$("postTitle").value.trim()||"(제목 미입력)",
+      excerpt:$("postExcerpt").value.trim(),
+      body:$("postBody").value,
+      research_sector:$("researchSector").value.trim(),
+      research_company:$("researchCompany").value.trim(),
+      research_author:$("researchAuthor").value.trim(),
+      research_method:$("researchMethod").value.trim(),
+      research_limitations:$("researchLimitations").value.trim(),
+      published_at:current?.published_at||null
+    };
+    try{
+      cms.renderArticle(post,{
+        title:$("splitPreviewTitle"),meta:$("splitPreviewMeta"),body:$("splitPreviewBody"),
+        overview:$("splitPreviewOverview"),overviewText:$("splitPreviewExcerpt"),
+        toc:$("splitPreviewToc"),idPrefix:"studio-split-preview",
+        scroll:el=>el.scrollIntoView({block:"nearest",behavior:"instant"})
+      });
+    }catch(error){
+      $("splitPreviewBody").replaceChildren(node("p","editor-hint","미리보기를 그리지 못했습니다. 본문은 그대로 보존됩니다."));
+    }
+  }
+  function queueSplitPreview(){
+    clearTimeout(splitPreviewTimer);
+    splitPreviewTimer=null;
+    if($("splitPreviewPane")?.hidden||!user)return;
+    const revision=epoch;
+    splitPreviewTimer=setTimeout(()=>{splitPreviewTimer=null;if(revision===epoch)renderSplitPreview();},160);
+  }
+  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh();queueSplitPreview(); }
   function markChanged(schedule=true){
     if(reviewTicket)closePublication();
     updateCounts();
@@ -537,7 +570,10 @@
     closePublication(false);orphanCandidates.length=0;
     if(preserve&&user&&(dirty||hasPending()))stash();
     role=null;$("developerTab").hidden=true;$("studioRole").hidden=true;$("studioRole").textContent="";$("developerIdentity").hidden=true;$("developerEmail").textContent="";$("devConnection").textContent="확인 전";$("devAuth").textContent="권한 확인 전";$("devChecked").textContent="진단 기록 없음";$("devCounts").querySelectorAll("dd").forEach(e=>e.textContent="—");window.dispatchEvent(new Event("sfc:admin-cleared"));
-    epoch++;clearTimeout(autosaveTimer);clearTimeout(stashTimer);clearTimeout(toastTimer);$("studioMessage").hidden=true;$("studioMessage").textContent="";clearPreviewFile();
+    epoch++;clearTimeout(autosaveTimer);clearTimeout(stashTimer);clearTimeout(toastTimer);clearTimeout(splitPreviewTimer);splitPreviewTimer=null;
+    $("splitPreviewPane").hidden=true;$("splitPreviewBody").replaceChildren();$("splitPreviewToc").replaceChildren();$("splitPreviewTitle").textContent="";$("splitPreviewMeta").textContent="";
+    $("splitPreviewToggle").setAttribute("aria-pressed","false");$("splitPreviewToggle").textContent="실시간 미리보기";$("bodyWorkspace").classList.remove("split-active");
+    $("studioMessage").hidden=true;$("studioMessage").textContent="";clearPreviewFile();
     user=null;posts=[];current=null;workId=null;dirty=false;pendingFiles={};blockedRecovery=false;importManual=false;conflictHold=false;closeImport();clearImportReview();
     filter="all";$("postSearch").value="";$("postKindFilter").value="";$("postSort").value="updated";$("postFilterSummary").textContent="";$("postsCount").textContent="0 POSTS";document.querySelectorAll(".sidebar-tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.status==="all"));
     $("postForm").inert=false;busyMode(false);applyForm(null);pendingNotice();renderRecovery();$("adminPostList").replaceChildren();$("historyList").replaceChildren();$("previewBody").replaceChildren();$("previewBody").classList.remove("has-editable-components");$("previewComponents").replaceChildren();$("previewComponents").hidden=true;previewedBody=null;$("previewTitle").textContent="";$("previewExcerpt").textContent="";$("previewResearchMeta").textContent="";$("previewToc").replaceChildren();$("previewToc").hidden=true;$("previewOverview").hidden=true;$("previewAssetNote").textContent="";$("studioAccount").textContent="";detail("");visible("studioLogin");
@@ -711,10 +747,21 @@
     if(busy||!user)return;const field=$("postBody"),start=field.selectionStart,end=field.selectionEnd;
     const from=start===0?0:field.value.lastIndexOf("\n",start-1)+1;
     const selection=field.value.slice(from,end);
-    const replacement=selection.split("\n").map(line=>button.dataset.format+line.replace(/^(?:#{1,3}|[-*])\s+/,"")).join("\n");
+    const fmt=button.dataset.format;
+    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d+[.)]|>)\s+/,"")).join("\n");
     if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
     formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];field.setRangeText(replacement,from,end,"end");field.focus();updateFormatButtons();markChanged();
   }));
+  $("splitPreviewToggle").addEventListener("click",()=>{
+    const on=$("splitPreviewToggle").getAttribute("aria-pressed")!=="true";
+    $("splitPreviewToggle").setAttribute("aria-pressed",String(on));
+    $("splitPreviewToggle").textContent=on?"실시간 미리보기 끄기":"실시간 미리보기";
+    $("splitPreviewPane").hidden=!on;
+    $("bodyWorkspace").classList.toggle("split-active",on);
+    clearTimeout(splitPreviewTimer);splitPreviewTimer=null;
+    if(on)renderSplitPreview();
+    else{$("splitPreviewBody").replaceChildren();$("splitPreviewToc").replaceChildren();$("splitPreviewTitle").textContent="";$("splitPreviewMeta").textContent="";}
+  });
   $("focusEditor").addEventListener("click",()=>{const on=$("focusEditor").getAttribute("aria-pressed")!=="true";$("focusEditor").setAttribute("aria-pressed",String(on));$("focusEditor").textContent=on?"집중 모드 종료":"집중 모드";document.querySelector(".studio-editor").classList.toggle("focused",on);});
   $("previewWidth").addEventListener("click",()=>{const on=$("previewWidth").getAttribute("aria-pressed")!=="true";$("previewWidth").setAttribute("aria-pressed",String(on));$("previewWidth").textContent=on?"기본 폭 미리보기":"모바일 폭 미리보기";$("previewPanel").classList.toggle("mobile-preview",on);});
   $("saveDraft").addEventListener("click",()=>savePost("draft"));
