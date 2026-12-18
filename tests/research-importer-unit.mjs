@@ -16,6 +16,12 @@ const cases=[
  ['too many evidence',{...valid,evidence:Array(101).fill({claim:'x'})},false]
 ];
 for(const [name,value,expected] of cases){assert.equal(parse(JSON.stringify(value)).ok,expected,name);console.log('PASS importer '+name);}
+// Studio B+ integration: only a whole-document JSON fence is stripped.
+assert.equal(parse('```json\n'+JSON.stringify(valid)+'\n```').ok,true,'JSON fenced answer');
+assert.equal(parse('```\n'+JSON.stringify(valid)+'\n```').ok,true,'unlabelled fenced answer');
+assert.equal(parse('```javascript\n'+JSON.stringify(valid)+'\n```').ok,false,'other languages rejected');
+assert.equal(parse('```json\n'+JSON.stringify(valid)+'\n```\nATTACK').ok,false,'trailing content rejected');
+assert.equal(parse('```json\n'+JSON.stringify({...valid,status:'published'})+'\n```').ok,false,'fenced content still subject to publish guard');
 assert.equal(parse('{broken').ok,false);
 assert.equal(parse('x'.repeat(600001)).ok,false);
 assert.equal(parse(JSON.stringify(valid)).article.title,valid.article.title);
