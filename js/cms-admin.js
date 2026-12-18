@@ -138,7 +138,28 @@
     if(blockedRecovery){detail("복구본과 서버 버전이 다릅니다. 서버 최신본과 비교하기 전에는 저장할 수 없습니다. 내용을 복사하거나 복구 목록에서 다시 열 수 있습니다.");notify("저장 충돌: 복구본의 기준 버전이 다릅니다.",true);}
     else detail("이 기기의 복구본을 불러왔습니다. 확인 후 저장하세요.");
   }
-  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh(); }
+  function renderSplitPreview(){
+    const pane=$("splitPreviewPane");
+    if(!pane||pane.hidden)return;
+    const post={
+      kind:$("postKind").value,
+      title:$("postTitle").value.trim()||"(제목 미입력)",
+      excerpt:$("postExcerpt").value.trim(),
+      body:$("postBody").value,
+      research_sector:$("researchSector").value.trim(),
+      research_company:$("researchCompany").value.trim(),
+      research_author:$("researchAuthor").value.trim(),
+      research_method:$("researchMethod").value.trim(),
+      research_limitations:$("researchLimitations").value.trim(),
+      published_at:current?.published_at||null
+    };
+    cms.renderArticle(post,{
+      title:$("splitPreviewTitle"),meta:$("splitPreviewMeta"),body:$("splitPreviewBody"),
+      overview:$("splitPreviewOverview"),overviewText:$("splitPreviewExcerpt"),toc:$("splitPreviewToc"),
+      idPrefix:"studio-split-preview",scroll:el=>el.scrollIntoView({block:"nearest",behavior:"instant"})
+    });
+  }
+  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh();renderSplitPreview(); }
   function markChanged(schedule=true){
     if(reviewTicket)closePublication();
     updateCounts();
@@ -691,10 +712,20 @@
     if(busy||!user)return;const field=$("postBody"),start=field.selectionStart,end=field.selectionEnd;
     const from=start===0?0:field.value.lastIndexOf("\n",start-1)+1;
     const selection=field.value.slice(from,end);
-    const replacement=selection.split("\n").map(line=>button.dataset.format+line.replace(/^(?:#{1,3}|[-*])\s+/,"")).join("\n");
+    const fmt=button.dataset.format;
+    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d+[.)]|>)\s+/,"")).join("\n");
     if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
     formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];field.setRangeText(replacement,from,end,"end");field.focus();updateFormatButtons();markChanged();
   }));
+  $("splitPreviewToggle").addEventListener("click",()=>{
+    const on=$("splitPreviewToggle").getAttribute("aria-pressed")!=="true";
+    $("splitPreviewToggle").setAttribute("aria-pressed",String(on));
+    $("splitPreviewToggle").textContent=on?"실시간 미리보기 끄기":"실시간 미리보기";
+    $("splitPreviewPane").hidden=!on;
+    $("bodyWorkspace").classList.toggle("split-active",on);
+    if(on)renderSplitPreview();
+    else{$("splitPreviewTitle").textContent="";$("splitPreviewBody").replaceChildren();}
+  });
   $("focusEditor").addEventListener("click",()=>{const on=$("focusEditor").getAttribute("aria-pressed")!=="true";$("focusEditor").setAttribute("aria-pressed",String(on));$("focusEditor").textContent=on?"집중 모드 종료":"집중 모드";document.querySelector(".studio-editor").classList.toggle("focused",on);});
   $("previewWidth").addEventListener("click",()=>{const on=$("previewWidth").getAttribute("aria-pressed")!=="true";$("previewWidth").setAttribute("aria-pressed",String(on));$("previewWidth").textContent=on?"기본 폭 미리보기":"모바일 폭 미리보기";$("previewPanel").classList.toggle("mobile-preview",on);});
   $("saveDraft").addEventListener("click",()=>savePost("draft"));
@@ -746,7 +777,7 @@
     getClient:()=>client,getUser:()=>user,getRole:()=>role,notify,upload,showPane
   });
   componentEditor=window.SFC_RESEARCH_EDITOR?.attach({
-    field:$("postBody"),button:$("openRichEditor"),validation:$("researchValidation"),
+    field:$("postBody"),button:$("openRichEditor"),validation:$("researchValidation"),outline:$("researchOutline"),
     allowed:()=>Boolean(user&&workId&&!busy&&!reviewTicket&&!current?.deleted_at&&$("postKind").value==="research"),
     context:()=>JSON.stringify([epoch,user?.id,workId]),
     commit:(value,caret)=>{

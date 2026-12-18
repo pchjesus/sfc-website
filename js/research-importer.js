@@ -23,10 +23,15 @@
   const typeInstructions={qualitative:"정성 연구는 연구 질문·자료 수집·논증·반례·연구자의 해석과 한계를 보존하세요. 수치가 없으면 표·지표·그래프를 만들지 마세요.",mixed:"혼합 연구는 정량 결과와 정성 해석의 연결 근거, 일치/불일치와 한계를 구분하세요. 상관관계를 인과관계로 바꾸지 마세요.",sparse:"자료가 부족한 연구는 확인된 관찰과 연구 질문만 보존하고 결측값을 0으로 채우거나 비교 지표를 생성하지 마세요.",general:"문서에서 연구 유형을 판별하고 불확실하면 명시하세요.",company:"기업의 사업·재무·가치평가 가정과 비교기업 근거를 구분하세요.",industry:"산업 범위·시장 규모·성장률·경쟁 구조 및 기간을 확인하세요.",macro:"국가·지표·기간·명목/실질·계절조정 여부와 인과 해석을 구분하세요."};
   function promptFor(type){return (typeInstructions[type]||typeInstructions.general)+"\n"+prompt;}
   function realDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
+  function unwrapJson(text){
+    const trimmed=text.trim();
+    const fenced=/^```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```\s*$/i.exec(trimmed);
+    return fenced?fenced[1].trim():trimmed;
+  }
   function parse(text){
     const errors=[],warnings=[],info=["형식 및 일부 일관성 검사만 수행합니다. 원문 검증은 사람이 해야 합니다."];
     if(typeof text!=="string"||text.length>600000)return {ok:false,errors:["JSON 크기 제한(600,000자)을 초과했습니다."],warnings};
-    let raw;try{raw=JSON.parse(text);}catch(_){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."],warnings};}
+    let raw;try{raw=JSON.parse(unwrapJson(text));}catch(_){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."],warnings};}
     function object(v,keys,path){
       if(!v||typeof v!=="object"||Array.isArray(v)){errors.push(path+": 객체가 필요합니다.");return false;}
       for(const k of Object.keys(v))if(!keys.includes(k))errors.push(path+": 허용되지 않는 필드 "+k);

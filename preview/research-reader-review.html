@@ -831,6 +831,30 @@ html{scroll-behavior:auto}
 .sfc-rich-table td{overflow-wrap:anywhere}
 #archiveToolsToggle{margin:0 0 16px;min-height:44px}
 
+/* Issue #35 / Studio B+: TSV/CSV paste, row/col actions, live modal preview and outline chips */
+.rich-paste-panel{border:1px solid #d5dfe4;background:#f8fafb;padding:12px 14px;margin:12px 0 16px}
+.rich-paste-panel summary{cursor:pointer;font-size:13px;font-weight:600;color:#172433}
+.rich-paste-panel textarea{width:100%;box-sizing:border-box;margin:10px 0 8px;padding:10px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.6;border:1px solid #cbd5db}
+.rich-th-wrap{display:flex;align-items:center;gap:4px;min-width:0}
+.rich-th-wrap input{flex:1 1 auto;min-width:95px}
+.rich-row-actions-col{width:1%;white-space:nowrap;font-size:11px;color:#5d707c;text-align:center}
+.rich-row-actions{white-space:nowrap;text-align:center;vertical-align:middle}
+.rich-cell-btn{border:1px solid #cdd7dc;background:#fff;color:#273b4b;font-size:12px;line-height:1;padding:6px 8px;margin:0 2px;cursor:pointer;min-width:28px;min-height:28px}
+.rich-cell-btn:disabled{opacity:.38;cursor:not-allowed}
+.rich-live-preview{border:1px solid #d5dfe4;background:#fbfcfd;padding:14px 16px;margin:16px 0;min-width:0;overflow-wrap:anywhere}
+.rich-live-preview-label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#5d707c;margin-bottom:10px}
+.rich-live-preview-body{min-width:0}
+.rich-live-preview-body .sfc-rich-metrics,.rich-live-preview-body .sfc-rich-bars,.rich-live-preview-body .sfc-rich-formula,.rich-live-preview-body .sfc-rich-table-scroll{margin:8px 0}
+.rich-live-preview-error{margin:0;font-size:12px;color:#943e2d;line-height:1.7}
+.rich-editor-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.rich-editor-footer .primary{padding:11px 18px}
+.rich-outline-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 14px;padding:10px 12px;border:1px solid #dce3e6;background:#f8fafb}
+.rich-outline-label{font-size:11px;font-weight:700;color:#5d707c;margin-right:4px}
+.rich-outline-chip{border:1px solid #cbd6dc;background:#fff;color:#17334d;font-size:12px;padding:6px 10px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.rich-outline-chip:hover,.rich-outline-chip:focus-visible{border-color:#547f9e;background:#eef4f8}
+@media(max-width:600px){.rich-live-preview{padding:12px}.rich-cell-btn{padding:5px 6px;min-width:26px}}
+
+
 </style>
 <style>
 /* SFC v2.4 branch preview — editorial value story + stable curriculum filters.
