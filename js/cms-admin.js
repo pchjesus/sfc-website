@@ -9,7 +9,7 @@
   const legacyKey=testPrefix+"sfc-editor-draft-v2", recoveryPrefix=testPrefix+"sfc-editor-draft-v3:";
   let workId=null,epoch=0,blockedRecovery=false,pendingFiles={},previewUrl=null;
   let importCandidate=null,importRevision=0,importManual=false;
-  let formatUndo=[],formatRedo=[],conflictHold=false;
+  let formatUndo=[],formatRedo=[],conflictHold=false,previewedBody=null;
   function updateFormatButtons(){$("undoFormat").disabled=busy||!formatUndo.length;$("redoFormat").disabled=busy||!formatRedo.length;}
   function resetFormatHistory(){formatUndo=[];formatRedo=[];updateFormatButtons();}
   function clearComparison(){$("comparisonPanel").hidden=true;$("comparisonRows").replaceChildren();}
@@ -471,6 +471,7 @@
     cms.renderArticle({...v,published_at:current?.published_at||null},{
       title:$("previewTitle"),meta:$("previewResearchMeta"),body:$("previewBody"),overview:$("previewOverview"),overviewText:$("previewExcerpt"),toc:$("previewToc"),idPrefix:"studio-preview",scroll:el=>el.scrollIntoView({block:"start",behavior:"instant"})
     });
+    previewedBody=v.body;previewLinks();
     clearPreviewFile();const file=$("postPdfFile").files[0];
     if(file&&file.type==="application/pdf"&&file.size>0&&file.size<=20*1024*1024){previewUrl=URL.createObjectURL(file);$("previewLocalPdf").href=previewUrl;$("previewLocalPdf").hidden=false;}
     const assets=[];
@@ -478,6 +479,25 @@
     if(v.attachment_url||file)assets.push("PDF 지정됨");
     $("previewAssetNote").textContent=assets.length?assets.join(" · ")+" · 미리보기에서는 외부 파일을 자동으로 불러오지 않습니다.":"첨부파일 없음";
     $("postForm").hidden=true;$("previewPanel").hidden=false;
+  }
+  function previewLinks(){
+    const holder=$("previewComponents"),found=$("postKind").value==="research"&&componentEditor?componentEditor.links($("previewBody")):{links:[],blocked:false};
+    const starts=[...new Set(found.links.map(link=>link.start))];
+    holder.replaceChildren();holder.hidden=!found.links.length&&!found.blocked;$("previewBody").classList.toggle("has-editable-components",found.links.length>0);
+    if(found.blocked)holder.append(node("span","","본문에 검증 오류가 있어 미리보기에서 표·그래프를 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요."));
+    else if(starts.length)holder.append(node("span","","표·그래프를 누르거나 아래 단추로 바로 고칠 수 있습니다."));
+    starts.forEach((start,index)=>{
+      const b=node("button","",found.links.find(link=>link.start===start).label+" 편집");b.type="button";
+      b.addEventListener("click",()=>editFromPreview(start,index));holder.append(b);
+    });
+  }
+  function previewCurrent(){
+    if(previewedBody===$("postBody").value.trim())return true;
+    preview();notify("본문이 바뀌어 미리보기를 다시 그렸습니다. 고칠 요소를 다시 선택하세요.");return false;
+  }
+  function editFromPreview(start,index){
+    if(!user||busy||!previewCurrent())return;
+    if(!componentEditor.edit(start,()=>($("previewComponents").querySelectorAll("button")[index]||$("closePreview")).focus()))notify("지금은 이 요소를 열 수 없습니다. 저장이 끝난 뒤 다시 시도하세요.",true);
   }
   function compareSnapshot(remote,label){
     const local=readPost(),rows=$("comparisonRows");rows.replaceChildren();
@@ -520,7 +540,7 @@
     epoch++;clearTimeout(autosaveTimer);clearTimeout(stashTimer);clearTimeout(toastTimer);$("studioMessage").hidden=true;$("studioMessage").textContent="";clearPreviewFile();
     user=null;posts=[];current=null;workId=null;dirty=false;pendingFiles={};blockedRecovery=false;importManual=false;conflictHold=false;closeImport();clearImportReview();
     filter="all";$("postSearch").value="";$("postKindFilter").value="";$("postSort").value="updated";$("postFilterSummary").textContent="";$("postsCount").textContent="0 POSTS";document.querySelectorAll(".sidebar-tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.status==="all"));
-    $("postForm").inert=false;busyMode(false);applyForm(null);pendingNotice();renderRecovery();$("adminPostList").replaceChildren();$("historyList").replaceChildren();$("previewBody").replaceChildren();$("previewTitle").textContent="";$("previewExcerpt").textContent="";$("previewResearchMeta").textContent="";$("previewToc").replaceChildren();$("previewToc").hidden=true;$("previewOverview").hidden=true;$("previewAssetNote").textContent="";$("studioAccount").textContent="";detail("");visible("studioLogin");
+    $("postForm").inert=false;busyMode(false);applyForm(null);pendingNotice();renderRecovery();$("adminPostList").replaceChildren();$("historyList").replaceChildren();$("previewBody").replaceChildren();$("previewBody").classList.remove("has-editable-components");$("previewComponents").replaceChildren();$("previewComponents").hidden=true;previewedBody=null;$("previewTitle").textContent="";$("previewExcerpt").textContent="";$("previewResearchMeta").textContent="";$("previewToc").replaceChildren();$("previewToc").hidden=true;$("previewOverview").hidden=true;$("previewAssetNote").textContent="";$("studioAccount").textContent="";detail("");visible("studioLogin");
   }
   async function checkUser(){
     if(recovering)return;
@@ -737,10 +757,16 @@
     notify("연구 구성 템플릿을 입력했습니다. 안내 문구를 실제 분석 내용으로 교체하세요.");
   });
   $("previewButton").addEventListener("click",preview);
+  $("previewBody").addEventListener("click",event=>{
+    if(!componentEditor||!user||busy||String(window.getSelection())||!componentEditor.drawn(event.target)||!previewCurrent())return;
+    const found=componentEditor.links($("previewBody")),link=found.links.find(item=>item.element.contains(event.target));
+    if(link)editFromPreview(link.start,[...new Set(found.links.map(item=>item.start))].indexOf(link.start));
+    else notify("본문에 검증 오류가 있어 이 요소를 미리보기에서 바로 열 수 없습니다. 편집으로 돌아가 본문에서 직접 고쳐 주세요.",true);
+  });
   $("closePreview").addEventListener("click",()=>{clearPreviewFile();$("previewPanel").hidden=true;$("postForm").hidden=false;});
   $("postForm").addEventListener("submit",event=>event.preventDefault());
   window.addEventListener("beforeunload",event=>{
-    if(dirty||hasPending()){stash();event.preventDefault();event.returnValue="";}
+    if(dirty||hasPending()||componentEditor?.pending()){stash();event.preventDefault();event.returnValue="";}
   });
   window.SFC_STUDIO=Object.freeze({
     getClient:()=>client,getUser:()=>user,getRole:()=>role,notify,upload,showPane
@@ -752,6 +778,7 @@
     commit:(value,caret)=>{
       formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];
       $("postBody").value=value;$("postBody").setSelectionRange(caret,caret);updateFormatButtons();markChanged();
+      if(!$("previewPanel").hidden)preview();
     },
     onClose:()=>{if(dirty)markChanged();}
   });
