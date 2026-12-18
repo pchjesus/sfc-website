@@ -667,8 +667,8 @@ with sync_playwright() as p:
   assert x.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),width
   x.context.close()
  ok('Activities title scale matches Research at four desktop/mobile widths')
- # NAV-9 refinement: synchronized 580ms fully transparent fade for heading and first content,
- # only on initial entry, with other information immediately available.
+ # NAV-10: the 580ms synchronized pure fade repeats on every tab re-entry,
+ # with no scroll animation, and Home cinematic limited to first load.
  x=page('anonymous');x.goto(base+'/#home')
  expect(x.locator('#heroHeading')).to_be_visible()
  home_animations=x.locator('#heroHeading').evaluate('el=>el.getAnimations().length')
@@ -709,12 +709,25 @@ with sync_playwright() as p:
    assert float(effect['opacity'])==0 and not effect['transform'] and not effect['clip'],(route,effect)
   # A long article, a list, and every offscreen card remain visible without scroll animation.
   assert x.locator('#'+route+' [data-motion]').first.evaluate('e=>e.classList.contains("visible")'),route
- x.evaluate("navigate('home')")
- x.evaluate("navigate('research')")
- assert x.locator('#research .page-head').evaluate('e=>e.getAnimations().length')==0
+ home_return=x.evaluate("""()=>{
+   navigate('home');
+   return [...document.querySelector('#home .hero-inner').getAnimations()].map(a=>({
+     duration:a.effect.getTiming().duration,opacity:a.effect.getKeyframes()[0].opacity
+   }));
+ }""")
+ assert len(home_return)==1 and home_return[0]['duration']==580 and float(home_return[0]['opacity'])==0,home_return
+ assert x.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0,'Home cinematic must not replay'
+ research_return=x.evaluate("""()=>{
+   navigate('research');
+   return [...document.querySelector('#research .page-head').getAnimations()].map(a=>({
+     duration:a.effect.getTiming().duration,opacity:a.effect.getKeyframes()[0].opacity,
+     transform:a.effect.getKeyframes()[0].transform||''
+   }));
+ }""")
+ assert len(research_return)==1 and research_return[0]['duration']==580 and float(research_return[0]['opacity'])==0 and not research_return[0]['transform'],research_return
  x.evaluate("navigate('home')")
  assert x.locator('#heroHeading').evaluate('e=>e.getAnimations().length')==0
- ok('NAV-9: simultaneous transparent fade without movement, unchanged Home Hero, zero replay')
+ ok('NAV-10: repeated transparent fade, Home calm return, cinematic first-only')
  x.context.close()
  # About experience communicates 4 distinct stages without a real-results claim.
  x=page('anonymous');x.goto(base+'/#about')
