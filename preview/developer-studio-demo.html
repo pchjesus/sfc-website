@@ -2115,7 +2115,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   function unwrapJson(text){
     const trimmed=text.trim();
     // Accept only one whole-document JSON code fence; all schema/security checks still apply.
-    const fenced=/^```(?:json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n```[ \\t]*$/i.exec(trimmed);
+    const fenced=/^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i.exec(trimmed);
     return fenced?fenced[1].trim():trimmed;
   }
   function parse(text){
