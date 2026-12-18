@@ -75,13 +75,19 @@ assert.equal(last("hero-title").options.fill,"backwards");
 assert.equal(last("hero-photo").options.duration,1180);
 const before=all.length;
 api.enter(home);
-assert.equal(all.length,before,"Returning Home must not replay its cinematic arrival");
+assert.equal(all.length,before+1,"Returning Home should gently fade hero text once, not replay its full cinematic arrival");
+const homeReturn=last("home:.hero-inner");
+assert.equal(homeReturn.options.duration,580);
+assert.equal(homeReturn.options.delay,0);
+assert.equal(homeReturn.frames[0].opacity,0);
+assert.equal(homeReturn.frames.at(-1).opacity,1);
+assert.equal(all.filter(a=>a.name==="hero-title").length,1,"Full Home typography entrance is first-visit only");
 assert.ok(all.slice(0,before).some(a=>a.cancelled),"Leaving a scene cancels interrupted effects");
 api.slide(node("slide-copy"));
 assert.equal(last("slide-copy").options.duration,930,"User-controlled Hero slide motion is preserved");
 
-// NAV-9 refinement: pure fade from transparent, first-visit only, synchronized head + content.
-// No delayed stagger, opaque masks, scroll reveals or return-entry replay.
+// NAV-10: every interior re-entry repeats a synchronized transparent fade.
+// No stagger, masking, translation or passive scroll reveals.
 const expected={
   about:["diagram-connect-and-column-reveal",".about-photo-panel"],
   research:["workspace-expand-and-spatial-flip","#researchWorkbench"],
@@ -109,7 +115,14 @@ for(const [id,[signature,contentSelector]] of Object.entries(expected)){
     assert.equal(a.frames[0].clipPath,undefined,id+" must not mask the content");
   }
   api.enter(page);
-  assert.equal(all.length,count+2,id+" must not replay after revisiting");
+  assert.equal(all.length,count+4,id+" should replay both calm fades on re-entry");
+  for(const a of all.slice(count+2)){
+    assert.equal(a.options.duration,580);
+    assert.equal(a.options.delay,0);
+    assert.equal(a.frames[0].opacity,0);
+    assert.equal(a.frames.at(-1).opacity,1);
+    assert.equal(a.frames[0].transform,undefined);
+  }
 }
 const passiveCount=all.length;
 api.firstList(node("archive-root"),".archive-report");
@@ -147,4 +160,4 @@ api.enter(root("home"));
 api.slide(node("reduced-slide"));
 api.stage(0);
 assert.equal(all.length,beforeReduced,"Reduced-motion preference disables nonessential animations");
-console.log("PASS: Home cinematic, NAV-9 synchronized first entrance, no replay, interactive stages and reduced-motion");
+console.log("PASS: Home cinematic first-only, NAV-10 re-entry fades, interactive stages and reduced-motion");
