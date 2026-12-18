@@ -68,7 +68,7 @@ assert.ok(read('js/cms-config.js').includes('sb_publishable_'),'Public config sh
 assert.doesNotMatch(read('js/cms-config.js'),/sb_secret_[A-Za-z0-9]/);
 assert.doesNotMatch(read('js/cms-config.js'),/service_role\s*:\s*["']/);
 assert.match(publicHtml,/src="js\/motion\.js\?v=3\.0-nav8"/);
-assert.match(publicHtml,/src="js\/v2\.8-motion\.js\?v=3\.0-nav9-fade"/);
+assert.match(publicHtml,/src="js\/v2\.8-motion\.js\?v=3\.0-nav10"/);
 assert.doesNotMatch(publicHtml,/id="heroPause"/);
 assert.match(publicHtml,/id="heroProgress"/);
 assert.match(read('js/motion.js'),/layout:670/);
@@ -126,7 +126,10 @@ assert.ok(!publicHtml.includes('class="hero-identity"'),'Hero identity caption m
 assert.ok(read('js/research-platform.js').includes('demo?"DEMO / "+item.type.toUpperCase()'),'Research DEMO adjacent type should remain');
 assert.ok(publicHtml.includes('about-approved-copy'),'Approved About copy must remain');
 assert.ok(read('js/v2.8-motion.js').includes('function enter(root)'),'Scene composition required');
-assert.ok(read('js/v2.8-motion.js').includes('enteredViews.has(root)'),'Route revisit must suppress automatic entrances');
+assert.match(read('js/v2.8-motion.js'),/if\(root.id!=="home"\)\{/,'Interior tabs must fade on each route entry');
+assert.match(read('js/v2.8-motion.js'),/if\(enteredViews.has\(root\)\)/,'Home cinematic is restricted to the first visit');
+assert.doesNotMatch(read('js/v2.8-motion.js'),/if\(reduced\(\)\|\|enteredViews\.has\(root\)\)/,'Repeat visits must not be blocked globally');
+assert.match(read('js/v2.8-motion.js'),/animate\(root.querySelector\("\.hero-inner"\),\[\{opacity:0\},\{opacity:1\}\],580\)/,'Home return should use a quiet fade only');
 assert.ok(read('js/v2.8-motion.js').includes('root.id!=="home"'),'Interior content and Home must have separate motion budgets');
 assert.match(read('js/motion.js'),/el\.classList\.add\("visible"\)/,'Content remains visible without passive IntersectionObserver');
 assert.doesNotMatch(read('js/motion.js'),/new IntersectionObserver/,'Passive scroll reveals should not be reintroduced');
@@ -151,7 +154,7 @@ assert.match(read('js/v2.8-motion.js'),/if\(firstVisible\)track\(animate\(firstV
 assert.doesNotMatch(read('js/v2.8-motion.js').split('const frames=[{opacity:0},{opacity:1}];')[1]?.split('return;')[0]||'',/translate3d|translateY|clipPath/,'NAV-9 intro should not translate or clip content');
 assert.ok(read('js/motion.js').includes('function reveal('),'Shared visible-content renderer must remain');
 assert.ok(publicHtml.includes('css/v2.8-cinematic.css?v=2.8.4'));
-console.log('PASS: NAV-9 transparent synchronized fade-in, no replay, Home identity retained');
+console.log('PASS: NAV-10 repeat synchronized fade, Home cinematic first-only, no scroll choreography');
 
 const developerMigration=read('sql/sfc-developer-access.sql');
 assert.match(developerMigration,/singleton boolean primary key default true check\(singleton\)/);

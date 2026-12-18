@@ -105,19 +105,18 @@
     recruitment:"fact-grid-center-bloom",
     updates:"publication-line-ink"
   });
-  // NAV-5: a single quiet cue on first entry to information pages; no replay.
-  // Home keeps the approved cinematic photo, typography and slideshow treatment.
+  // NAV-10: every route re-entry gets the same calm, pure fade.
+  // Home's detailed cinematic entrance is limited to the first entry;
+  // on returning Home only the hero text layer gently fades in.
   function enter(root){
     if(!root)return;
     for(const a of scene){try{a.cancel()}catch(_){}}
     scene=[];
     root.dataset.motionSignature=PAGE_SHAPE[root.id]||"reader";
-    if(reduced()||enteredViews.has(root))return;
-    enteredViews.add(root);
+    if(reduced())return;
     if(root.id!=="home"){
-      // NAV-9 refinement: fade from fully transparent to visible on FIRST visit.
-      // The heading and first content appear in sync without movement, stagger,
-      // clipping, or scroll-triggered replay.
+      // Every interior tab navigation repeats the same synchronized fade.
+      // No translate, stagger, clipping or passive scroll-triggered effects.
       const contentByPage={
         about:[".about-photo-panel"],
         research:["#researchWorkbench","#liveResearch","#demoResearchBlock"],
@@ -135,6 +134,11 @@
       if(firstVisible)track(animate(firstVisible,frames,580));
       return;
     }
+    if(enteredViews.has(root)){
+      track(animate(root.querySelector(".hero-inner"),[{opacity:0},{opacity:1}],580));
+      return;
+    }
+    enteredViews.add(root);
     track(fade(root.querySelector(".hero-top"),890,50));
     track(typeMask(root.querySelector("#heroHeading"),1260,70));
     track(fade(root.querySelector("#heroNumber"),860,90));
