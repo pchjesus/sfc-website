@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {classify,inspect,hasFailure} from "../scripts/live-public-guard.mjs";
+assert.equal(classify({status:200,body:[]}),"INCONCLUSIVE_EMPTY");
+assert.equal(classify({status:200,body:[{id:"TEST"}]}),"FAIL");
+assert.equal(classify({status:403,body:{code:"42501"}}),"PASS_DENIED");
+assert.equal(classify({status:401,body:{code:"PGRST301"}}),"ERROR");
+assert.equal(classify({status:500,body:{code:"42501"}}),"ERROR");
+let queries=[];
+let results=await inspect(async path=>{queries.push(path);return path.includes("/auth/")?{status:200,body:{disable_signup:false,external:{anonymous:false}}}:{status:200,body:[]};},new Date("2026-01-01T00:00:00Z"));
+assert.equal(results.length,8);assert.equal(results[1].status,"FAIL");assert.equal(results[2].status,"PASS");assert.equal(hasFailure(results),true);
+assert.ok(queries.some(x=>x.includes("scheduled_at=gt.")));assert.ok(queries.some(x=>x.includes("deleted_at=not.is.null")));
+results=await inspect(async path=>path.includes("/auth/")?{status:200,body:{disable_signup:true}}:{status:200,body:[]});
+assert.equal(results[2].status,"UNVERIFIED");assert.equal(hasFailure(results),false);
+results=await inspect(async()=>{throw Error("timeout")});assert.equal(hasFailure(results),true);
+console.log("PASS live guard classification, no empty-data false PASS, scheduled/deleted checks and failure handling (synthetic)");
