@@ -8,7 +8,7 @@
 
 ## 1. 기준 환경 및 원본 확인
 
-- **기준 코드 SHA:** `main` `bb4a7ae33ba7aff328901a2501aedfce68e693f1` (Studio B++ PR #45, People PR #47, 출시 기준선 PR #48, RP 로드맵 PR #49, 참고 PDF 고정 경로 PR #50 반영 상태)
+- **기준 코드 SHA:** `main` `60239ba` (PR #52 [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 및 PR #53 문서 동기화 반영 상태; 기능 기준선 Studio B++ PR #45, People PR #47, NAV-10 PR #43)
 - **검증 대상 원본:** `reference/pre-foundation-report` 브랜치의 승인된 16페이지 최종 결과보고서 1부 (`reference/research/study-sangsaeng-plus-final-report.pdf`, 32페이지 제출 서식본은 동일 내용의 제출처 양식본으로 사용자 확인에 따라 대조 제외)
 - **SHA-256 대조:** `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes) — 고정 기록과 **100% 일치 (PASS)**
 - **격리 검수 환경:** 로컬 Python HTTP 서버 + 네트워크 차단(`context.route` 외부 요청 abort) + `tests/fixtures/supabase-mock.js` (실제 Supabase 호출 0건, published 쓰기 0건)
@@ -47,9 +47,9 @@
 
 | 원문 그림 | 위치 | 현재 대응 방식 | 미지원 요소(격차) | 처리 원칙 |
 |---|---|---|---|---|
-| 그림 1 | p.5 | `:::bars` 가로 막대 + `detail`에 p값·유의성 명시 | 95% 신뢰구간 오차막대, 비유의 항목 회색 구분 | 점추정치와 통계 유의성 텍스트 보존 + 원본 PDF 참조 병기 (**RP-3 선택 후보**) |
+| 그림 1 | p.5 | `:::bars` 가로 막대 + `detail`에 p값·유의성 명시 | 95% 신뢰구간 오차막대(원문 상·하한 수치 미표기), 비유의 항목 회색 구분 | 점추정치와 통계 유의성 텍스트 보존 + 원본 PDF 참조 병기 (**비유의 구분은 RP-3 범용 후보**) |
 | 그림 2 | p.9 | 본문 텍스트 설명 + 원본 PDF `[그림 2]` 참조 | 원문 차트 내 6개 연도 수치 미표기 | 미표기 연도값 추정/임의 생성 금지 규칙 준수, 표기 수치·평균만 텍스트 보존 |
-| 그림 3 | p.12 | `:::bars-vertical` 세로 막대 + 캡션/`detail` 기준가 병기 | 비교 기준선(점선 + 라벨) | 시나리오별 값 세로 막대 보존 + 기준선은 원본 PDF 참조 병기 (**RP-3 선택 후보**) |
+| 그림 3 | p.12 | `:::bars-vertical` 세로 막대 + 캡션/`detail` 기준가 병기 | 비교 기준선(점선 + 라벨) | 시나리오별 값 세로 막대 보존 + 기준선은 원본 PDF 참조 병기 (**비교 기준선은 RP-3 범용 후보**) |
 
 ---
 
@@ -57,31 +57,31 @@
 
 | 검증 항목 | 실행 방법 | 결과 | 비고 |
 |---|---|---|---|
-| 정적 계약·단위 테스트 | `npm test` (`main` `bb4a7ae`) | **PASS** | 기존 전체 계약·단위·프리뷰 결정성 통과 |
+| 정적 계약·단위 테스트 | `npm test` (`main` `60239ba`) | **PASS** | 기존 전체 계약·단위·프리뷰 결정성 통과 |
 | RI 0.1 스키마·보안 파싱 | `SFC_RESEARCH_IMPORTER.parse` (Node VM) | **PASS** | 에러 0건, 경고는 AI 검토 항목 안내만 표시 |
 | 본문 리치 파서·무손실 round-trip | `SFC_RESEARCH_RICH.parse` + `SFC_RESEARCH_EDITOR.encode` | **PASS** | 26/26 컴포넌트 문자 단위 완전 일치 (표 12 `\\` 이스케이프 포함) |
-| Studio 임포트 → 신규 임시글 | Playwright 격리 `admin.html` (`supabase-mock.js`) | **PASS** | 검증 오류 0건, `#importReview` 정상 표시 |
-| 실시간 분할 Reader 미리보기 | Playwright `#splitPreviewToggle` | **PASS** | 표 17, 막대 2(세로 1), 지표 1, 수식 4, 주의 2 정상 렌더 |
-| 공용 Reader 미리보기 + 반응형 | Playwright `#previewButton` (360/390/768/1440px) | **PASS** | 표 17(좌측 강조 9), validation 경고 0, 가로 오버플로우 0 |
-| Studio B++ 요소 편집기 재적용 | Playwright `#openRichEditor` | **PASS** | 26개 컴포넌트 전체 목록 인식 + 재적용 시 본문 완전 일치 |
-| 격리 임시저장 안전성 | Playwright `#saveDraft` | **PASS** | mock 저장 성공, `published` 쓰기 0건, 콘솔 에러 0건 |
-| 실환경 Supabase Auth/RLS/Storage | — | **NOT RUN** | RP-5 / L3 별도 승인 게이트 |
-| 실제 원문 권리·공동저자 동의 | — | **NOT RUN** | RP-6 / L4 별도 확인 게이트 |
-| 공개 Pages 실배포·실기기 확인 | — | **NOT RUN** | RP-6 / L1·L6 별도 승인 게이트 |
+| RP-2.1 임포트 → 신규 임시글 | Playwright 격리 `admin.html` (`supabase-mock.js`) | **PASS** | 검증 오류 0건, `#importReview` 정상 표시 |
+| RP-2.2 실시간 분할 Reader 미리보기 | Playwright `#splitPreviewToggle` | **PASS** | 표 17, 막대 2(세로 1), 지표 1, 수식 4, 주의 2 정상 렌더 |
+| RP-2.3 공용 Reader 미리보기 + 반응형 | Playwright `#previewButton` (360/390/768/1440px) | **PASS** | 표 17(좌측 강조 9), validation 경고 0, 가로 오버플로우 0 |
+| RP-2.4 Studio B++ 요소 편집기 재적용 | Playwright `#openRichEditor` | **PASS** | 26개 컴포넌트 전체 목록 인식 + 재적용 시 본문 완전 일치 |
+| RP-2.5 실제 본문 편집 + undo/redo | Playwright `[data-format]` + `#undoFormat`/`#redoFormat` | **PASS** | 서식 편집 후 undo/redo 시 20,991자 원문 완전 복원 |
+| RP-2.6 임시저장 + 사이드바 재열기 | Playwright `#saveDraft` → `#newPost` → 목록 재선택 | **PASS** | 재열기 후 본문 길이·내용 완전 보존 |
+| RP-2.7 새로고침 후 `sessionStorage` 복구 | Playwright 미저장 편집 → `reload()` → `#recoverWork` | **PASS** | 미저장 편집본 정상 복구, `published` 쓰기 0건, 콘솔 에러 0건 |
+| 사용자 최종 육안·원문 대조 검수 | 비공개 로컬 JSON/HTML | **PENDING** | 사용자 직접 확인 후 PR #51 별도 병합 승인 |
+| RP-5A/B/C 실환경 보안·H0/PERF0·도메인 | [RP5_SECURITY_AND_DOMAIN_RUNBOOK.md](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) | **NOT RUN** | 건별 별도 승인 게이트 |
+| RP-6 공동저자·프로그램 권리 및 공식 발행 | L4~L6 게이트 | **NOT RUN** | 별도 확인 및 공개 승인 게이트 |
 
 ---
 
-## 4. RP-3 표현 보완 판정 및 다음 단계 제안
+## 4. RP-3 표현 보완 판정 및 다음 단계
 
-1. **RP-3 판정 (필수 차단 0건 / 선택 보완 후보 2건):**
+1. **RP-3 판정 (필수 차단 0건 / 범용 후보 2건 별도 PR 구현 가능):**
    - 현재 `main` Studio B++만으로도 17개 표·수식·주의사항·참고문헌·그림 1·3 핵심 값의 무손실 웹 탑재와 4폭 반응형 렌더링이 모두 통과한다.
-   - 따라서 RP-3는 **출시 차단 필수 항목이 아니며**, 아래 2건은 사용자 선택 시에만 별도 코드 PR로 진행하거나 **SKIPPED** 처리할 수 있다:
-     - **선택 후보 A:** `:::bars` / `:::bars-vertical` 비교 기준선(Reference line, 점선 + 라벨) — 그림 3의 기준가 비교 등 범용 활용 가능.
-     - **선택 후보 B:** `:::bars` 비유의/참고 항목 muted 스타일 구분 — 그림 1의 유의/비유의 구분 등 범용 활용 가능.
-2. **발행 전(L4/L6) 필수 확인 항목 (`issues` 기반):**
+   - 입증된 범용 표현 후보 2건(① `:::bars` / `:::bars-vertical` 비교 기준선, ② 비유의/참고 막대 muted 구분)은 기존 문법과 100% 하위 호환되는 **별도 기능 PR**로 분리 검토한다. (그림 1의 95% 신뢰구간 상·하한 및 그림 2의 미표기 연도는 원문 수치 미표기이므로 추정 금지 원칙 유지.)
+2. **발행 전(L4/L6) 필수 확인 항목 (`issues` 7건 / `evidence` 8건 기반):**
    - 공동저자 3인 실명 공개 동의 및 프로그램 재게시 권리 확인
    - 표지 정확한 작성/제출일 확정 (현재 월 단위 표기)
    - 평가기준일 이후 공개 자료 사용 고지 및 원문 표 4 주석 별표 표기 확인
-3. **권장 다음 단계:**
-   - 사용자가 비공개 아티팩트(`rp1-pre-foundation-full-ri-0.1.json` + `rp2-studio-bplus-latest.html`)에서 실제 렌더링을 눈으로 최종 확인
-   - RP-3(기준선/muted) 진행 여부 결정 → **RP-4(비공개 사이트 통합 검수)** → **RP-5(H0/PERF0/L2~L3)** → **RP-6(v3.0 공식 탑재)** 순서 진행
+3. **다음 실행 순서:**
+   - 본 PR #51(RP-1·RP-2 보고서) 사용자 확인 및 별도 병합 승인
+   - 선택적 RP-3(비교 기준선 + muted 막대) 별도 코드 PR 검토 → **RP-4(비공개 사이트 통합 검수)** → **RP-5A/B/C(보안·H0/PERF0·선택적 도메인)** → **RP-6(v3.0 공식 탑재)**
