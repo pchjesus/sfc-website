@@ -71,7 +71,7 @@
         const rl=scalar(String(block.reference.label??""),"기준선 설명").trim();
         if(rv||rl){
           if(!rv||!rl)throw Error("기준선을 쓰려면 기준선 값(숫자)과 설명을 모두 입력하세요."+kept);
-          lines.push("::ref "+escape(rv)+" | "+escape(rl));
+          lines.push("::ref | "+escape(rv)+" | "+escape(rl)+" | reference");
         }
       }
       block.values.forEach((v,row)=>{
@@ -423,19 +423,27 @@
       input.value=value;input.dataset.row=String(row);input.dataset.col=String(col);input.autocomplete="off";input.setAttribute("aria-label",caption);
       note.id="richNote-"+row+"-"+col;note.hidden=true;return [input,note];
     }
+    const mutedCaption=(label,index,muted)=>(index+1)+"번 "+(label?.trim()||"항목")+" · "+(muted?"회색":"기본");
+    function syncMutedLabels(block){
+      if(block.type!=="bars")return;
+      [...mutedList.querySelectorAll(".component-muted-btn")].forEach((btn,i)=>{
+        const entry=block.values[i];
+        if(entry)btn.textContent=mutedCaption(entry.label,i,Boolean(entry.muted));
+      });
+    }
     function drawMutedList(){
       mutedList.replaceChildren();
       if(model?.type!=="bars")return;
       mutedList.append(n("span","component-muted-heading","비유의·참고(회색) 막대 표시:"));
       (model.values||[]).forEach((entry,index)=>{
         const muted=Boolean(entry.muted);
-        const caption=(index+1)+"번 "+(entry.label?.trim()||"항목")+" · "+(muted?"회색":"기본");
+        const caption=mutedCaption(entry.label,index,muted);
         const btn=n("button","component-muted-btn",caption);
         btn.type="button";btn.setAttribute("aria-pressed",String(muted));
         btn.addEventListener("click",()=>{
           const next=btn.getAttribute("aria-pressed")!=="true";
           btn.setAttribute("aria-pressed",String(next));
-          btn.textContent=(index+1)+"번 "+(model.values?.[index]?.label?.trim()||"항목")+" · "+(next?"회색":"기본");
+          btn.textContent=mutedCaption(read().values[index]?.label,index,next);
           if(model.values?.[index]){if(next)model.values[index].muted=true;else delete model.values[index].muted;}
           typed=true;review();
         });
@@ -530,7 +538,7 @@
       if(failure)list.append(n("li","",failure));
       previewEmpty.append(n("p","",found.length?"아래 "+found.length+"곳을 채우거나 고치면 여기에 실제 모습이 보입니다.":"아직 그릴 수 없습니다."),list);
     }
-    function review(){const block=read(),found=problems(block);annotate(block,found);draw(block,found);}
+    function review(){const block=read(),found=problems(block);syncMutedLabels(block);annotate(block,found);draw(block,found);}
     function propose(value){offer=value;splitButton.hidden=!value;}
     function refocus(){
       const active=doc.activeElement;
@@ -608,6 +616,7 @@
       const last=history[history.length-1];
       if(!last||typed&&!root.confirm("'"+last.label+"' 뒤에 입력한 내용도 함께 되돌아갑니다. 계속할까요?"))return;
       history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();propose(null);
+      if(model.type==="bars"){refValue.value=String(model.reference?.rawValue??model.reference?.value??"");refLabel.value=String(model.reference?.label??"");}
       drawGrid();describe();review();refocus();say("'"+last.label+"' 전으로 되돌렸습니다.");
     }
     function focusCell(row,col,edge){
@@ -777,6 +786,8 @@
         :titled(before.type)&&!titled(next.type)&&before.title.trim()
           ?names[next.type]+"에는 제목 칸이 없어 입력한 제목 「"+clip(before.title)+"」은 적용할 때 들어가지 않습니다. "+toward(names[next.type])+" 바꿀까요?"
           :"";
+      const losesCues=before.type==="bars"&&next.type!=="bars"&&(before.reference||before.values.some(v=>v.muted));
+      if(losesCues&&!root.confirm("다른 요소로 바꾸면 비교 기준선과 비강조 속성이 없어집니다. 계속할까요?")){type.value=model.type;return;}
       if(dirty&&question&&!root.confirm(question)){type.value=model.type;return;}
       if(range&&!carried&&next.type===range.block.type){load(range);return;}
       model=next;paint();

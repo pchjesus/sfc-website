@@ -142,7 +142,7 @@ assert.equal(refParsed.blocks[0].values[1].muted,true);
 for(const badRef of [
  ":::bars TEST\n::ref NaN | 오류\nA | 1\n:::end",
  ":::bars TEST\n::ref 10 | 첫번째\n::ref 20 | 중복\nA | 1\n:::end",
- ":::metrics TEST\n::ref 10 | 메트릭불가\nA | 1\n:::end",
+ ":::metrics TEST\n::ref | 10 | 메트릭불가 | reference\nA | 1\n:::end",
  ":::bars TEST\nA | 1 | 설명 | unknown\n:::end"
 ]){
  const out=rich.parse(badRef);
@@ -150,3 +150,12 @@ for(const badRef of [
  assert.equal(out.blocks[0].text,badRef,"raw source preserved on error");
 }
 console.log("PASS RP-3: optional ::ref reference line and muted bar parsing with fail-closed validation");
+
+// Explicit marker is disjoint from every legacy-valid two/three-column row.
+for(const legacy of [":::bars TEST\n::ref | 10 | 설명\n:::end",":::bars TEST\n::ref 10 | 20\n:::end",":::metrics TEST\n::ref 10 | 기존 값\n:::end"]){
+ const out=rich.parse(legacy);assert.equal(out.ok,true);assert.equal(out.blocks[0].reference,undefined);assert.ok(out.blocks[0].values[0].label.startsWith("::ref"));
+}
+const explicit=rich.parse(":::bars TEST\n::ref | -200 | 123 | reference\n::ref | 10 | 설명 | muted\n:::end");
+assert.equal(explicit.ok,true);assert.equal(explicit.blocks[0].reference.value,-200);assert.equal(explicit.blocks[0].reference.label,"123");assert.equal(explicit.blocks[0].values[0].label,"::ref");assert.equal(explicit.blocks[0].values[0].muted,true);
+assert.equal(rich.parse(":::bars TEST\n::ref | 1 | A | reference\n::ref 2 | B\nX | 1\n:::end").ok,false);
+console.log("PASS RP-3 legacy reserved labels, explicit disambiguation and signed reference");

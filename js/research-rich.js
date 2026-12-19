@@ -80,12 +80,18 @@
           let reference=null,refError="";
           const dataRows=[];
           for(const row of rows){
-            if(/^::ref(?:\s|$)/.test(row.trim())){
+            const parts=cells(row);
+            // Four-column explicit marker cannot collide with any pre-RP-3 valid row.
+            const explicit=parts[0]==="::ref"&&parts.length===4&&parts[3]==="reference";
+            const legacy=parts.length>=2&&parts.length<=3&&parts[0]&&parts[1]&&(type==="metrics"||numeric(parts[1]));
+            const mutedRow=type!=="metrics"&&parts.length===4&&parts[0]&&numeric(parts[1])&&(parts[3]==="muted"||parts[3]==="");
+            const draftAlias=type!=="metrics"&&!legacy&&!mutedRow&&/^::ref(?:\s|$)/.test(row.trim());
+            if(explicit||draftAlias){
               if(type==="metrics"){refError="기준선(::ref)은 막대그래프에서만 사용할 수 있습니다.";break;}
               if(reference){refError="기준선(::ref)은 그래프당 1개만 지정할 수 있습니다.";break;}
-              const refParts=cells(row.trim().slice(5));
+              const refParts=explicit?parts.slice(1,3):cells(row.trim().slice(5));
               if(refParts.length!==2||!numeric(refParts[0])||!refParts[1]||refParts[1].length>80){
-                refError="기준선은 '::ref 숫자 | 설명(80자 이하)' 형식이어야 합니다.";break;
+                refError="기준선은 '::ref | 숫자 | 설명(80자 이하) | reference' 형식이어야 합니다.";break;
               }
               reference={value:Number(refParts[0]),rawValue:refParts[0],label:refParts[1]};
             }else dataRows.push(row);
@@ -213,9 +219,9 @@
         }
       }else if(block.type==="bars"){
         const vertical=block.orientation==="vertical";
-        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":""));
-        if(block.title)add(figure,"figcaption","",block.title);
         const ref=block.reference||null;
+        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":"")+(ref?" has-reference":""));
+        if(block.title)add(figure,"figcaption","",block.title);
         if(ref)add(figure,"p","sfc-rich-ref-legend","점선 기준선: "+ref.label+" ("+ref.rawValue+")");
         const max=Math.max(...block.values.map(x=>Math.abs(x.value)),ref?Math.abs(ref.value):0)||1;
         const refPos=ref?(50+(ref.value/max)*49.5).toFixed(2)+"%":null;
@@ -235,7 +241,7 @@
             const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
             bar.style.height=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
             add(col,"span","sfc-rich-vertical-label",item.label);
-            if(item.detail)add(col,"small","sfc-rich-vertical-detail",item.detail);
+            if(item.detail||item.muted)add(col,"small","sfc-rich-vertical-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
         }else{
           for(const item of block.values){
@@ -249,14 +255,14 @@
             const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
             bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
             add(row,"span","sfc-rich-bar-value",item.rawValue);
-            if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+            if(item.detail||item.muted)add(row,"small","sfc-rich-bar-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
         }
         const hasMuted=block.values.some(x=>x.muted);
-        add(figure,"p","sfc-rich-chart-note",(vertical
-          ?"막대 높이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요."
-          :"막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.")
-          +(hasMuted?" 회색 막대는 비유의 또는 참고 비교 항목을 뜻합니다.":""));
+        const scaleNote=ref?"표시된 항목과 비교 기준선 중 절댓값이 가장 큰 값":"표시된 항목 중 절댓값이 가장 큰 값";
+        add(figure,"p","sfc-rich-chart-note",(vertical?"막대 높이는 ":"막대 길이는 ")+scaleNote+"을 기준으로 비교합니다. "
+          +(vertical?"가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요.":"정확한 값은 각 행 오른쪽 숫자를 참조하세요.")
+          +(hasMuted?" 회색 막대는 작성자가 비강조한 항목입니다. 구체적인 의미는 항목 설명을 참조하세요.":""));
       }
     }
     return result;

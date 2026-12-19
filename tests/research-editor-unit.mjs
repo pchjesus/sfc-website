@@ -243,7 +243,7 @@ const rp3Bars={
  values:[{label:"항목 A",value:"220",detail:"유의"},{label:"항목 B",value:"-45",detail:"비유의",muted:true}]
 };
 const rp3Raw=editor.encode(rp3Bars);
-assert.ok(rp3Raw.includes("::ref 100 | 기준선 예시"));
+assert.ok(rp3Raw.includes("::ref | 100 | 기준선 예시 | reference"));
 assert.ok(rp3Raw.includes("| muted"));
 const rp3Comps=editor.components("머리\n\n"+rp3Raw+"\n\n꼬리");
 assert.equal(rp3Comps.length,1);
@@ -253,3 +253,14 @@ assert.equal(movedRp3.values[0].muted,true,"moveRow preserves muted flag");
 assert.equal(movedRp3.values[1].muted,undefined,"moveRow preserves non-muted flag");
 assert.throws(()=>editor.encode({...rp3Bars,reference:{rawValue:"100",label:""}}),/모두 입력/);
 console.log("PASS RP-3 Studio editor: ::ref reference line and muted bar exact round-trip & row-op preservation");
+
+const unusualRp3={...rp3Bars,reference:{rawValue:"-200",label:"기준 | \\ |"},values:[{label:"::ref",value:"10",detail:"설명",muted:true},{label:"B",value:"0",detail:""}]};
+const unusualRaw=editor.encode(unusualRp3);
+assert.equal(editor.encode(editor.components(unusualRaw)[0].block),unusualRaw);
+assert.equal(editor.components(unusualRaw)[0].block.reference.label,unusualRp3.reference.label);
+const insertedRp3=editor.insertRow(unusualRp3,0);
+assert.equal(insertedRp3.values[0].muted,undefined);assert.equal(insertedRp3.values[1].muted,true);
+const removedRp3=editor.removeRow(insertedRp3,0);
+assert.equal(editor.encode(removedRp3),unusualRaw);
+assert.equal(editor.encode(editor.moveRow(editor.moveRow(unusualRp3,0,1),1,-1)),unusualRaw);
+console.log("PASS RP-3 reference escaping, legacy labels and insert/delete/move metadata");

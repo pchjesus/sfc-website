@@ -74,10 +74,22 @@ try:
   page.locator('#previewBody .sfc-rich-vertical-label').first.click()
   expect(page.locator('#richLayout')).to_have_value('vertical')
   page.locator('#richRefField summary').click()
-  page.locator('#richRefValue').fill('1.50')
+  page.locator('#richRefValue').fill('10.50')
   page.locator('#richRefLabel').fill('가상 기준선')
   page.locator('#richMutedList .component-muted-btn').first.click()
-  expect(page.locator('#richPreview .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (1.50)')
+  page.locator('#richGrid tbody input').first.fill('이름 변경')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_contain_text('이름 변경')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_have_attribute('aria-pressed','true')
+  expect(page.locator('#richPreview .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (10.50)')
+  expect(page.locator('#richPreview .sfc-rich-chart-note')).to_contain_text('비교 기준선 중')
+  expect(page.locator('#richPreview .sfc-rich-vertical-detail').first).to_contain_text('[비강조]')
+  assert page.locator('#richPreview .sfc-rich-vertical-ref').first.evaluate('(e)=>parseFloat(e.style.bottom)')==99.5
+  for width in [360,390,768,1440]:
+   page.set_viewport_size({'width':width,'height':900})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+   expect(page.locator('#richPreview .sfc-rich-ref-legend')).to_be_visible()
+  tracks=page.locator('#richPreview .sfc-rich-vertical-track').evaluate_all('(es)=>es.map(e=>e.getBoundingClientRect().top)')
+  assert max(tracks)-min(tracks)<1,tracks
   expect(page.locator('#richPreview .sfc-rich-vertical-ref')).to_have_count(2)
   expect(page.locator('#richPreview .sfc-rich-vertical-bar.is-muted')).to_have_count(1)
   page.locator('#richLayout').select_option('horizontal')
@@ -86,10 +98,17 @@ try:
   page.locator('#richApply').click()
   assert ':::bars-vertical' not in body.input_value(),'horizontal bars serialize in legacy syntax'
   assert ':::bars TEST · % · 2025' in body.input_value()
-  assert '::ref 1.50 | 가상 기준선' in body.input_value()
+  assert '::ref | 10.50 | 가상 기준선 | reference' in body.input_value()
   assert '| muted' in body.input_value()
-  expect(page.locator('#previewBody .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (1.50)')
+  expect(page.locator('#previewBody .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (10.50)')
   expect(page.locator('#previewBody .sfc-rich-bar.is-muted')).to_have_count(1)
+  # Reopen from the common Reader and confirm persisted optional cues.
+  page.locator('#previewBody .sfc-rich-bar-label').first.click()
+  expect(page.locator('#richRefValue')).to_have_value('10.50')
+  expect(page.locator('#richRefLabel')).to_have_value('가상 기준선')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_have_attribute('aria-pressed','true')
+  page.locator('#richApply').click()
+  assert '::ref | 10.50 | 가상 기준선 | reference' in body.input_value()
   assert not errors,errors
   assert not page.evaluate("mock.calls.some(c=>c.payload?.status==='published')")
   context.close();browser.close()
