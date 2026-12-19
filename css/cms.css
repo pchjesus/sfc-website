@@ -334,3 +334,11 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .component-muted-btn{border:1px solid #cbd6dc;background:#fff;color:#17334d;font-size:12px;padding:8px 12px;cursor:pointer;min-height:44px}
 .component-muted-btn[aria-pressed="true"]{background:#526977;border-color:#526977;color:#fff}
 @media(max-width:600px){.component-ref-field{grid-template-columns:minmax(0,1fr)}}
+
+.studio-photo-field{margin:0 0 24px}
+.studio-photo-field label{margin-bottom:12px}
+.studio-photo-preview:empty{display:none}
+.studio-photo-preview{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:12px;color:#525d66}
+.studio-photo-preview img{width:88px;height:88px;object-fit:cover;border-radius:6px;border:1px solid #d6dbe0;background:#f2f4f6}
+
+#personMediaPending{overflow-wrap:anywhere;white-space:pre-wrap}#ackPersonMedia{margin-bottom:12px}

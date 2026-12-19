@@ -257,8 +257,9 @@
   function busyMode(state){
     busy=state;["saveDraft","publishPost","trashPost","restorePost","deletePost","newPost","unpublishPost","previewButton","historyButton","recoverWork","discardRecovery","discardPendingFiles","duplicatePost","compareServer"].forEach(id=>$(id).disabled=state);updateFormatButtons();
   }
-  async function upload(file,type="image",onAttempt=null){
+  async function upload(file,type="image",onAttempt=null,folder=null){
     if(!file)return null;
+    if(folder!==null&&(folder!=="people"||type!=="image"))throw Error("사진 폴더는 people 이미지만 허용합니다.");
     const allowed={
       image:["image/jpeg","image/png","image/webp"],
       pdf:["application/pdf"],
@@ -270,9 +271,9 @@
       "application/pdf":"pdf",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"}[file.type];
     const owner=user?.id,started=epoch;if(!owner)throw Error("로그인이 필요합니다.");
-    const path=owner+"/"+crypto.randomUUID()+"."+ext;
+    const path=(folder||owner)+"/"+crypto.randomUUID()+"."+ext;
     if(onAttempt)onAttempt(path);
-    const {error}=await client.storage.from("sfc-media").upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
+    const {error}=await client.storage.from("sfc-media").upload(path,file,{upsert:false,contentType:file.type,cacheControl:folder==="people"?"60":"3600"});
     if(epoch!==started||user?.id!==owner)throw Error("세션이 변경되었습니다.");
     if(error)throw error;
     const {data}=client.storage.from("sfc-media").getPublicUrl(path);
@@ -748,7 +749,7 @@
     const from=start===0?0:field.value.lastIndexOf("\n",start-1)+1;
     const selection=field.value.slice(from,end);
     const fmt=button.dataset.format;
-    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d+[.)]|>)\s+/,"")).join("\n");
+    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d{1,3}[.)](?=\s+\D)|>)\s+/,"")).join("\n");
     if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
     formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];field.setRangeText(replacement,from,end,"end");field.focus();updateFormatButtons();markChanged();
   }));
