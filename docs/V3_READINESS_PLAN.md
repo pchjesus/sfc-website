@@ -1,5 +1,7 @@
 # SFC v3.0 Readiness — 통합 선행 개발 실행 명세
 
+**2026-12-19 상태:** R0–R8 선행 개발은 완료되어 main과 Pages에 반영됐고, 후속 RH-A–F/NAV-10/Studio B++ #45/People #47의 코드·모의 QA도 배포 완료. 이 문서의 2026-11-27 SHA와 예정 시나리오는 **역사적 실행 규격**이다. **v3.0 정식 출시(실제 PDF 원문 검증·운영 JWT/RLS/Storage·공개 승인)는 아직 미완료**. 현재 GitHub Pages+Supabase 아키텍처·L0~L6·후속 절차는 [2026-12-19 기준](RELEASE_BASELINE_2026-12-19.md)과 [최신 로드맵](V3_ROADMAP.md) 참조.
+
 확정일: 2026-11-27 (KST) · 사용자 요청: v3.0~v3.4 중 보고서 불필요 작업 통합, 문서 최신화, 이후 순차 실행.
 코드 기준: main a50a0f380a270a5a2200f7273f16a5f6ac4cbf37 (PR #13 D3.1).
 [현행 기준선](CURRENT_BASELINE.md) · [정식 출시 로드맵](V3_ROADMAP.md) · [Studio](STUDIO_UX_ROADMAP.md) · [Importer](RESEARCH_IMPORTER_ROADMAP.md) · [실환경 발행 게이트](V3.0_PREFLIGHT.md).

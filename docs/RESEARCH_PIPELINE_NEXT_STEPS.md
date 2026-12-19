@@ -1,12 +1,12 @@
 # SFC Research Pipeline — 실제 연구보고서 검수 및 표현 확장 (2026-12-19)
 
 ## 현재 확인된 상태
-- RH-C Studio B+ 통합 후보 PR #45: 본문 직접 편집·표/그래프, Excel/Sheets 클립보드, undo, 분할 Reader 미리보기, 외부 AI RI 0.1 JSON import. 기존 NAV-10 코드 보존.
+- **Studio B++ 통합 [PR #45](https://github.com/pchjesus/sfc-website/pull/45) main 병합·QA·Pages 완료**: 본문 직접 편집·표/그래프, Excel/Sheets TSV/CSV 붙여넣기, undo, 분할 Reader 미리보기, 외부 AI RI 0.1 JSON import. 기존 NAV-10 보존. **UI 추가 개발 대기 아님**.
 - 후속 표현 확장: 기존 Markdown 표·`:::bars`는 그대로, 선택적으로 `:::table-column` / `:::bars-vertical`로 표시 방식만 선택 가능. 공용 Reader 렌더러 사용, 본문이 유일한 데이터 원본.
 - RI 0.1~0.3: **외부 AI PDF 분석 → JSON → Studio 형식·스키마 검사 → 인간 검수 → 신규 임시글** 경로 구현. Studio 안의 PDF 직접 AI 처리나 원문 수치 자동 일치 검증은 **아직 없음**.
 - PDF의 실제 그래픽/폰트/배치를 원본 그대로 복제하는 기능이 아님. JSON에 명시된 표/막대의 데이터만 SFC 스타일로 재구성. 기타 도형, 이미지, 복잡한 차트는 수작업/후속 지원 필요.
 
-## P0 — 형식과 표현 확장 (이번 Studio PR)
+## P0 — 형식과 표현 확장 (완료: Studio B++ PR #45)
 - **표 강조**: `상단 행(기본)` vs `좌측 열`. 열 강조는 첫 열을 시각·시맨틱 행 제목(`th scope=row`)으로 표시. 내용 행/열 위치는 바꾸지 않음.
 - **차트 방향**: `가로 막대(기본)` vs `세로 막대`. 부호·소수·원문 숫자 문자열·설명·단위/기간 유지; 0 기준선, 양수 위/음수 아래, 모바일 내부 스크롤.
 - **본문 추가 문법**: `:::table-column\n| 항목 | 값 |\n| --- | --- |\n| A | 1 |\n:::end`; `:::bars-vertical 제목 · 단위\nA | -3.2 | 설명\n:::end`. 기존 문법은 변경하지 않음; 가져오기 JSON의 `schema_version=0.1`도 유지.
@@ -38,5 +38,5 @@
 - API 비용/운영 DB/도메인 변경 또는 비공개 원본의 외부 전송은 이 문서 승인만으로 허용되지 않음.
 
 ## 분리 작업
-- People 운영진 초상 사진 관련 PR #46은 UI/저작권·개인정보 관련 독립 검토. 프런트엔드 우클릭/드래그 억제는 기술적으로 원본 저장·스크린샷·직접 URL 접근을 막는 **보안 또는 저작권 보호 조치가 아님**. 실제 공개 동의·사진 저작권·게시 허가와 별개로 검증.
-- 도메인 `www.sfc-research.co.kr`은 H2 후보로 별도 결정, DNS/인증 설정 미실행.
+- People 초상 이미지 표시·복사 억제는 [PR #47](https://github.com/pchjesus/sfc-website/pull/47)로 **main 배포 완료**; 원형 PR #46은 중복 대체·종료. **실제 사진 등록/삭제·DB `photo_url`·Storage 운영은 미구현/미승인**. 우클릭·드래그 차단은 원본 URL·스크린샷·직접 다운로드를 막는 보안/저작권 보호 조치가 아님. 실사진은 당사자 동의/허가 후 Supabase Storage에 보관(운영 기능 별도 승인).
+- 운영 고정: **GitHub Pages 프런트엔드 + Supabase PostgreSQL/Auth/Storage 백엔드**. PDF는 승인 후 Supabase Storage, 메타는 DB. `www.sfc-research.co.kr`은 H2의 도메인 후보이며 구매/DNS/인증 설정 미실행. Cloudflare 이전 작업 없음. [출시 정본](RELEASE_BASELINE_2026-12-19.md).

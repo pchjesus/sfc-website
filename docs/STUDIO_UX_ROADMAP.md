@@ -1,8 +1,8 @@
 # SFC Studio — 작성 편의성 및 운영 UX 개선 명세
 
-2026-11-27 최신 상태: [현재 구현/QA 기준선](CURRENT_BASELINE.md) · [통합 R0–R8 실행 계획](V3_READINESS_PLAN.md). S0 주요 기능/P1 및 S1 일부/P2, D3.1 병합. S1 잔여는 R1/R2; S2/S3의 자료 독립 기능은 R4/R5.
+**2026-12-19 최신 구현:** [Studio B++ PR #45](https://github.com/pchjesus/sfc-website/pull/45)가 **main 병합·전체 mock QA·Pages 배포 완료**. 표/그래프 정밀 편집, undo, TSV/CSV, 분할 실시간 Reader 미리보기, 표 상단 행·좌측 열 강조, 가로·세로 막대 전환, RI 0.1 JSON 자동 임시글 입력과 코드펜스 지원은 **구현됨**. 기존 S0 저장/복구·CAS·공개 상태 보호 로직과 함께 보존한다. 단, **실제 관리자 JWT/Storage·미공개 파일·다중 운영자 복원/충돌 검증과 S2(공개본·작업본 완전 분리)/S3는 미완료**. [최신 기준선](RELEASE_BASELINE_2026-12-19.md) · [실제 연구 파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md).
 
-2026-11-27 · D3.1 기준 최신 상태와 잔여 명세. [v3.x 로드맵](V3_ROADMAP.md), [사전 검증](V3.0_PREFLIGHT.md).
+**아래 2026-11-27 / 2026-12-04 후보 계획 문구는 당시 개발 이력**이다. 특히 'Reader 완전 일치·undo/redo 미완료'는 12월 19일의 Studio B++ 구현 상황을 반영하지 않는다. 실제 발행 검수는 별도로 남는다. [v3.x 로드맵](V3_ROADMAP.md), [출시 게이트](V3_RELEASE_PREPARATION.md).
 
 ## 1. 목표 및 현재 기능
 
@@ -74,8 +74,16 @@
 
 테스트는 mock/local/staging과 승인된 실제 Auth/RLS/Storage 환경을 분리. 실제 환경 미실행 시 NOT RUN. 모든 코드/DB 변경은 별도 브랜치와 검수 승인. 본 문서는 현황과 잔여 수용 기준이며 모든 항목의 구현/통과를 의미하지 않는다. 실제 증거는 CURRENT_BASELINE.md 참조.
 
-## 2026-12-04 — RH-C B+ 편집 UX 선택적 참고 (후속 작업, 미착수)
+## 2026-12-04 — RH-C B+ 역사적 후보 명세 (2026-12-19 기준 PR #45로 구현 완료)
 
 사용자와 합의한 B+ 방향: Google Docs/Sheets/Notion 등에서 널리 쓰이는 **편집 동작과 탐색 패턴**을 참고하되 UI/상표나 비공개 코드를 그대로 복제하지 않고 SFC의 Research Studio에서 필요한 기능만 구현한다. 표의 셀·행·열 조작, TSV/CSV 붙여넣기와 실패 시 입력 보존, 차트 수치·라벨·단위·기간, 기존 블록 재편집, 입력 옆 즉시 미리보기, 적용 전 취소/이탈 경고가 우선이다.
 
 대형 WYSIWYG 전면 교체, 별도 운영 DB migration, 공개본/작업본 완전 분리는 이번 필수 작업이 아니다. 현재 `research-editor.js`, `research-rich.js`, `cms-admin.js`의 본문 source-of-truth, RI JSON 0.1, 자동저장·로컬 복구·CAS·undo/redo, Reader와 PDF 호환을 유지한다. 실제 사용자 검수/QA 및 별도 PR/main 승인 규칙 유지. [Issue #35](https://github.com/pchjesus/sfc-website/issues/35), [NAV 로드맵](NAV_DISCOVERY_ROADMAP.md). NAV 공개 탐색 UX를 먼저 별도 트랙으로 진행한다.
+
+## 2026-12-19 — 남은 실제 운영형 Studio S2/S3 검증
+
+- **실제 PDF↔RI JSON↔Studio 초안**: 첫 원문 저작권·페이지별 수치/단위/기간/해석·PDF 연결·Reader 일치 및 사용자 실제 사용성 검증. 가상 데이터 통과가 원문 적합성은 아님.
+- **실운영 저장/권한**: Auth/JWT/RLS/Storage 실환경에서 draft/public/취소/예약/관리자 회수·복구, 미허가 공개 파일 노출 방지.
+- **편집 운영 안전**: 공개본/작업본 분리, People/Activities 다중 관리자 CAS, 검토 단계/이력 비교, 실제 미디어와 DB 백업·격리 복원.
+- **파일 운영**: 원본 PDF와 운영진 실사진의 Supabase Storage 공개·비공개 경로, 삭제/동의 철회, 업로드와 게시 권한 분리; People 사진 업로드 UI는 아직 미구현. 모든 운영 SQL/저장소 변경은 별도 승인.
+- **고정 아키텍처**: GitHub Pages 프런트엔드 유지 + Supabase PostgreSQL/Auth/Storage 백엔드. Cloudflare 이전 없음.

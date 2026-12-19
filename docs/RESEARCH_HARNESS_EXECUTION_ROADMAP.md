@@ -1,6 +1,6 @@
 # SFC v3.0 — 범용 Research Publishing Harness 실행 로드맵
 
-확정: 2026-12-03 KST. 승인 범위는 **본 문서 main 반영 및 RH-A 개발 착수**. 기능 코드의 main 병합, 보고서 발행과 운영 환경 변경은 별도 명시적 승인.
+**2026-12-19 최신 상태:** RH-A~RH-F Research Harness 코드와 Studio B++ UI/Reader/RI 0.1은 PR #27/#30–33 및 [#45](https://github.com/pchjesus/sfc-website/pull/45)로 **main 병합·모의 QA·Pages 배포 완료**. **실제 보고서 페이지별 수치/인용 검증, 미공개 PDF 권리·실운영 JWT/RLS/Storage·첫 공식 발행은 미완료**. 아래의 2026-12-03 'RH-A 착수/PR 미병합'은 역사적 실행 지시이며 현재 상태가 아니다. 새 실행은 [출시 기준](RELEASE_BASELINE_2026-12-19.md) 및 [실자료 검수](RESEARCH_PIPELINE_NEXT_STEPS.md)로 이어간다. GitHub Pages+Supabase 구조를 유지하고 별도 호스팅으로 옮기지 않는다.
 
 ## 0. 방향과 기존 구현
 
