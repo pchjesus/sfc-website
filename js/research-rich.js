@@ -53,7 +53,7 @@
     for(let i=0;i<lines.length;i++){
       const line=lines[i],trim=line.trim();startLine=i+1;
       if(!trim){flush();continue;}
-      const directive=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/.exec(trim);
+      const directive=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/.exec(trim);
       if(directive){
         let end=i+1;
         while(end<lines.length&&lines[end].trim()!==":::end")end++;
@@ -63,7 +63,19 @@
         i=end;
         if(title.length>MAX_TITLE){invalid(original,"블록 제목은 "+MAX_TITLE+"자 이하여야 합니다.");continue;}
         if(linesInBlock.some(x=>x.trim().startsWith(":::"))){invalid(original,"콘텐츠 블록은 중첩할 수 없습니다. 각 블록을 따로 닫아 주세요.");continue;}
-        if(type==="metrics"||type==="bars"){
+        if(type==="table-column"){
+          // Explicit layout wrapper. Old Markdown tables keep their original appearance.
+          if(title||linesInBlock.length<3||linesInBlock.some(row=>!isPipe(row))){
+            invalid(original,"좌측 강조 표는 :::table-column 다음에 표 제목 행, | --- | 구분선, 본문 행을 넣고 :::end로 닫아야 합니다.");continue;
+          }
+          const head=cells(linesInBlock[0]),dashes=cells(linesInBlock[1]),body=linesInBlock.slice(2).map(cells);
+          if(!separator(linesInBlock[1])||head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length
+            ||body.length>MAX_TABLE_ROWS||body.some(row=>row.length!==head.length)){
+            invalid(original,"좌측 강조 표는 2~8열, 최대 60행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
+          }
+          flush();blocks.push({type:"table",head,rows:body,layout:"column"});continue;
+        }
+        if(type==="metrics"||type==="bars"||type==="bars-vertical"){
           const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
           const entries=rows.map(cells);
           if(entries.length===0||entries.length>limit){
@@ -80,7 +92,9 @@
               invalid(original,"막대그래프 값은 단위가 없는 유한 숫자여야 합니다. 단위·기간·유의성은 제목이나 설명에 기록해 주세요.");continue;
             }
             flush();
-            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))});
+            const graph={type:"bars",title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))};
+            if(type==="bars-vertical")graph.orientation="vertical";
+            blocks.push(graph);
           }
         }else{
           const full=linesInBlock.join("\n");
@@ -166,26 +180,51 @@
       }else if(block.type==="table"){
         const box=add(target,"div","sfc-rich-table-scroll");
         box.setAttribute("role","region");box.setAttribute("aria-label","연구 데이터 표");box.tabIndex=0;
-        const table=add(box,"table","sfc-rich-table"),thead=add(table,"thead");
+        const isColumn=block.layout==="column";
+        const table=add(box,"table","sfc-rich-table"+(isColumn?" is-column-highlight":"")),thead=add(table,"thead");
         const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th","",x).setAttribute("scope","col"));
         const tbody=add(table,"tbody");
-        for(const data of block.rows){const row=add(tbody,"tr");data.forEach(x=>add(row,"td","",x));}
+        for(const data of block.rows){
+          const row=add(tbody,"tr");
+          data.forEach((x,i)=>{const cell=add(row,isColumn&&i===0?"th":"td","",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
+        }
       }else if(block.type==="bars"){
-        const figure=add(target,"figure","sfc-rich-bars");
+        const vertical=block.orientation==="vertical";
+        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":""));
         if(block.title)add(figure,"figcaption","",block.title);
         const max=Math.max(...block.values.map(x=>Math.abs(x.value)))||1;
-        for(const item of block.values){
-          const row=add(figure,"div","sfc-rich-bar-row");
-          add(row,"span","sfc-rich-bar-label",item.label);
-          const track=add(row,"div","sfc-rich-bar-track");
-          track.setAttribute("aria-hidden","true");
-          add(track,"span","sfc-rich-bar-mid");
-          const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
-          bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
-          add(row,"span","sfc-rich-bar-value",item.rawValue);
-          if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+        if(vertical){
+          const scroller=add(figure,"div","sfc-rich-vertical-scroll");
+          scroller.setAttribute("role","region");scroller.setAttribute("aria-label","세로 막대그래프");scroller.tabIndex=0;
+          const columns=add(scroller,"div","sfc-rich-vertical-grid");
+          columns.style.setProperty("--sfc-series-count",String(block.values.length));
+          for(const item of block.values){
+            const col=add(columns,"div","sfc-rich-vertical-item");
+            add(col,"strong","sfc-rich-vertical-value",item.rawValue);
+            const track=add(col,"div","sfc-rich-vertical-track");
+            track.setAttribute("aria-hidden","true");
+            add(track,"span","sfc-rich-vertical-zero");
+            const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive"));
+            bar.style.height=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            add(col,"span","sfc-rich-vertical-label",item.label);
+            if(item.detail)add(col,"small","sfc-rich-vertical-detail",item.detail);
+          }
+        }else{
+          for(const item of block.values){
+            const row=add(figure,"div","sfc-rich-bar-row");
+            add(row,"span","sfc-rich-bar-label",item.label);
+            const track=add(row,"div","sfc-rich-bar-track");
+            track.setAttribute("aria-hidden","true");
+            add(track,"span","sfc-rich-bar-mid");
+            const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
+            bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            add(row,"span","sfc-rich-bar-value",item.rawValue);
+            if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+          }
         }
-        add(figure,"p","sfc-rich-chart-note","막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
+        add(figure,"p","sfc-rich-chart-note",vertical
+          ?"막대 높이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요."
+          :"막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
       }
     }
     return result;
