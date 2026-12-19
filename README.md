@@ -12,15 +12,15 @@ R0–R8 + Research Harness + NAV-10 + [Studio B++ #45](https://github.com/pchjes
 **Continue in a new chat:** [Next chat development handoff](docs/NEXT_CHAT_HANDOFF.md). Read the latest repository `main` and Actions status before relying on historical SHAs.
 
 
-### Historical implementation notes
-Material below describes earlier v2.x/D3.1 milestones. References to old SHAs or unfinished work are historical and **do not supersede the 2026-12-19 release baseline**.
-
 **Sangmyung Financial Club (SFC)** — public research and recruitment website + private editorial Studio.
 
 - Public website: https://pchjesus.github.io/sfc-website/
 - Login / Studio: https://pchjesus.github.io/sfc-website/admin.html
 - Supabase backend: dedicated SFC project `nnoicikkennbihjdoivt` in Seoul (`ap-northeast-2`)
 - Architecture: framework-free GitHub Pages static HTML/CSS/JS + Supabase Auth/PostgreSQL/Storage
+
+### Historical implementation notes
+Material below describes earlier v2.x/D3.1 milestones. References to old SHAs or unfinished work are historical and **do not supersede the 2026-12-19 release baseline**.
 
 ## Integrated 2.0 release
 
