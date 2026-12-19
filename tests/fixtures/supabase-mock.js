@@ -2,11 +2,11 @@
 (() => {
  const clone=v=>JSON.parse(JSON.stringify(v));
  const row=(id,title,status='draft')=>({id,title,status,kind:'notice',body:'Original body',excerpt:'',updated_at:'2026-01-01T00:00:00Z',deleted_at:null,scheduled_at:null});
- window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
+ window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],uploadBlobs:[],removed:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
-  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:"https://example.invalid/"+path}})})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
+  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:(window.SFC_CMS_CONFIG?.url||"https://example.invalid")+"/storage/v1/object/public/"+bucket+"/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:[],error:m.removeFail?{message:"simulated remove failure"}:null};}})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
    if(m.throwConnection)throw Error("synthetic connection failure");
    const q={table,op:'select',filters:[],payload:null,one:false};
    q.sorts=[];q.maxRows=null;q.rangeRows=null;q.orFilters=[];
@@ -34,6 +34,7 @@
      if(m.conflict)return {data:null,error:null};
      // Structured Studio tables use separate collections and optimistic
      // version filters; the old mock incorrectly wrote everything to posts.
+     if(table==='cms_people'&&!m.peoplePhotoColumn&&q.payload&&'photo_url' in q.payload)return {data:null,error:{code:'PGRST204',message:"Could not find the 'photo_url' column of 'cms_people' in the schema cache"}};
      if(['cms_site_settings','cms_people','cms_sessions'].includes(table)){
        const dest=table==='cms_site_settings'?m.settings:table==='cms_people'?m.people:m.sessions;
        let saved;

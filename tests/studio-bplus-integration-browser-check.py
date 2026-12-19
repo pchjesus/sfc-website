@@ -41,6 +41,12 @@ try:
   page.locator('#undoFormat').click()
   expect(body).to_have_value('첫 줄\n둘째 줄')
 
+  body.fill('2024. 3Q 실적 리뷰\n12. 31. 기준\n1. 첫 항목')
+  body.evaluate('el=>el.setSelectionRange(0,el.value.length)')
+  page.locator('[data-format="### "]').click()
+  expect(body).to_have_value('### 2024. 3Q 실적 리뷰\n### 12. 31. 기준\n### 첫 항목')
+  page.locator('#undoFormat').click()
+
   table='| 항목 | 2024 | 2025 |\n| --- | --- | --- |\n| 매출 | 120 | 140 |\n| 이익 | -4 | 7 |'
   chart=':::bars TEST 가상 비교\nA | -3.2 | TEST\nB | 4.1 | TEST\n:::end'
   body.fill('# TEST 연구\n\n'+table+'\n\n'+chart)

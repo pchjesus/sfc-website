@@ -10,6 +10,34 @@
   const dirtyForms={site:false,recruitment:false,people:false,sessions:false};
   const busyForms={site:false,recruitment:false,people:false,sessions:false};
   const settingVersions={site:null,recruitment:null};
+  const PHOTO_PUBLIC_PREFIX="/storage/v1/object/public/sfc-media/";
+  let personPhoto={original:"",url:"",file:null,preview:""};
+  function photoPath(url){
+    try{
+      const u=new URL(url),base=new URL(window.SFC_CMS_CONFIG?.url||"");
+      if(u.origin!==base.origin||!u.pathname.startsWith(PHOTO_PUBLIC_PREFIX))return "";
+      const path=u.pathname.slice(PHOTO_PUBLIC_PREFIX.length);
+      return /^people\/[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/.test(path)?path:"";
+    }catch(_){return "";}
+  }
+  const missingPhotoColumn=error=>(error?.code==="42703"||error?.code==="PGRST204")&&String(error?.message||"").includes("photo_url");
+  async function preparePortrait(file){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size===0||file.size>20*1024*1024)throw Error("사진은 JPG·PNG·WEBP, 20MB 이하만 올릴 수 있어요.");
+    const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+    const scale=Math.min(1,800/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+    const encode=type=>new Promise(resolve=>canvas.toBlob(resolve,type,0.86));
+    let blob=await encode("image/webp");if(!blob||blob.type!=="image/webp")blob=await encode("image/jpeg");
+    if(!blob)throw Error("사진을 변환하지 못했어요. 다른 파일로 다시 시도하세요.");
+    return new File([blob],"portrait."+(blob.type==="image/webp"?"webp":"jpg"),{type:blob.type});
+  }
+  async function removePhotoFile(url){
+    const path=photoPath(url);if(!path)return true;
+    try{const {error}=await client().storage.from("sfc-media").remove([path]);return !error;}catch(_){return false;}
+  }
   const formIds={site:"siteForm",recruitment:"recruitForm",people:"peopleForm",sessions:"sessionForm"};
   function lockForm(key,locked){
     busyForms[key]=locked;
@@ -195,7 +223,7 @@
   function orderValue(id){const value=$(id).value;return value===""?0:Number(value);}
   function orderWarning(rows,id,value){return rows.some(r=>r.id!==id&&Number(r.sort_order)===value)?"동일한 표시 순서가 있습니다. ID 기준으로 순서를 안정적으로 표시하지만 순서값을 구분하는 것을 권장합니다.":"";}
   function validateOrder(value){return Number.isInteger(value)&&value>=0&&value<=9999;}
-  function previewPerson(){previewRows("personPreview",[["이름 / 직책",[textVal("personName"),textVal("personPosition")].filter(Boolean).join(" · ")],["임기",textVal("personTerm")],["소개",textVal("personBio")],["공개 여부",$("personVisible").checked?"공개 예정 · 동의 확인 필요":"비공개"],["표시 순서",String(orderValue("personOrder"))],["확인",orderWarning(state.people,textVal("personId"),orderValue("personOrder"))||"입력값을 검토하세요."]]);}
+  function previewPerson(){previewRows("personPreview",[["이름 / 직책",[textVal("personName"),textVal("personPosition")].filter(Boolean).join(" · ")],["임기",textVal("personTerm")],["소개",textVal("personBio")],["사진",personPhoto.file?"새 사진 · 저장할 때 올라감":personPhoto.url?"있음":"없음"],["공개 여부",$("personVisible").checked?"공개 예정 · 동의 확인 필요":"비공개"],["표시 순서",String(orderValue("personOrder"))],["확인",orderWarning(state.people,textVal("personId"),orderValue("personOrder"))||"입력값을 검토하세요."]]);}
   function previewSession(){previewRows("sessionPreview",[["주차 / 제목",[textVal("sessionWeek"),textVal("sessionTitle")].filter(Boolean).join(" · ")],["교육 단계",$("sessionStage").value],["소개",textVal("sessionSummary")],["세부",textVal("sessionDetail")],["구분","교육과정 계획 / 실제 활동 결과 아님"],["공개 여부",$("sessionVisible").checked?"공개 예정":"비공개"],["확인",orderWarning(state.sessions,textVal("sessionId"),orderValue("sessionOrder"))||"입력값을 검토하세요."]]);}
   for(const [id,fn] of [["peopleForm",previewPerson],["sessionForm",previewSession]]){$(id).addEventListener("input",fn);$(id).addEventListener("change",fn);}
   async function validateRecruitFile(file,type){
@@ -210,7 +238,7 @@
     if(!force&&!allowDiscard("people"))return;
     $("personId").value="";$("personName").value="";$("personPosition").value="";
     $("personTerm").value="";$("personBio").value="";$("personOrder").value="0";$("personVisible").checked=true;
-    dirtyForms.people=false;previewPerson();
+    resetPersonPhoto();dirtyForms.people=false;previewPerson();
   }
   function editPerson(item){
     if(!allowDiscard("people"))return;
@@ -218,8 +246,30 @@
     $("personPosition").value=item.position||"";$("personTerm").value=item.term||"";
     $("personBio").value=item.bio||"";$("personOrder").value=String(item.sort_order||0);
     $("personVisible").checked=item.visible;
-    dirtyForms.people=false;previewPerson();
+    resetPersonPhoto(item.photo_url||"");dirtyForms.people=false;previewPerson();
   }
+  function renderPersonPhoto(){
+    const box=$("personPhotoPreview");box.replaceChildren();
+    const src=personPhoto.preview||personPhoto.url;
+    $("removePersonPhoto").hidden=!src;
+    if(src){const img=document.createElement("img");img.src=src;img.alt="사진 미리보기";img.decoding="async";box.append(img,n("span","",personPhoto.file?"저장하면 올라갑니다.":"지금 공개 중인 사진"));}
+    else if(personPhoto.original)box.append(n("span","","저장하면 사진과 사진 파일을 지웁니다."));
+  }
+  function resetPersonPhoto(url=""){
+    if(personPhoto.preview)URL.revokeObjectURL(personPhoto.preview);
+    personPhoto={original:url,url,file:null,preview:""};$("personPhoto").value="";renderPersonPhoto();
+  }
+  $("personPhoto").addEventListener("change",()=>{
+    const file=$("personPhoto").files?.[0];if(!file)return;
+    if(personPhoto.preview)URL.revokeObjectURL(personPhoto.preview);
+    personPhoto={...personPhoto,file,preview:URL.createObjectURL(file)};renderPersonPhoto();previewPerson();
+  });
+  $("removePersonPhoto").addEventListener("click",()=>{
+    if(busyForms.people)return;
+    if(personPhoto.preview)URL.revokeObjectURL(personPhoto.preview);
+    personPhoto={...personPhoto,url:"",file:null,preview:""};$("personPhoto").value="";
+    dirtyForms.people=true;renderPersonPhoto();previewPerson();
+  });
   function matchesText(query,values){return !query||values.some(v=>String(v||"").toLocaleLowerCase("ko-KR").includes(query));}
   function matchesVisibility(value,record){return !value||(value==="public"&&record.visible)||(value==="private"&&!record.visible);}
   function filterSummary(rows,filtered){const visible=rows.filter(v=>v.visible).length;return "전체 "+rows.length+" · 공개 "+visible+" · 비공개 "+(rows.length-visible)+" · 표시 "+filtered.length+(rows.length>=300?" (최근 조회 최대 300개)":"");}
@@ -241,8 +291,9 @@
         try{
           const {error}=await client().from("cms_people").delete().eq("id",p.id);
           if(!active())return;if(error)throw error;
+          const photoRemoved=await removePhotoFile(p.photo_url);if(!active())return;
           await loadPeople();if(!active())return;clearPerson(true);
-          toast("인물 정보를 삭제했습니다.");
+          toast(photoRemoved?"인물 정보를 삭제했습니다.":"인물 정보는 삭제했지만 사진 파일("+photoPath(p.photo_url)+")은 지우지 못했어요. Supabase Storage에서 직접 지워 주세요.",!photoRemoved);
         }catch(error){if(active())toast("삭제 실패: "+(error.message||error),true);}
         finally{if(active()){lockForm("people",false);del.disabled=false;}}
       });
@@ -262,13 +313,29 @@
       sort_order:orderValue("personOrder"),visible:$("personVisible").checked};
     if(!payload.name||payload.name.length>100||payload.position.length>130||payload.term.length>80||payload.bio.length>2000||!validateOrder(payload.sort_order))return toast("성명·글자 수·표시 순서 범위를 확인하세요.",true);
     if(payload.visible&&!confirm("실명·직책·임기·소개에 대한 당사자의 공개 동의를 확인했나요?"))return;
+    if(personPhoto.file&&!confirm("사진 속 당사자에게 홈페이지 사진 공개 동의를 받았나요?"))return;
+    const photoChanged=Boolean(personPhoto.file)||personPhoto.url!==personPhoto.original;
     buttonBusy(save,true);lockForm("people",true);
     try{
+      if(photoChanged){
+        const probe=await client().from("cms_people").select("photo_url").limit(1);if(!active())return;
+        if(probe.error){if(missingPhotoColumn(probe.error))throw Error("DB에 사진 칸이 아직 없어요. 소유자가 sql/sfc-people-photo-candidate.sql 을 적용한 뒤 다시 저장하세요. 사진 없이 저장하려면 '사진 빼기'를 누르세요.");throw probe.error;}
+      }
+      if(personPhoto.file){
+        const prepared=await preparePortrait(personPhoto.file);if(!active())return;
+        const url=await util().upload(prepared,"image",null,"people");if(!active())return;
+        if(personPhoto.preview)URL.revokeObjectURL(personPhoto.preview);
+        personPhoto={...personPhoto,url,file:null,preview:""};$("personPhoto").value="";renderPersonPhoto();
+      }
+      if(personPhoto.url!==personPhoto.original)payload.photo_url=personPhoto.url||null;
       let result;
       if(id)result=await client().from("cms_people").update(payload).eq("id",id);
       else result=await client().from("cms_people").insert(payload);
       if(!active())return;if(result.error)throw result.error;
-      await loadPeople();if(!active())return;clearPerson(true);toast("People 정보가 저장되었습니다.");
+      const replaced=personPhoto.url!==personPhoto.original?personPhoto.original:"";
+      const photoRemoved=await removePhotoFile(replaced);if(!active())return;
+      await loadPeople();if(!active())return;clearPerson(true);
+      toast(photoRemoved?"People 정보가 저장되었습니다.":"저장했지만 이전 사진 파일("+photoPath(replaced)+")은 지우지 못했어요. Supabase Storage에서 직접 지워 주세요.",!photoRemoved);
     }catch(e){if(active())toast("저장 실패: "+e.message,true);}
     finally{if(active()){lockForm("people",false);buttonBusy(save,false);}}
   });

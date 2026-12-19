@@ -38,6 +38,7 @@ jobs:
       - run: python tests/integrated-check.py
       - run: python tests/people-recruitment-check.py
       - run: python tests/people-photo-protection-check.py
+      - run: python tests/people-photo-upload-check.py
       - run: python tests/v29-structured-studio-check.py
       - run: python tests/research-harness-browser-check.py
       - run: python tests/research-editor-browser-check.py

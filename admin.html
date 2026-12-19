@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cms.css?v=3.2-bplus-integrated">
+<link rel="stylesheet" href="css/cms.css?v=3.4-people-photo">
 <link rel="stylesheet" href="css/research-rich.css?v=3.3-style-options">
 <link rel="stylesheet" href="css/motion.css?v=2.3.3">
 <link rel="stylesheet" href="css/integrated.css?v=2.6-preview">
@@ -19,9 +19,9 @@
 <script defer src="js/research-rich.js?v=3.3-style-options"></script>
 <script defer src="js/research-editor.js?v=3.3-style-options"></script>
 <script defer src="js/research-importer.js?v=0.1-style-options"></script>
-<script defer src="js/cms-admin.js?v=3.2-bplus-integrated"></script>
+<script defer src="js/cms-admin.js?v=3.4-people-photo"></script>
 <script defer src="js/cms-backup.js?v=1"></script>
-<script defer src="js/cms-studio.js?v=3.0-readiness-f"></script>
+<script defer src="js/cms-studio.js?v=3.4-people-photo"></script>
 </head>
 <body>
 <header class="studio-header">
@@ -113,9 +113,10 @@
 <label>역할 / 직책<input id="personPosition" maxlength="130" placeholder="회장 / 리서치장 등"></label>
 <label>활동 기수 또는 임기<input id="personTerm" maxlength="80" placeholder="예: 2027 SPRING"></label>
 <label>소개 및 약력<textarea id="personBio" rows="5" maxlength="2000" placeholder="역할 또는 자기소개 한 줄&#10;- 주요 연구 분야&#10;- 프로젝트 및 활동 이력"></textarea><span class="form-help">줄 시작에 '- ' 또는 '* '를 붙이면 People 카드에서 약력 목록으로 표시됩니다.</span></label>
+<div class="studio-photo-field"><label>사진 (선택)<input id="personPhoto" type="file" accept="image/jpeg,image/png,image/webp"><span class="form-help">올릴 때 긴 변 800px로 줄이고 촬영 위치 같은 사진 정보를 지웁니다. 빼거나 바꾸면 이전 사진 파일도 지웁니다.</span></label><div id="personPhotoPreview" class="studio-photo-preview" aria-live="polite"></div><button type="button" id="removePersonPhoto" class="secondary" hidden>사진 빼기</button></div>
 <label>표시 순서<input id="personOrder" type="number" value="0" min="0" max="9999"></label>
 <label class="studio-checkbox"><input id="personVisible" type="checkbox" checked> 홈페이지에 공개</label>
-<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·약력은 당사자의 공개 동의를 받은 정보만 사용합니다. 사진은 별도 승인된 공개용 이미지 URL이 있을 때만 표시합니다. 일반 복사 동작을 줄일 수 있지만 원본 저장이나 캡처를 원천 차단할 수는 없습니다. 사진 컬럼·업로드 기능은 아직 활성화하지 않았습니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
+<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·약력은 당사자의 공개 동의를 받은 정보만 사용합니다. 사진은 당사자가 홈페이지 공개에 동의한 것만 올립니다. 우클릭·끌어 저장은 막지만 화면 캡처는 막을 수 없습니다. 사진을 쓰려면 소유자가 DB에 사진 칸(sql/sfc-people-photo-candidate.sql)을 먼저 추가해야 합니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
 <div><span class="eyebrow">등록된 인물</span><p id="peopleSummary" class="studio-filter-summary" aria-live="polite">조회 전</p><div class="studio-list-filters"><label>이름 · 직책 · 기수 검색<input id="peopleSearch" type="search" placeholder="검색"></label><label>공개 상태<select id="peopleVisibility"><option value="">전체</option><option value="public">공개</option><option value="private">비공개</option></select></label></div><div id="peopleList" class="studio-manage-list"></div></div></div>
 </section>
 <section data-pane-view="sessions" class="studio-pane" hidden>

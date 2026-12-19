@@ -45,6 +45,9 @@ same(editor.parseClipboard('A\t"line one\nline two"\n1\t2'),{format:'tsv',rows:[
 same(editor.parseClipboard('A\tB\tC\n1\n\n'),{format:'tsv',rows:[['A','B','C'],['1','','']]},'ragged rows padded, trailing empty rows dropped');
 same(editor.parseClipboard('"TEST" unbalanced\nnext'),{format:'lines',rows:[['"TEST" unbalanced'],['next']]},'literal quote characters survive');
 same(editor.parseClipboard(null),{format:'text',rows:[['']]},'non-text clipboard');
+same(editor.parseClipboard('구분\t2023\t2024\r\nA사\t4.2\t5.1\r\nB사\t"\t"\r\nC사\t3.0\t2.2'),{format:'tsv',rows:[['구분','2023','2024'],['A사','4.2','5.1'],['B사','"','"'],['C사','3.0','2.2']]},'ditto marks in a table copy stay as cells');
+same(editor.parseClipboard('A\tB\n"TEST"\t1'),{format:'tsv',rows:[['A','B'],['"TEST"','1']]},'a quoted word copied from a document keeps its quotes');
+same(editor.parseClipboard('A\tB\n"said ""hi"""\t1'),{format:'tsv',rows:[['A','B'],['said "hi"','1']]},'spreadsheet-escaped quotes still decode');
 
 const sheet=editor.parseClipboard('TEST\t2022\t2023\t2024\nA\t4.2\t5.1\t6.3\nB\t-1.5\t0.8\t2.4\nC\t3.0\t2.2\t-0.6').rows;
 const pasted=editor.paste(blankTable(),0,0,sheet);

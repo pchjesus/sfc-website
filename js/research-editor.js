@@ -156,12 +156,13 @@
     for(;;){
       let cell,next;
       if(text[i]==='"'){
-        let j=i+1,value="",closed=false;
+        let j=i+1,value="",closed=false,escaped=false;
         while(j<text.length){
-          if(text[j]==='"'){if(text[j+1]==='"'){value+='"';j+=2;continue;}closed=true;j++;break;}
+          if(text[j]==='"'){if(text[j+1]==='"'){value+='"';escaped=true;j+=2;continue;}closed=true;j++;break;}
           value+=text[j++];
         }
-        if(closed&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;quoted=true;}
+        const spreadsheetQuote=delimiter!=="\t"||escaped||value.includes("\n");
+        if(closed&&spreadsheetQuote&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;quoted=true;}
       }
       if(cell===undefined){next=i;while(next<text.length&&text[next]!=="\n"&&text[next]!==delimiter)next++;cell=text.slice(i,next);}
       row.push(cell);
@@ -524,6 +525,7 @@
       const last=history[history.length-1];
       if(!last||typed&&!root.confirm("'"+last.label+"' 뒤에 입력한 내용도 함께 되돌아갑니다. 계속할까요?"))return;
       history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();propose(null);
+      if(model.type==="table")layout.value=model.layout||"row";else if(model.type==="bars")layout.value=model.orientation||"horizontal";
       drawGrid();describe();review();refocus();say("'"+last.label+"' 전으로 되돌렸습니다.");
     }
     function focusCell(row,col,edge){
