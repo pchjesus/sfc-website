@@ -295,3 +295,12 @@ are not certified by these mocks. Production data and accounts were not changed.
 **미검증 / 해석 한계:** GitHub Actions의 네트워크 차단 모의 브라우저 결과는 외부 이미지 로드·실제 단말 피로감이나 운영 Supabase Auth/RLS/Storage를 인증하지 않는다. 운영 주소의 외부 HTTP 응답 별도 독립 확인 NOT RUN. 실제 보고서 PDF·작성자 허가·정식 발행 NOT RUN. 성능 개선 수치 미측정. 새 라이브러리나 DB 변경 없음.
 
 **복구:** patch 직전 code-equivalent `a97a063dac1eacb9069a04ee0cb2ef5f31552d14`; 이전 NAV-1~4 `848aebe4b963e15662c164bb41384f9d8161c497`. 실 콘텐츠 발행을 수반하지 않는 코드 롤백은 별도 조작 승인에 따라 수행.
+
+
+## 2026-12-19 — Studio B++ 선택적 표 강조/그래프 방향 검증 후보 (PR #45)
+
+**범위:** Boyacto·Antigravity B+ 통합 결과에 추가하여 표 첫 행 강조(기존) / 첫 열 강조(선택), signed 막대 가로(기존) / 세로(선택)를 제공. 공용 `js/research-rich.js` 파서·렌더러와 `js/research-editor.js` 저장·미리보기 및 RI 0.1 프롬프트만 변경. 새로운 `:::table-column`, `:::bars-vertical`만 opt-in; 기존 본문·RI 스키마·보고서 수치 보존. 새 테스트: `tests/research-style-browser-check.py`, `tests/research-rich-unit.mjs`, `tests/research-editor-unit.mjs`, `tests/research-importer-unit.mjs`. 전체 회귀 테스트는 그대로 유지하고 모달 키보드 Tab 순서에 새 표시 선택 컨트롤을 추가한 점을 기존 B+ keyboard QA에도 반영.
+
+**검증/인수:** PR #45의 SHA별 정적·모의 브라우저 CI와 통합 UI 모션 CI 결과를 확인하고 `main` 병합·Pages 후 별도로 SHA를 대조해 기록. Mock UI/단위 테스트는 원문 PDF의 수치·인용 검증이나 실운영 Auth/JWT/RLS/Storage/권한/파일 공개 수명을 인증하지 못함. 실제 보고서 검증은 [Pipeline next steps](RESEARCH_PIPELINE_NEXT_STEPS.md)와 별도 콘텐츠 공개 승인에 따름.
+
+**분리된 PR #46:** People 이미지 복사 억제·약력 구조화는 현재 Studio B++ PR 범위 밖. 실제 사진 컬럼/조회 및 승인된 초상권·사진 소스 검증 미실행.

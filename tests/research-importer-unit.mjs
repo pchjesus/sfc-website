@@ -16,6 +16,12 @@ const cases=[
  ['too many evidence',{...valid,evidence:Array(101).fill({claim:'x'})},false]
 ];
 for(const [name,value,expected] of cases){assert.equal(parse(JSON.stringify(value)).ok,expected,name);console.log('PASS importer '+name);}
+// Studio B+ integration: only a whole-document JSON fence is stripped.
+assert.equal(parse('```json\n'+JSON.stringify(valid)+'\n```').ok,true,'JSON fenced answer');
+assert.equal(parse('```\n'+JSON.stringify(valid)+'\n```').ok,true,'unlabelled fenced answer');
+assert.equal(parse('```javascript\n'+JSON.stringify(valid)+'\n```').ok,false,'other languages rejected');
+assert.equal(parse('```json\n'+JSON.stringify(valid)+'\n```\nATTACK').ok,false,'trailing content rejected');
+assert.equal(parse('```json\n'+JSON.stringify({...valid,status:'published'})+'\n```').ok,false,'fenced content still subject to publish guard');
 assert.equal(parse('{broken').ok,false);
 assert.equal(parse('x'.repeat(600001)).ok,false);
 assert.equal(parse(JSON.stringify(valid)).article.title,valid.article.title);
@@ -57,3 +63,13 @@ const malformed=parse(JSON.stringify({...valid,article:{...valid.article,body:':
 assert.equal(malformed.ok,true);assert.ok(malformed.warnings.some(v=>v.includes('본문 1행')));
 assert.equal(ri.reviewExport(malformed).article.body,':::bars Invalid\nA | NaN\n:::end');
 console.log('PASS RH-B: six research types, unverified evidence, source dates and lossless review roundtrip');
+
+
+assert.match(ri.promptFor("company"),/:::table-column/);
+assert.match(ri.promptFor("company"),/:::bars-vertical/);
+const variantJson={...valid,article:{...valid.article,body:":::table-column\n| 항목 | 값 |\n| --- | --- |\n| 테스트 | 12 |\n:::end\n\n:::bars-vertical TEST\nA | -1.500 | TEST\n:::end"}};
+const variantResult=parse(JSON.stringify(variantJson));
+assert.equal(variantResult.ok,true,"styled AI result still follows RI 0.1");
+assert.equal(ri.selectFields(variantResult,["research_author"]).body,variantJson.article.body,"styled text is not modified");
+assert.equal(ri.reviewExport(variantResult).article.body,variantJson.article.body,"styled source preserved on export");
+console.log("PASS Importer: optional visual format instructions and lossless RI 0.1 JSON roundtrip");

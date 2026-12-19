@@ -12,8 +12,10 @@
   const presentationGuide=[
     "웹 본문은 원문의 연구 질문, 방법, 근거, 결과, 한계에 맞춰 유연하게 구성하세요. 모든 보고서에 KPI/차트를 강제로 만들지 마세요.",
     "표가 있으면 본문에 Markdown 파이프 표를 사용할 수 있습니다: | 항목 | 값 | 다음 줄은 | --- | --- | 형식. 8열·60행 이하.",
+    "표의 첫 번째 열을 분류 기준으로 강조해야 하는 경우에만 :::table-column / Markdown 표 전체 / :::end 형식으로 감쌀 수 있습니다. 기존 Markdown 표는 상단 행 강조가 기본입니다.",
     "수치가 원문에서 확인된 경우에만 :::metrics 제목 / 이름 | 값 | 설명 / :::end 형식의 핵심 수치를 선택적으로 사용하세요(최대 8개).",
     "비교 가능한 숫자 데이터가 있는 경우에만 :::bars 제목과 단위 / 항목 | 부호 포함 숫자(단위 없이) | 근거·상태 / :::end로 표현하세요(최대 16개). p값·유의성·단위는 설명이나 제목으로.",
+    "세로 막대그래프가 더 적합하면 :::bars-vertical 제목과 단위 / 항목 | 숫자 | 근거·상태 / :::end를 사용할 수 있습니다. 기존 :::bars는 가로 막대가 기본입니다. 숫자와 근거를 임의로 생성하지 마세요.",
     "원문의 해석상 주의와 모형의 한계는 :::note 제목 / 본문 / :::end 형식을 선택할 수 있습니다. 수식은 :::formula 제목 / 일반 텍스트 수식 / :::end로 표현합니다.",
     "기존 # 제목, ## 소제목, - 목록, > 인용도 사용 가능. HTML, 임의 링크, 자바스크립트, 이미지 삽입은 만들지 마세요.",
     "각 표·수치·그래프는 확인 가능한 출처와 원문 위치가 있어야 하며 evidence에도 근거를 기록하세요. 불확실하거나 상충하는 사항은 issues로 남기고 스스로 검증 완료라고 판단하지 마세요.",
@@ -23,10 +25,16 @@
   const typeInstructions={qualitative:"정성 연구는 연구 질문·자료 수집·논증·반례·연구자의 해석과 한계를 보존하세요. 수치가 없으면 표·지표·그래프를 만들지 마세요.",mixed:"혼합 연구는 정량 결과와 정성 해석의 연결 근거, 일치/불일치와 한계를 구분하세요. 상관관계를 인과관계로 바꾸지 마세요.",sparse:"자료가 부족한 연구는 확인된 관찰과 연구 질문만 보존하고 결측값을 0으로 채우거나 비교 지표를 생성하지 마세요.",general:"문서에서 연구 유형을 판별하고 불확실하면 명시하세요.",company:"기업의 사업·재무·가치평가 가정과 비교기업 근거를 구분하세요.",industry:"산업 범위·시장 규모·성장률·경쟁 구조 및 기간을 확인하세요.",macro:"국가·지표·기간·명목/실질·계절조정 여부와 인과 해석을 구분하세요."};
   function promptFor(type){return (typeInstructions[type]||typeInstructions.general)+"\n"+prompt;}
   function realDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
+  function unwrapJson(text){
+    const trimmed=text.trim();
+    // Accept only one whole-document JSON code fence; all schema/security checks still apply.
+    const fenced=/^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i.exec(trimmed);
+    return fenced?fenced[1].trim():trimmed;
+  }
   function parse(text){
     const errors=[],warnings=[],info=["형식 및 일부 일관성 검사만 수행합니다. 원문 검증은 사람이 해야 합니다."];
     if(typeof text!=="string"||text.length>600000)return {ok:false,errors:["JSON 크기 제한(600,000자)을 초과했습니다."],warnings};
-    let raw;try{raw=JSON.parse(text);}catch(_){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."],warnings};}
+    let raw;try{raw=JSON.parse(unwrapJson(text));}catch(_){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."],warnings};}
     function object(v,keys,path){
       if(!v||typeof v!=="object"||Array.isArray(v)){errors.push(path+": 객체가 필요합니다.");return false;}
       for(const k of Object.keys(v))if(!keys.includes(k))errors.push(path+": 허용되지 않는 필드 "+k);

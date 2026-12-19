@@ -10,16 +10,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cms.css?v=3.0-readiness-f">
-<link rel="stylesheet" href="css/research-rich.css?v=3.0-rh0">
+<link rel="stylesheet" href="css/cms.css?v=3.2-bplus-integrated">
+<link rel="stylesheet" href="css/research-rich.css?v=3.3-style-options">
 <link rel="stylesheet" href="css/motion.css?v=2.3.3">
 <link rel="stylesheet" href="css/integrated.css?v=2.6-preview">
 <script defer src="js/cms-config.js?v=2.0"></script>
 <script defer src="js/cms-core.js?v=3.0-readiness-b"></script>
-<script defer src="js/research-rich.js?v=3.0-rh0"></script>
-<script defer src="js/research-editor.js?v=3.0-rhc"></script>
-<script defer src="js/research-importer.js?v=0.1-r3"></script>
-<script defer src="js/cms-admin.js?v=3.0-readiness-c"></script>
+<script defer src="js/research-rich.js?v=3.3-style-options"></script>
+<script defer src="js/research-editor.js?v=3.3-style-options"></script>
+<script defer src="js/research-importer.js?v=0.1-style-options"></script>
+<script defer src="js/cms-admin.js?v=3.2-bplus-integrated"></script>
 <script defer src="js/cms-backup.js?v=1"></script>
 <script defer src="js/cms-studio.js?v=3.0-readiness-f"></script>
 </head>
@@ -78,8 +78,8 @@
   <button type="button" id="insertResearchOutline">빈 본문에 연구 구성 템플릿 넣기</button>
 </div>
 </div>
-<div class="studio-format-bar" aria-label="본문 편집 도구"><button type="button" id="insertGeneralOutline">공지·활동 기본 틀</button><button type="button" data-format="# ">제목</button><button type="button" data-format="## ">소제목</button><button type="button" data-format="- ">목록</button><button type="button" id="openRichEditor" hidden>표·지표·그래프 편집</button><button type="button" id="undoFormat" disabled>서식 취소</button><button type="button" id="redoFormat" disabled>서식 다시 적용</button><button type="button" id="focusEditor" aria-pressed="false">집중 모드</button></div><label>본문<textarea id="postBody" rows="15" maxlength="50000" placeholder="# 제목&#10;&#10;본문을 입력해 주세요.&#10;&#10;## 소제목&#10;- 핵심 항목"></textarea></label>
-<p class="editor-hint"># 제목 · ## 소제목 · - 목록 · 빈 줄 지원. HTML은 실행되지 않습니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div><section id="importReview" class="studio-import-review" hidden><h3>원문 검토 정보</h3><p class="editor-hint">AI 추출 결과이며 검증 완료를 의미하지 않습니다. 원문과 비교하세요. 아래 정보는 현재 작업에서만 표시되며 서버 게시물에 자동 저장되지 않습니다.</p><div id="importReviewContent" class="cms-richtext"></div></section>
+<div class="studio-format-bar" aria-label="본문 편집 도구"><button type="button" id="insertGeneralOutline">공지·활동 기본 틀</button><button type="button" data-format="# ">제목</button><button type="button" data-format="## ">소제목</button><button type="button" data-format="### ">소소제목</button><button type="button" data-format="- ">목록</button><button type="button" data-format="1. ">번호 목록</button><button type="button" data-format="> ">인용</button><button type="button" id="openRichEditor" hidden>표·지표·그래프 편집</button><button type="button" id="undoFormat" disabled>서식 취소</button><button type="button" id="redoFormat" disabled>서식 다시 적용</button><button type="button" id="splitPreviewToggle" aria-pressed="false" aria-controls="splitPreviewPane">실시간 미리보기</button><button type="button" id="focusEditor" aria-pressed="false">집중 모드</button></div><div id="bodyWorkspace" class="studio-body-workspace"><label>본문<textarea id="postBody" rows="15" maxlength="50000" placeholder="# 제목&#10;&#10;본문을 입력해 주세요.&#10;&#10;## 소제목&#10;- 핵심 항목"></textarea></label><section id="splitPreviewPane" class="studio-split-preview" aria-label="실시간 Reader 미리보기" hidden><span class="eyebrow">LIVE READER PREVIEW</span><h3 id="splitPreviewTitle"></h3><p id="splitPreviewMeta" class="editor-hint"></p><div id="splitPreviewOverview" class="reader-overview" hidden><span class="eyebrow">RESEARCH / INTRODUCTION</span><p id="splitPreviewExcerpt"></p></div><nav id="splitPreviewToc" class="reader-toc studio-reader-toc" aria-label="실시간 미리보기 목차" hidden></nav><div id="splitPreviewBody" class="cms-richtext studio-reader-body"></div></section></div>
+<p class="editor-hint"># 제목 · ## 소제목 · ### 소소제목 · - 목록 · 1. 번호 목록 · > 인용 · 빈 줄 지원. HTML은 실행되지 않습니다. Research 글에서는 표·그래프 안에 커서를 두면 편집 단추가 그 요소를 바로 엽니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div><section id="importReview" class="studio-import-review" hidden><h3>원문 검토 정보</h3><p class="editor-hint">AI 추출 결과이며 검증 완료를 의미하지 않습니다. 원문과 비교하세요. 아래 정보는 현재 작업에서만 표시되며 서버 게시물에 자동 저장되지 않습니다.</p><div id="importReviewContent" class="cms-richtext"></div></section>
 <div class="studio-field-grid">
 <label>대표 이미지 URL<input id="postCoverUrl" type="url" placeholder="https://..."></label>
 <label>대표 이미지 업로드<input id="postCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -91,6 +91,7 @@
 </form>
 <dialog id="publicationReview" class="publication-review" aria-labelledby="publicationTitle"><h2 id="publicationTitle">Publication review.</h2><p id="publicationSummary"></p><p id="publicationTime" class="editor-hint"></p><p id="publicationAssets" class="studio-inline-warning"></p><div id="publicationChecks"></div><p class="editor-hint">운영자의 확인이며, 시스템이 원문 진위나 연구 정확성을 보증하지 않습니다.</p><div class="editor-toolbar"><button id="cancelPublication" type="button" class="secondary">취소</button><button id="confirmPublication" type="button" class="primary" disabled>발행 확정</button></div></dialog>
 <div id="previewPanel" class="preview-panel" hidden><button type="button" id="previewWidth" class="secondary" aria-pressed="false">모바일 폭 미리보기</button><span class="eyebrow">ARTICLE PREVIEW</span><h2 id="previewTitle"></h2><p id="previewResearchMeta" class="editor-hint"></p><div id="previewOverview" class="reader-overview" hidden><span class="eyebrow">RESEARCH / INTRODUCTION</span><p id="previewExcerpt"></p></div><nav id="previewToc" class="reader-toc studio-reader-toc" aria-label="미리보기 목차" hidden></nav>
+<div id="previewComponents" class="preview-components" hidden></div>
 <div class="cms-richtext studio-reader-body" id="previewBody"></div>
 <p class="editor-hint" id="previewAssetNote"></p><a id="previewLocalPdf" class="secondary" target="_blank" rel="noopener noreferrer" hidden>선택한 PDF 열기 (이 기기)</a><button type="button" id="closePreview" class="secondary">편집으로 돌아가기</button></div>
 <div class="editor-danger"><button type="button" id="unpublishPost" hidden>게시 취소</button><button type="button" id="trashPost" hidden>휴지통으로</button><button type="button" id="restorePost" hidden>복구하기</button><button type="button" id="deletePost" hidden>영구 삭제</button><button type="button" id="historyButton" hidden>수정 이력</button><button type="button" id="duplicatePost" hidden>새 임시글로 복제</button><button type="button" id="compareServer" hidden>서버 최신본 비교</button></div>

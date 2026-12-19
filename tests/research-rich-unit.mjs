@@ -108,3 +108,25 @@ const escaped=rich.parse("| A | B |\n| --- | --- |\n| x\\|y | z\\\\ |" );
 assert.equal(escaped.ok,true);assert.equal(escaped.blocks[0].rows[0][0],"x|y");
 assert.equal(escaped.blocks[0].rows[0][1],"z\\");
 console.log("PASS RH-A: precision, raw preservation, issue locations, malformed and escaped input");
+
+
+const leftTable=":::table-column\n| 항목 | 2024 | 2025 |\n| --- | --- | --- |\n| 매출액 | 100 | 125 |\n| 순이익 | 9 | 14 |\n:::end";
+const leftParsed=rich.parse(leftTable);
+assert.equal(leftParsed.ok,true,"column-highlighted table parses");
+assert.equal(leftParsed.blocks[0].type,"table");
+assert.equal(leftParsed.blocks[0].layout,"column");
+assert.equal(leftParsed.blocks[0].rows[1][2],"14");
+assert.equal(rich.parse("| A | B |\n| --- | --- |\n| x | y |").blocks[0].layout,undefined,"legacy table layout unchanged");
+const verticalChart=":::bars-vertical TEST · %\n상승 | +4.20 | TEST\n하락 | -3.500 | TEST\n:::end";
+const verticalParsed=rich.parse(verticalChart);
+assert.equal(verticalParsed.ok,true);
+assert.equal(verticalParsed.blocks[0].type,"bars");
+assert.equal(verticalParsed.blocks[0].orientation,"vertical");
+assert.deepEqual(JSON.parse(JSON.stringify(verticalParsed.blocks[0].values.map(x=>x.rawValue))),["+4.20","-3.500"]);
+assert.equal(rich.parse(":::bars TEST\nA | 1\n:::end").blocks[0].orientation,undefined,"legacy bars orientation unchanged");
+for(const wrong of [":::table-column\n| A | B |\n| --- | --- |\n| 1 | 2 | 3 |\n:::end",":::table-column\nnot a table\n:::end",":::bars-vertical TEST\nA | NaN\n:::end"]){
+ const out=rich.parse(wrong);assert.equal(out.ok,false,"invalid style block fails closed");
+ assert.equal(out.blocks[0].type,"paragraph","invalid source remains visible");
+ assert.equal(out.blocks[0].text,wrong,"raw source is not lost");
+}
+console.log("PASS Research presentation: opt-in row/column table emphasis and signed vertical bars; legacy unchanged");

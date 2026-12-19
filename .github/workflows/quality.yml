@@ -40,7 +40,11 @@ jobs:
       - run: python tests/v29-structured-studio-check.py
       - run: python tests/research-harness-browser-check.py
       - run: python tests/research-editor-browser-check.py
+      - run: python tests/research-editor-bplus-browser-check.py
+      - run: python tests/research-style-browser-check.py
+      - run: python tests/studio-bplus-integration-browser-check.py
       - run: python tests/research-public-browser-check.py
+      - run: python tests/research-table-wrap-browser-check.py
       - run: python tests/research-generality-browser-check.py
       - run: python tests/nav-ux-browser-check.py
       - run: python tests/nav-calm-browser-check.py
