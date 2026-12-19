@@ -1,5 +1,7 @@
 # SFC v3.x — 개발 로드맵
 
+**2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
+
 **2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
 
 **2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
@@ -69,11 +71,11 @@ Studio S2/S3 중심: 검수 체크리스트/검수 상태(초안→검수→승�
 
 ## 3.2. 병행 개발 트랙 — Ownership & Handover (H0~H4)
 
-2026-12-02 소유자 합의: [이관 및 인수인계 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md). H0 의존성 감사, H1 주소/설정 이식성은 출시 전 후보; H2 운영 책임·도메인·인증은 v3.0 전후; H3 실복원과 H4 이전/승계는 v3.2 중심. 실제 이전은 특정 버전과 무관하게 필요 시 별도 승인 후 실행한다. 먼저 최소 백업/복구 및 권한 점검을 충족해야 하며, H3/H4의 모든 기능 완료까지 출시를 무조건 지연시키지 않는다. v3.4에는 이전 URL 호환·canonical·sitemap 동기화 포함. 현재는 문서 반영만 승인; H0~H4 모두 미착수, 조직·계정·DNS·DB·코드·배포 설정 그대로. 보고서 분석과 기존 로드맵은 병행 가능.
+2026-12-02 소유자 합의: [이관 및 인수인계 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md). H0 의존성 감사, H1 주소/설정 이식성은 출시 전 후보; H2 운영 책임·도메인·인증은 v3.0 전후; H3 실복원과 H4 이전/승계는 v3.2 중심. 실제 이전은 특정 버전과 무관하게 필요 시 별도 승인 후 실행한다. 먼저 최소 백업/복구 및 권한 점검을 충족해야 하며, H3/H4의 모든 기능 완료까지 출시를 무조건 지연시키지 않는다. v3.4에는 이전 URL 호환·canonical·sitemap 동기화 포함. #56 H0 주요 인벤토리 확보, 세부 검증 잔여; H1~H4 실행 미착수. 조직·계정·DNS·DB 변경 별도 승인. 보고서 분석과 기존 로드맵은 병행 가능.
 
 ## 3.3. 병행 개발 트랙 — Performance & Efficiency (PERF0~PERF4)
 
-2026-12-02 소유자 승인: [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md). R8의 기존 성능 기반과 v3.4 목표를 유지하며 실제 측정·저위험 경량화·코드 효율·데이터 규모 대응·지속 관리로 세분화한다. PERF0은 진단만, PERF1은 v3.0 전후 저위험 개선, PERF2는 v3.0~3.2 코드/렌더링 개선, PERF3은 v3.1~3.2 데이터 조회 및 Studio 규모 대응, PERF4는 v3.4 성능 관리. 모든 PERF 단계는 미착수; 보고서 수령 또는 12월 9일 개발자 자문 후 사용자와 실행 범위를 다시 확정. 현 시점 문서 반영만 승인. 동일 코드 호스팅 비교와 동일 호스팅 코드 개선을 분리하고, H0~H2 및 RI와 중복 구현 금지. 실제 측정에서 문제 없는 부분은 유지하며 대규모 리팩터링/프레임워크 전환은 별도 결정. 출시 차단 성능 문제만 근거에 따라 앞당긴다.
+2026-12-02 소유자 승인: [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md). R8의 기존 성능 기반과 v3.4 목표를 유지하며 실제 측정·저위험 경량화·코드 효율·데이터 규모 대응·지속 관리로 세분화한다. PERF0은 진단만, PERF1은 v3.0 전후 저위험 개선, PERF2는 v3.0~3.2 코드/렌더링 개선, PERF3은 v3.1~3.2 데이터 조회 및 Studio 규모 대응, PERF4는 v3.4 성능 관리. #56 PERF0 핵심 실측 확보/상세 미완료. PERF1 출시 전 우선 후보(모바일 Cold 6.272s), PERF2/3은 근거 기반 후속, PERF4 장기; 실제 코드 변경은 별도 승인. 현 시점 문서 반영만 승인. GitHub Pages 내 동일 조건 전후 비교만 진행하고, H0~H2 및 RI와 중복 구현 금지. 실제 측정에서 문제 없는 부분은 유지하며 대규모 리팩터링/프레임워크 전환은 별도 결정. 출시 차단 성능 문제만 근거에 따라 앞당긴다.
 
 ## 4. 장기 확장 (수요와 데이터 축적 후)
 
