@@ -2,7 +2,7 @@
 (() => {
  const clone=v=>JSON.parse(JSON.stringify(v));
  const row=(id,title,status='draft')=>({id,title,status,kind:'notice',body:'Original body',excerpt:'',updated_at:'2026-01-01T00:00:00Z',deleted_at:null,scheduled_at:null});
- window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
+ window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
@@ -64,6 +64,10 @@
     }
     if(m.readDelay&&table==='cms_site_settings')await new Promise(r=>setTimeout(r,m.readDelay));
     if(m.readFailTable===table)return {data:null,error:{message:'synthetic read failure'},count:null};
+    if(table==='cms_people'&&q.columns?.split(',').includes('photo_url')){
+      m.peoplePhotoReads++;
+      if(!m.peoplePhotoColumn)return {data:null,error:{code:'42703',message:'column cms_people.photo_url does not exist'},count:null};
+    }
     let data=table==='cms_admins'?(['admin','developer'].includes(m.mode)?m.admins:[]):table==='cms_developers'?(m.mode==='developer'?m.developers:[]):table==='cms_posts'?m.rows:table==='cms_site_settings'?m.settings:table==='cms_post_revisions'?m.history:table==='cms_sessions'?m.sessions:table==='cms_people'?m.people:[];
     data=data.filter(r=>q.filters.every(([k,v])=>{
       if(v&&typeof v==="object"&&Array.isArray(v.values))return v.values.includes(r[k]);
