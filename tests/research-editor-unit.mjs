@@ -232,7 +232,7 @@ assert.equal(editor.moveRow(styledBars,0,1).orientation,"vertical","chart reorde
 assert.throws(()=>editor.encode({...styledTable,layout:"unexpected"}),/강조 방향/);
 assert.throws(()=>editor.encode({...styledBars,orientation:"unexpected"}),/그래프 방향/);
 const mixedStyled="앞 문단\n\n"+styledTableRaw+"\n\n"+styledBarsRaw+"\n\n뒤 문단";
-assert.deepEqual(editor.components(mixedStyled).map(x=>x.block.type),["table","bars"]);
+same(editor.components(mixedStyled).map(x=>x.block.type),["table","bars"]);
 assert.equal(editor.components(mixedStyled)[0].block.layout,"column");
 assert.equal(editor.components(mixedStyled)[1].block.orientation,"vertical");
 console.log("PASS Studio presentation: persisted style, editable source ranges, signed numbers and safe operations");
