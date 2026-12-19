@@ -1,5 +1,7 @@
 # SFC v3.0 Readiness — 통합 선행 개발 실행 명세
 
+**2026-12-19 후속 상태:** R0~R8 재실행/중복 구현 금지. #51 RP-1/2 실자료 자동 검수 보고 및 CI PASS, 최종 수용 대기. 이후 [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md), [RP-5A/B/C·도메인](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 및 L0~L6를 사용. I-08 미실행 표기는 과거 상태이며 현재 최종 수용은 미완료. 실제 운영 보안·공개 권리·발행 별도 승인.
+
 **2026-12-19 상태:** R0–R8 선행 개발은 완료되어 main과 Pages에 반영됐고, 후속 RH-A–F/NAV-10/Studio B++ #45/People #47의 코드·모의 QA도 배포 완료. 이 문서의 2026-11-27 SHA와 예정 시나리오는 **역사적 실행 규격**이다. **v3.0 정식 출시(실제 PDF 원문 검증·운영 JWT/RLS/Storage·공개 승인)는 아직 미완료**. 현재 GitHub Pages+Supabase 아키텍처·L0~L6·후속 절차는 [2026-12-19 기준](RELEASE_BASELINE_2026-12-19.md)과 [최신 로드맵](V3_ROADMAP.md) 참조.
 
 확정일: 2026-11-27 (KST) · 사용자 요청: v3.0~v3.4 중 보고서 불필요 작업 통합, 문서 최신화, 이후 순차 실행.

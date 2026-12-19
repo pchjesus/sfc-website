@@ -1,5 +1,7 @@
 # SFC — Developer access, login design and Studio guide
 
+**Current operational addendum (2026-12-19):** production Auth and administrator allowlist were empty at the read-only observation; D4 and the independent developer role migration remain deferred. [RP-5A/C security runbook](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) governs signup restriction, approved first-admin bootstrap, individual MFA/recovery, real role and revocation tests. Dashboard MFA and Studio MFA are distinct. Never enable the candidate role merely to complete the first publication.
+
 Current source and QA: [baseline](CURRENT_BASELINE.md); [R0–R8](V3_READINESS_PLAN.md). D3.1 has role-gated Developer pane, diagnostics and JSON export; D4 not run. B login copy implemented.
 
 2026-11-27 · D3.1 frontend and SQL candidate merged; production migration/account activation still deferred.

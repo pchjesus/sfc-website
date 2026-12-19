@@ -1,5 +1,7 @@
 # SFC NAV — 공개 홈페이지 탐색 편의 개선 (NAV-0~NAV-4)
 
+**2026-12-19 현재 상태:** NAV-0~10 코드·mock QA·Pages 완료, 후속 Studio B++ [#45](https://github.com/pchjesus/sfc-website/pull/45) 완료, #35 종료. 아래 NAV→Studio 후보 실행 순서는 역사적 기록이며 재구현하지 않는다. RP-4에서 실제 선행 연구 Home/Research/Reader·직접 링크/검색·4폭 회귀를 비공개로 확인한다. 실제 기기/성능은 미검증. [RP 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md).
+
 2026-12-04 · 학회장 첫 방문 피드백 + 소유자 실행 승인
 연결: [V3_ROADMAP.md](V3_ROADMAP.md), [CURRENT_BASELINE.md](CURRENT_BASELINE.md), [Studio UX](STUDIO_UX_ROADMAP.md), [Issue #35](https://github.com/pchjesus/sfc-website/issues/35)
 

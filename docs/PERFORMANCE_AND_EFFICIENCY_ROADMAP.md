@@ -1,5 +1,7 @@
 # SFC — Performance & Efficiency (PERF0–PERF4)
 
+**2026-12-19 후속 실행 기준:** 자문 수령 및 RP-1/2 자동 검수 보고는 완료, PERF0 전체 실측은 아직 NOT STARTED. [RP-5B](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md)로 H0와 읽기 전용 병행 가능(별도 착수 승인). ICN/HSTS 관련 자문은 독립 HTTP 확인되지 않았으며 성능 수치로 간주하지 않는다. 현재 Pages 동일 SHA의 반복 측정 후 필요한 개선만 선정. Cloudflare/호스팅 비교 없음.
+
 **2026-12-19 최신 결정:** GitHub Pages+Supabase 백엔드를 유지하며 **다른 호스팅 이전·성능 비교는 현재 과제에서 제외**한다. PERF0–PERF4는 여전히 **NOT STARTED**(기존 소스 인벤토리는 실측 아님). 실제 GitHub Pages에서 속도·리소스·데이터 조회를 먼저 측정하고, 문제가 확인될 때만 디자인을 보존하는 저위험 최적화를 검토한다. [운영 기준](RELEASE_BASELINE_2026-12-19.md) · [v3.x 로드맵](V3_ROADMAP.md).
 
 ## 1. 목표 및 범위

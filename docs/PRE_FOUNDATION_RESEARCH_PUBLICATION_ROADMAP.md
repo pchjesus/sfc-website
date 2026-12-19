@@ -1,5 +1,7 @@
 # SFC — 선행 연구 사례 탑재 실행 명세 (RP-1~RP-6)
 
+**2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
+
 **2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
 
 **2026-12-19 사용자 결정 / 문서 반영 승인. 구현 착수는 별도 결정.**
@@ -20,7 +22,7 @@
 
 ## 3. 실행 패키지
 
-모든 단계 현재 **NOT STARTED** (자료 수령/예비 적합성 검토만 완료). RP-1~RP-2를 우선 제안하되 사용자 실행 승인 전 착수하지 않는다. RP-3는 실제 검수 결과에서 문제가 입증된 범위만 추진하고, RP-5의 H0/PERF0은 별도 승인 후 병행할 수 있다.
+RP-1~RP-2는 Draft PR #51의 자동 검수 보고 및 합성 CI SUCCESS, **최종 수용 대기**(실제 비공개 JSON/HTML·원문 대조·수정 저장/재열기/undo/복구·사용자 검수 확인). RP-3~RP-6 본 실행 미착수, RP-5 읽기 전용 예비 관측 완료. RP-3는 입증된 범위만, RP-5A/B는 별도 승인 후 병행 가능. [RP-5 상세 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md).
 
 | 단계 | 작업/산출물 | 완료 증거 / 승인 경계 |
 |---|---|---|
@@ -28,7 +30,7 @@
 | RP-2 실자료 Studio/Reader 검수 (RH-E / I-08) | 네트워크 격리 로컬/mock에서 RI JSON 신규 임시글 적용, 편집·붙여넣기·분할 미리보기·재열기·저장/복구·undo·공용 Reader 검수 | 원문 전사 불일치 0건 또는 차단 항목 명시, 미지원 요소 원문 참조로 보존; PC/모바일 실자료 화면은 비공개만. 운영 DB에 임시글 생성하지 않음. |
 | RP-3 표현 보완 (RH-C / v3.2 일부 앞당김) | 실제 격차 목록과 우선순위 작성. 신뢰구간·유의성 구분, 비교 기준선, 양음수/미표기 차트값, 수식/캡션/넓은 표 등 필요 기능의 범용 설계 | 수정 필요성이 입증되고 사용자 범위 승인 후 별도 코드 PR; 합성 fixture만 공개 테스트에 사용. 기존 schema 0.1·Markdown·표/막대 문법과 backward compatibility 및 편집 round-trip 유지. 불필요하면 SKIPPED 및 사유. |
 | RP-4 비공개 사이트 통합 검수 (RH-D/E) | Home 대표 연구, Research 목록/검색, Reader 전체 본문, 원본 PDF 연결, 선행 연구 출처, 편집 UI 통합. 원문과 같은 게시물 ID/참조 원칙 | 사용자 조작 가능한 격리 검수본(로컬 등 승인된 비공개 환경); 360/390/768/1440px, 키보드/뒤로가기/직접 링크, 모바일 표/PDF 대체 열기, DEMO와 실제 콘텐츠 구분. 공개 Pages 시연 금지. 사용자 시각·콘텐츠 검수. |
-| RP-5 운영 준비 (RH-F / L0~L3) | H0 의존성 감사, PERF0 현 Pages 실측(별도 승인 후 병행); H2 최초 관리자/책임자/회수·최소 복구; 실제 Auth/JWT/RLS/Storage 직접 접근·파일 수명/백업·복원 검증, 독립 보안 리뷰 및 전체 회귀 | L0~L3 필수 증거, P0/P1 없음. 실제 계정/DB/Storage 설정·검증 쓰기/복원은 개별 승인. H0에 main 보호/규칙·Actions 의존성 포함. PERF 개선은 실측 증거 있을 때만 별도 승인. |
+| RP-5 운영 준비 (RH-F / L0~L3) | RP-5A 가입·MFA·최초 관리자·main 보호·파일 정책; RP-5B H0/PERF0 읽기 전용; RP-5C 실 JWT/RLS/Storage·복구·독립 리뷰; 선택적 H1/H2-D 도메인. [RP5_SECURITY_AND_DOMAIN_RUNBOOK.md](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) | L0~L3 필수 증거, P0/P1 없음. 실제 계정/DB/Storage 설정·검증 쓰기/복원은 개별 승인. H0에 main 보호/규칙·Actions 의존성 포함. PERF 개선은 실측 증거 있을 때만 별도 승인. |
 | RP-6 공식 탑재 (L4~L6) | 공동저자/프로그램 권리·개인정보·재게시 범위 및 내용 확인, 학회와 소유자의 별도 명시 발행 승인 후 최종 PDF만 Supabase Storage 등록, Studio 기존 발행 흐름으로 공개 | 익명 Home/Research/Reader/PDF 직접 URL·공유·모바일 및 DEMO 전환, 비공개/파일 철회·고아 파일/실패 복구 검증; 공개 승인 전 실행 금지. 배포와 콘텐츠 승인 분리. |
 
 ## 4. 표현·데이터 검수 규칙
