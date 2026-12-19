@@ -1,4 +1,6 @@
 # SFC v3.0 독립 전체 감사 — 실행 지시서
+
+**2026-12-19 최신 독립 감사 범위:** 아래 기준 SHA는 역사적 감사 지시. 새 감사 시작 전 live main/PR 및 Actions, [현재 기준선](CURRENT_BASELINE.md), [RP-5 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md), [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) 확인. 전체 quality.yml 테스트 및 최신 Research/Studio B++/NAV/People 계약 포함. 소스/정책/계정·main 보호/외부 SDK·공급망/파일 직접 URL·세션 회수/가입 설정 및 복구 시험을 범위에 포함하되 실제 쓰기 시험은 별도 승인된 격리 환경. 카탈로그 관측·mock CI·#51 실자료 결과 보고를 독립 보안 PASS로 간주하지 않는다.
 기준 main b3aa5edeba1f768b03ae7a8a002e416947a63319; 정비 PR candidate는 PR head를 재확인. 코드 변경/병합/배포/운영 DB 변경/계정 생성/실제 보고서 발행은 리뷰 역할에서 금지. 공개 저장소에서 synthetic fixtures만 사용. AGENTS.md, CURRENT_BASELINE.md, V3.0_PREFLIGHT.md 먼저 읽고 npm test와 browser-check.py, integrated-check.py, people-recruitment-check.py, v29-structured-studio-check.py 실행 가능 여부/결과/환경 기록. 코드 리뷰는 전체 파일 범위와 diff를 구분하고 실제 수행하지 않은 것을 NOT RUN으로 표시.
 
 1. 저장/발행: CAS, 자동저장, 무응답/재시도, 세션 전환, 체크리스트 변경 무효화, 예약 시간, 공개→비공개→휴지통→복원, 실패 파일과 공개 URL 잔존.

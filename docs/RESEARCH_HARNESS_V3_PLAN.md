@@ -1,5 +1,7 @@
 # SFC v3.0 — 범용 Research Publishing Harness 실행 로드맵
 
+**2026-12-19 최신 적용:** 아래 2026-12-03 실행 계획과 Draft #27은 역사적 기준. RH-A~F 코드 및 Studio B++ #45 배포 완료. [#51](https://github.com/pchjesus/sfc-website/pull/51) RP-1/2 자동 검수 보고/CI 성공, 최종 수용 대기. 이후 [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md), [RP-5](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 순서와 승인 적용. 승인된 16p 원본 한 개의 reference 브랜치 예외 외 실자료/JSON/검수 결과 비공개 유지.
+
 - 승인/정리: 2026-12-03 (KST)
 - 기준: R0~R8 및 Preflight 완료, 운영 기준 main 별도 확인
 - 기능 파일럿: `feature/research-harness-v3-pilot`, [Draft PR #27](https://github.com/pchjesus/sfc-website/pull/27)

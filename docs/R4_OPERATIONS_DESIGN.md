@@ -1,4 +1,6 @@
 # R4 operations design — proposal, NOT applied
+
+**2026-12-19 status note:** historical design candidate; R0–R8 and Studio B++ source shipped, not every design proposal implemented. Production working-copy/schema changes and real restoration are not approved. [RP-5A/C](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) is the current operational gate; defer broader S2/S3/H3/H4 unless evidence shows a launch blocker.
 Baseline 4085ba93de1f216dc7d70930ccaa3ef83a5c3fec. Existing production three-superadmin model unchanged. No migrations, live accounts, Storage changes or API connections authorized. Private infrastructure needs separate approval and local/staging validation first.
 
 | Area | Candidate interface and constraints | Verification / rollback |

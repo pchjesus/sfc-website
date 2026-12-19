@@ -1,5 +1,7 @@
 # RH-C B+ — Studio table and chart editing (issue #35)
 
+**2026-12-19 current status:** historical local B+ candidate record; follow-up Studio B++ [#45](https://github.com/pchjesus/sfc-website/pull/45) merged/deployed, issue #35 closed. Draft #51 reports real-report isolated import and 26-component round-trip success, pending owner acceptance and edit/save/reopen/undo/recovery evidence. [RP-1–6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) defines optional generic chart reference line, emphasis/muted and confidence interval candidates; no new implementation authorized here.
+
 2026-12-09 KST. Branch `feature/rh-c-studio-bplus`, main base
 `b361d5884e34e4628d6ebb09b8caa452c9a9feb7`, stacked on `fix/reader-table-mobile-wrap`
 (Reader table wrapping fix, one commit) so the two apply in order. Candidate

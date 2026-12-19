@@ -1,4 +1,6 @@
 # SFC Studio 운영 안내 — v3.0 First Publication 준비 / 이전 구현 이력
+
+**2026-12-19 후속 운영 안내:** 최초 운영 계정은 아직 없음(읽기 전용 관측). [RP-5A/C](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 승인 후 관리자 초대·allowlist·공개 가입 차단·복구·권한 확인부터 실시. [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)의 #51 실자료 자동 검수 보고는 최종 수용 대기. 검수 JSON은 로컬 격리에서만 사용하며 원문 대조/저장·재열기/undo/복구 확인, 사용자 승인 전 실제 임시글·파일 업로드·발행 금지. 공개 파일의 직접 URL 철회는 글 비공개와 별개.
 **2026-12-19 최신:** Studio B++ [PR #45](https://github.com/pchjesus/sfc-website/pull/45) 코드 배포 완료. 표(상단 행/좌측 열 강조)·막대그래프(가로/세로)·TSV/CSV 셀 편집/undo, 실시간 Reader 분할 미리보기, JSON 코드펜스 JSON 가져오기로 신규 임시글 자동 채움이 가능하다. 외부 AI에 원본 PDF를 제공해 RI JSON을 생성하는 단계는 **사이트 밖**에서 진행. 실제 PDF 내용/수치 대조, 운영 Auth/RLS/Storage와 게시 허가는 검증·승인 전이다. [최신 출시 기준](RELEASE_BASELINE_2026-12-19.md). 아래는 이전 버전 안내를 보존한 것이다.
 
 ## 빠른 시작
