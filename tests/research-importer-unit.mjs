@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const scope={};vm.runInNewContext(readFileSync('js/research-importer.js','utf8'),scope);
+const scope={};
+vm.runInNewContext(readFileSync('js/research-rich.js','utf8'),scope);
+vm.runInNewContext(readFileSync('js/research-importer.js','utf8'),scope);
 const parse=scope.SFC_RESEARCH_IMPORTER.parse;
 const valid={schema_version:'0.1',kind:'research',source:{filename:'TEST ONLY'},article:{title:'TEST ONLY report',body:'Synthetic content'},evidence:[{claim:'Test claim',locator:'p.1',review_status:'unverified'}],references:[],issues:[]};
 const cases=[
@@ -58,9 +60,8 @@ assert.notEqual(ri.promptFor('qualitative'),ri.promptFor('company'));
 assert.match(ri.promptFor('sparse'),/결측값을 0으로/);
 const later=parse(JSON.stringify({...valid,source:{written_date:'2025-01-01',data_date:'2025-02-01'}}));
 assert.ok(later.warnings.some(v=>v.includes('사후 자료')));
-vm.runInNewContext(readFileSync('js/research-rich.js','utf8'),scope);
 const malformed=parse(JSON.stringify({...valid,article:{...valid.article,body:':::bars Invalid\nA | NaN\n:::end'}}));
-assert.equal(malformed.ok,true);assert.ok(malformed.warnings.some(v=>v.includes('본문 1행')));
+assert.equal(malformed.ok,true);assert.equal(malformed.structureErrors[0].line,1);
 assert.equal(ri.reviewExport(malformed).article.body,':::bars Invalid\nA | NaN\n:::end');
 console.log('PASS RH-B: six research types, unverified evidence, source dates and lossless review roundtrip');
 
@@ -73,3 +74,41 @@ assert.equal(variantResult.ok,true,"styled AI result still follows RI 0.1");
 assert.equal(ri.selectFields(variantResult,["research_author"]).body,variantJson.article.body,"styled text is not modified");
 assert.equal(ri.reviewExport(variantResult).article.body,variantJson.article.body,"styled source preserved on export");
 console.log("PASS Importer: optional visual format instructions and lossless RI 0.1 JSON roundtrip");
+
+const withBody=body=>parse(JSON.stringify({...valid,article:{...valid.article,body}}));
+for(const body of ['Data: DART','p<0.05','a<b<c','A < B 및 C > D','x<y && z>0','매출 < 비용, 부채 > 자산']){
+ assert.equal(withBody(body).ok,true,body);
+}
+for(const body of ['<img src=x onerror=alert(1)>','<!-- test -->','<svg/onload=x>','ONCLICK = x','JaVa\nScRipt :x','vbscript:x','java&#x73;cript&colon;x','d&#97;ta:text/html,x','DATA : image/svg+xml,x','data:,x','data:;base64,QQ==','&lt;script&gt;','< script >','<script x="<">','java&Tab;script&#58;x','Vb ScrIpt&colon;x','java\u0000script:x']){
+ assert.equal(withBody(body).ok,false,body);
+}
+const syntax=parse('{\n"PRIVATE": 1,}').errors.join();
+assert.match(syntax,/2행 14열/);
+assert.doesNotMatch(syntax,/PRIVATE/);
+assert.match(parse('```json\n{\n"PRIVATE": 1,}\n```').errors.join(),/3행 14열/);
+assert.doesNotMatch(parse('{\n"PRIVATE": }').errors.join(),/PRIVATE/);
+const badTable=withBody('| A | B |\n| X | Y |');
+assert.equal(badTable.ok,true);
+assert.equal(badTable.structureErrors[0].endLine,2);
+assert.equal(ri.selectFields(badTable,[]).body,'| A | B |\n| X | Y |');
+for(const key of ['references','issues','evidence']){
+ const list=n=>parse(JSON.stringify({...valid,[key]:Array(n).fill({})}));
+ assert.equal(list(100).ok,true);
+ const over=list(101);
+ assert.equal(over.ok,false);
+ assert.match(over.errors.join(),/100개/);
+ if(key==='references')assert.doesNotMatch(over.warnings.join(),/참고문헌 목록이 없습니다/);
+ if(key==='evidence')assert.doesNotMatch(over.warnings.join(),/근거 목록이 없습니다/);
+}
+for(const [key,max] of Object.entries({body:50000,research_method:2000,research_limitations:2000})){
+ const limited=n=>parse(JSON.stringify({...valid,article:{...valid.article,[key]:'X'.repeat(n)}}));
+ assert.equal(limited(max).ok,true);
+ assert.ok(limited(max+1).errors.join().includes(String(max)));
+}
+for(const term of ['600,000','8열','60행','16개','8개','100개','동의','익명'])assert.ok(ri.prompt.includes(term),term);
+for(const [kind,max] of [['metrics',8],['bars',16]]){
+ const block=n=>withBody(':::'+kind+' TEST\n'+'X | 1\n'.repeat(n)+':::end');
+ assert.equal(block(max).structureErrors.length,0);
+ assert.ok(block(max+1).structureErrors[0].message.includes(String(max)));
+}
+console.log('PASS B04/B07/B12/B13 synthetic import boundaries');

@@ -159,3 +159,17 @@ const explicit=rich.parse(":::bars TEST\n::ref | -200 | 123 | reference\n::ref |
 assert.equal(explicit.ok,true);assert.equal(explicit.blocks[0].reference.value,-200);assert.equal(explicit.blocks[0].reference.label,"123");assert.equal(explicit.blocks[0].values[0].label,"::ref");assert.equal(explicit.blocks[0].values[0].muted,true);
 assert.equal(rich.parse(":::bars TEST\n::ref | 1 | A | reference\n::ref 2 | B\nX | 1\n:::end").ok,false);
 console.log("PASS RP-3 legacy reserved labels, explicit disambiguation and signed reference");
+
+for(const broken of ["| A | B |\n| x | y |","| A | B |\n| --- |\n| x | y |","| A | B |\n| --- | --- |\n| x |","| --- | --- |\n| x | y |"]){
+  const result=rich.parse("intro\n"+broken+"\nend");
+  assert.equal(result.ok,false);
+  assert.equal(result.diagnostics.length,1);
+  assert.equal(result.diagnostics[0].line,2);
+  assert.equal(result.diagnostics[0].endLine,1+broken.split("\n").length);
+  assert.equal(result.blocks[1].type,"paragraph");
+  assert.equal(result.blocks[1].text,broken);
+}
+for(const prose of ["A | B\nC | D","| A | B |","| A | B |\n| --- | --- |\n| x\\|y | |"]){
+  assert.equal(rich.parse(prose).ok,true);
+}
+console.log("PASS B04/B07 table ranges and literal pipes");

@@ -104,9 +104,8 @@
         if(end>=lines.length){found.push({kind:"open",start,end:raw.length,line:i+1,endLine:lines.length});break;}
         kind="block";
       }else if(pipe(lines[i])&&i+1<lines.length&&pipe(lines[i+1])){
-        const top=rich().parse(lines[i]+"\n"+lines[i+1]);
-        if(!top.ok){kind="broken";end=i+1;}
-        else if(top.blocks[0].type==="table"){kind="table";end=i+1;while(end+1<lines.length&&pipe(lines[end+1]))end++;}
+        end=rich().tableEnd(lines,i);
+        kind="table";
       }else if(quoting(lines[i])){kind="quote";while(end+1<lines.length&&quoting(lines[end+1]))end++;}
       const length=lines.slice(i,end+1).join("\n").length;
       if(kind)found.push({kind,start,end:start+length,line:i+1,endLine:end+1});
@@ -117,7 +116,7 @@
   function components(raw){
     const found=[];
     for(const part of scan(raw)){
-      if(part.kind==="open"||part.kind==="broken")continue;
+      if(part.kind==="open")continue;
       const parsed=rich().parse(raw.slice(part.start,part.end)),kind=parsed.blocks[0]?.type;
       if(!parsed.ok||!Object.hasOwn(names,kind)||parsed.blocks.some(v=>v.type!==kind)||kind!=="quote"&&parsed.blocks.length!==1)continue;
       const block=parsed.blocks[0];
@@ -127,7 +126,7 @@
     return found;
   }
   function occupied(raw){
-    const zones=scan(raw).filter(part=>part.kind!=="table"&&part.kind!=="broken").map(part=>({start:part.start,end:part.end,line:part.line,endLine:part.endLine,open:part.kind==="open"}));
+    const zones=scan(raw).filter(part=>part.kind!=="table").map(part=>({start:part.start,end:part.end,line:part.line,endLine:part.endLine,open:part.kind==="open"}));
     const lines=raw.split("\n");let offset=0;
     for(let i=0;i<lines.length;i++){
       let end=i;while(pipe(lines[end])&&end+1<lines.length&&pipe(lines[end+1]))end++;

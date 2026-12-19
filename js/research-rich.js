@@ -25,7 +25,22 @@
     return Number.isFinite(number)&&Math.abs(number)<=Number.MAX_SAFE_INTEGER
       &&(number!==0||!/[1-9]/.test(value));
   }
+  // Classify display tokens only. Keep chart validation and original text independent.
+  const amount=String.raw`[+−-]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)(?:\s*(?:%p?|bps?|[조억만천백]?원|배))?`;
+  const tableNumber=new RegExp(String.raw`^(?:[-–—−]|N/A|\(?\s*${amount}(?:\s*[-~–—〜～]\s*${amount})?\s*\)?\**)`+"$","i");
   const separator=line=>isPipe(line)&&cells(line).every(x=>/^:?-{3,}:?$/.test(x));
+  // Keep a valid table after a rejected heading pair available to the editor.
+  function tableEnd(lines,start){
+    const head=cells(lines[start]);
+    const broken=separator(lines[start])||!separator(lines[start+1])||head.length<2||
+      head.length>MAX_TABLE_COLS||cells(lines[start+1]).length!==head.length;
+    let end=start+1;
+    while(end+1<lines.length&&isPipe(lines[end+1])){
+      if(broken&&separator(lines[end+2]||""))break;
+      end++;
+    }
+    return end;
+  }
   const add=(parent,tag,cls,value)=>{
     const node=parent.ownerDocument.createElement(tag);
     if(cls)node.className=cls;
@@ -71,7 +86,7 @@
           const head=cells(linesInBlock[0]),dashes=cells(linesInBlock[1]),body=linesInBlock.slice(2).map(cells);
           if(!separator(linesInBlock[1])||head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length
             ||body.length>MAX_TABLE_ROWS||body.some(row=>row.length!==head.length)){
-            invalid(original,"좌측 강조 표는 2~8열, 최대 60행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
+            invalid(original,"좌측 강조 표는 2~"+MAX_TABLE_COLS+"열, 최대 "+MAX_TABLE_ROWS+"행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
           }
           flush();blocks.push({type:"table",head,rows:body,layout:"column"});continue;
         }
@@ -137,17 +152,18 @@
         issue("알 수 없거나 닫힘 위치가 잘못된 블록 표기입니다: "+trim.slice(0,80),i+1);
         paragraph.push(line);continue;
       }
-      if(isPipe(line)&&i+1<lines.length&&separator(lines[i+1])){
-        const head=cells(line),dashes=cells(lines[i+1]);
-        if(head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length){
-          invalid(lines.slice(i,i+2).join("\n"),"표 제목 행은 2~"+MAX_TABLE_COLS+"열이며 구분선의 열 수와 일치해야 합니다.");
-          i++;continue;
+      if(isPipe(line)&&isPipe(lines[i+1]||"")){
+        const start=i;
+        i=tableEnd(lines,start);
+        const group=lines.slice(start,i+1),original=group.join("\n");
+        if(separator(line)||!separator(group[1])){
+          invalid(original,"표 제목 행과 바로 다음 구분선(| --- | --- |)을 확인해 주세요.");continue;
         }
-        let last=i+2;
-        while(last<lines.length&&isPipe(lines[last]))last++;
-        const original=lines.slice(i,last).join("\n");
-        const rows=lines.slice(i+2,last).map(cells);
-        i=last-1;
+        const head=cells(line),dashes=cells(group[1]);
+        if(head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length){
+          invalid(original,"표 제목 행은 2~"+MAX_TABLE_COLS+"열이며 구분선의 열 수와 일치해야 합니다.");continue;
+        }
+        const rows=group.slice(2).map(cells);
         if(rows.length>MAX_TABLE_ROWS){
           invalid(original,"표 행 개수가 "+MAX_TABLE_ROWS+"행을 초과합니다. 모든 행은 원문으로 보존되며 표를 나누어야 합니다.");continue;
         }
@@ -211,11 +227,11 @@
         box.setAttribute("role","region");box.setAttribute("aria-label","연구 데이터 표");box.tabIndex=0;
         const isColumn=block.layout==="column";
         const table=add(box,"table","sfc-rich-table"+(isColumn?" is-column-highlight":"")),thead=add(table,"thead");
-        const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th","",x).setAttribute("scope","col"));
+        const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th",tableNumber.test(x)?"is-numeric":"",x).setAttribute("scope","col"));
         const tbody=add(table,"tbody");
         for(const data of block.rows){
           const row=add(tbody,"tr");
-          data.forEach((x,i)=>{const cell=add(row,isColumn&&i===0?"th":"td","",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
+          data.forEach((x,i)=>{const cell=add(row,isColumn&&i===0?"th":"td",tableNumber.test(x)?"is-numeric":"",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
         }
       }else if(block.type==="bars"){
         const vertical=block.orientation==="vertical";
@@ -267,5 +283,5 @@
     }
     return result;
   }
-  root.SFC_RESEARCH_RICH=Object.freeze({version:VERSION,parse,render});
+  root.SFC_RESEARCH_RICH=Object.freeze({version:VERSION,parse,render,tableEnd,limits:Object.freeze({MAX_BODY,MAX_TABLE_COLS,MAX_TABLE_ROWS,MAX_BARS,MAX_METRICS})});
 })(typeof window==="object"?window:globalThis);

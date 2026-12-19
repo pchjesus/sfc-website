@@ -9,7 +9,7 @@
 .sfc-rich-table-scroll{overflow-x:auto;max-width:100%;margin:24px 0 36px;scrollbar-width:thin}
 .sfc-rich-table-scroll:focus-visible{outline:2px solid #c87457;outline-offset:2px}
 .sfc-rich-table{width:100%;border-collapse:collapse;min-width:460px;font-variant-numeric:tabular-nums;text-align:left}
-.sfc-rich-table th{background:#17334d;color:#fff;font-size:12px;font-weight:600;padding:13px 15px;white-space:nowrap}
+.sfc-rich-table th{background:#17334d;color:#fff;font-size:12px;font-weight:600;padding:13px 15px;white-space:normal}
 .sfc-rich-table td{border-bottom:1px solid #dfe6ea;padding:12px 15px;font-size:13px;color:#334d60;line-height:1.7}
 .sfc-rich-table tbody tr:nth-child(even){background:#f7f9fa}
 .sfc-rich-bars{padding:22px 0;border-top:1px solid #ccd8dd;border-bottom:1px solid #ccd8dd}
@@ -114,3 +114,7 @@
 .sfc-rich-bars.has-reference .sfc-rich-vertical-detail{grid-row:4}
 @media(max-width:600px){.sfc-rich-bars.has-reference .sfc-rich-vertical-grid{grid-template-rows:auto 154px auto auto}}
 
+
+.sfc-rich-table tbody td:first-child{min-width:8em}
+.sfc-rich-table .is-numeric,
+.sfc-rich-table.is-column-highlight tbody th[scope=row].is-numeric{white-space:nowrap}
