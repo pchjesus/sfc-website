@@ -177,6 +177,10 @@ try:
         expect(page.locator("#studioMessage")).to_contain_text("저장 실패 또는 확인 불가")
         expect(page.locator("#personMediaPending")).to_contain_text("people/")
         assert page.evaluate("mock.removed.length") == before_remove
+        before_calls=page.evaluate("mock.calls.length")
+        page.locator('#peopleForm button[type="submit"]').click()
+        expect(page.locator("#studioMessage")).to_contain_text("바로 재저장하지 않습니다")
+        assert page.evaluate("mock.calls.length") == before_calls
         page.locator('[data-pane="site"]').click()
         page.locator('[data-pane="people"]').click()
         expect(page.locator("#peopleLoadState")).to_contain_text("조회 완료")
