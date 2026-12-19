@@ -1,13 +1,13 @@
 # SFC v3.x — 개발 로드맵
 
-**실행 순서:** R0~R8 선행 개발(완료) → Preflight 통합 및 배포(완료) → 첫 연구보고서 수령(2026-12-03) 및 [RH-A~RH-F 연구 발행 하네스 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md)(RH-A 착수 승인, 코드 별도 브랜치) → 별도 승인된 운영·보안 게이트 → v3.0 정식 발행 → v3.1~v3.4 자료 의존 기능. 아래 정식 버전 목표는 유지하며 중복 구현하지 않는다.
+**최신 실행 순서(2026-12-19):** R0–R8/Research Harness/NAV-10/Studio B++/People 보호 UI 코드·모의 QA·Pages 배포 **완료** → 실제 PDF→RI JSON→임시글 원문·수치·권리 대조 + H0/PERF0 읽기 전용 진단(병행) → H2 운영 책임·최소 복구 정책 → 실제 Auth/JWT/RLS/Storage·파일 공개 보안 게이트 → 학회 별도 승인 후 **v3.0 첫 공식 연구 발행** → 실제 자료·운영 수요에 맞춰 v3.1–v3.4 증분 개발. 코드 배포와 콘텐츠 공식 발행은 구별한다.
 
-- 합의일: 2026-11-26 (KST)
-- 최신화: 2026-12-02 (KST) · 기능 기준 main `2887fb12e987c5922f498e84d872605ce92bb5fa` (PR #22, 100 mock 통과, Pages 배포 성공). PR #24 학회 디자인 유지 확정, 롤백하지 않음. H0~H4 및 PERF0~PERF4 계획 승인, 실제 작업 착수 보류. 12월 9일 개발자 자문 예정; 보고서 수령 또는 자문 후 범위와 순서를 다시 결정한다.
-- [현재 구현/QA 기준선](CURRENT_BASELINE.md) · [통합 선행 개발 R0–R8](V3_READINESS_PLAN.md)
-- [PR #8](https://github.com/pchjesus/sfc-website/pull/8) · [v2.9 QA](V2.9_QA_REPORT.md)
-- 상태: 소유자와 개발 방향 합의. 개별 구현·DB 변경·main 병합·콘텐츠 발행은 별도 승인.
-- 관련: [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) · [이관 및 인수인계 로드맵](OWNERSHIP_AND_HANDOVER_ROADMAP.md) · [Studio 편의성 명세](STUDIO_UX_ROADMAP.md) · [v3.0 준비/검증 체크리스트](V3.0_PREFLIGHT.md)
+- **현행 기준:** 2026-12-19. 작업 전 main `f86b2ac3f913b7cccb95a7cac0e31d674bd5f94c`. [최신 아키텍처·출시 게이트](RELEASE_BASELINE_2026-12-19.md) · [현재 코드와 QA](CURRENT_BASELINE.md) · [출시 전 미비점](V3_RELEASE_PREPARATION.md).
+- **인프라 확정:** GitHub Pages 정적 프런트엔드·배포 유지 + Supabase PostgreSQL(메타데이터) / Auth(계정·권한) / Storage(허가된 보고서 PDF·운영진 사진). **Cloudflare 이전/별도 호스팅 비교는 활성 로드맵에서 제외**. 데이터·파일/비공개 자료를 GitHub에 업로드하지 않음.
+- **도메인:** `www.sfc-research.co.kr` 후보(구매·DNS/HTTPS·Auth redirect **미실행**); 현 Pages 주소로도 v3.0 첫 공개 가능.
+- **주요 완료 PR:** RH-A–F #27/#30–33, NAV-10 #43, [Studio B++ #45](https://github.com/pchjesus/sfc-website/pull/45), [People 보호 #47](https://github.com/pchjesus/sfc-website/pull/47). 사진 실데이터 필드/SQL·Storage 작업/승인과 첫 보고서 실발행은 **미완료**.
+- **출시 차단 게이트:** 독립 보안 리뷰, 실제 관리자/비인가 RLS·Storage 파일 URL 테스트, 운영·복구 책임/최종 주소, 실제 보고서 원문·수치·공개허가/Reader 대조 및 발행 승인. H3/H4 전체 조직 이관과 PERF1–4, RI 0.4는 v3.0 출시 필수가 아님.
+- **이전 경과:** 아래 2026-11/12 초 PR 상태와 SHA는 역사 기록이며 이 최신화 항목이 우선한다.
 
 ## 1. 목표와 불변 원칙
 
@@ -173,3 +173,11 @@ NAV-9의 580ms 순수 페이드가 사용자 검수에서 호평을 받음. 후�
 ## 18. People 프로필 사진 복사 억제·약력 UX — 2026-12-19
 
 Antigravity PR #46의 시안과 코드를 최신 Studio B++ main 이후 별도 릴리스 PR로 통합. People 공개 프로필은 사진이 없을 때 텍스트·약력 목록, 존재할 때만 이미지 일반 복사 억제 레이어를 표시한다. HTTPS의 SFC 소유 공개 사진 경로만 허용하며, 컬럼 `photo_url` 없는 운영 DB에서는 기존 조회로 안전하게 되돌아간다. 정식 사진 등록/초상권 동의/Storage RLS/DB SQL/Studio 사진 편집은 **미착수·별도 승인**. 복사 억제는 DRM이나 실제 사진 유출 방지 수단이 아님. 상세 동작·한계·검증은 [People photo release](PEOPLE_PHOTO_PROTECTION_RELEASE.md) 참조. Studio B++·NAV-10 코드는 그대로 보존한다.
+
+## 19. 2026-12-19 — 운영 아키텍처 확정 및 출시 게이트 최신화
+
+- **고정 호스팅:** GitHub Pages 현재 사이트 유지. Supabase를 PostgreSQL DB·Auth·Storage 백엔드로 지속 사용. 공개용 PDF·운영진 사진은 Supabase Storage, 출처/저자/보고서·인물 메타데이터는 PostgreSQL 관리. 저장 위치·공개 경로/권한·삭제/철회는 별도 실환경 검증 및 승인.
+- **이미 완료:** RH-C Studio B++ #45 및 People 보호 #47 **main 병합/QA/Pages 완료**. 원형 PR #44(중복 후보), #46(후속 #47로 대체)과 Issue #35는 역사 참조/종결 대상으로 관리. 오래된 문구의 'RH-C B+ 미착수'·'PR #46 미병합'은 당시 상태임.
+- **계속 남은 v3.0:** 첫 PDF 실제 내용 검수 및 JSON 임시글, 이미지/수치 원문·권리 확인; 실제 Auth/RLS/Storage·파일 수명·관리자 회수 및 최소 복원 시험; 학회 콘텐츠 공개 승인. [L0–L6 최신 표](V3_RELEASE_PREPARATION.md).
+- **병행:** H0 의존성 감사 및 PERF0 **현재 GitHub Pages 환경** 실측. H1은 Pages 경로/자체 도메인 호환성, H2는 운영 책임·선택 도메인·복구. Cloudflare/호스팅 이전 후보는 추진하지 않음.
+- **후속:** v3.1 실데이터 축적 후 검색, v3.2 검수/버전·미디어 백업·인수인계, v3.3 실제 사진·인물·활동 게시, v3.4 개별 URL/SEO/WCAG/성능. 상세 계획과 새 채팅 연결은 [2026-12-19 기준선](RELEASE_BASELINE_2026-12-19.md).
