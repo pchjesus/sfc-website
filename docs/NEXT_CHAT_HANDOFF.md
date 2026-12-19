@@ -1,0 +1,40 @@
+# SFC 홈페이지 — 다음 채팅 개발 인수인계 (2026-12-19)
+
+> 복사 가능한 새 채팅용 브리프. **먼저 현재 저장소를 확인하고, 진행 범위를 보고한 뒤 시작**한다. 이 문서가 연결된 대화에서 유효한 인프라 결정을 변경하지 않는다.
+
+## 새 채팅에 붙여 넣을 프롬프트
+
+SFC(Sangmyung Financial Club) 홈페이지 개발을 이어서 진행한다.
+
+**GitHub**: `pchjesus/sfc-website`
+**운영 사이트**: https://pchjesus.github.io/sfc-website/
+**Studio**: https://pchjesus.github.io/sfc-website/admin.html
+**확정 아키텍처**: 정적 공개 사이트·Studio와 CI/CD는 **GitHub Pages** 유지, 백엔드는 **Supabase PostgreSQL(콘텐츠·연구/인물 메타데이터) + Auth(관리자 인증) + Storage(승인된 연구 PDF·운영진 사진·공개 첨부)**. Cloudflare 등 별도 호스팅으로 이전·비교할 계획 없음. `www.sfc-research.co.kr`은 아직 구매·DNS 연결되지 않은 자체 도메인 후보. 실 PDF·개인사진·비공개 자료를 공개 GitHub 저장소/PR/Actions artifacts에 저장하지 말 것.
+
+**현재 검증된 기능 기준선(2026-12-19 문서 정리 이전):** `main` `f86b2ac3f913b7cccb95a7cac0e31d674bd5f94c`, [main QA](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) 및 [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) SUCCESS. 이후 이 문서 정리용 PR이 병합되었다면 **새로운 main HEAD/Actions SHA를 먼저 재확인**할 것. R0–R8, RH-A–F 코드, NAV-10, [Studio B++ #45](https://github.com/pchjesus/sfc-website/pull/45)(실시간 분할 미리보기, 표 행/열 강조, 가로/세로 막대, JSON으로 새 임시글, 안전한 재편집), [People #47](https://github.com/pchjesus/sfc-website/pull/47)(운영진 약력, 이미지 복사 억제 보조 기능)까지 코드/모의 QA/Pages 완료. 원형 PR #44·#46은 각각 후속 코드에 통합되었으며 중복 구현 금지. 실제 운영진 사진·`photo_url` DB migration/Storage 업로드 UI는 미완료.
+
+**최신 정본 문서 (먼저 읽기):**
+1. [Release baseline](RELEASE_BASELINE_2026-12-19.md) — 완료/미완료·운영 구조·출시 순서.
+2. [V3 roadmap](V3_ROADMAP.md) — 현재 v3.0 → v3.1~3.4.
+3. [Release gates](V3_RELEASE_PREPARATION.md) — L0~L6의 증거/NOT RUN.
+4. [Research pipeline](RESEARCH_PIPELINE_NEXT_STEPS.md) — 원문 PDF→외부 AI→RI JSON→Studio 신규 임시글→Reader/원문 검수.
+5. [H0–H4](OWNERSHIP_AND_HANDOVER_ROADMAP.md) · [PERF0–4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) — H0/PERF0 읽기 전용 감사 우선, **현 Pages 유지**.
+6. [Current baseline](CURRENT_BASELINE.md) · [People release](PEOPLE_PHOTO_PROTECTION_RELEASE.md).
+
+**다음 개발 목표 — 출시 전 실제 준비 및 진단:**
+
+- **우선 A:** 실제 연구 PDF 1건을 승인된 비공개 맥락에서 수령·원문 검증. 외부 AI용 유형별 프롬프트→RI 0.1 JSON→가상/격리 Studio 임시글(공개 금지), 원문 페이지·표·숫자·단위·기간·저자 해석·한계·인용 대조. 변환 실패/개선 과제 기록. 필요 시 다른 연구 유형 1건으로 범용성 확인. PDF의 실제 레이아웃·원본 차트가 그대로 복제되는 것은 아님.
+- **우선 B (병행 가능):** H0 의존성·최소 책임/복구 계획, PERF0 현재 GitHub Pages 성능 진단. 우선 **읽기 전용**. 실제 요청량·네트워크·모바일·이미지·폰트/초기 JS·Supabase 쿼리를 측정; 증거 없으면 최적화/프레임워크·호스팅 개편을 요구하지 말 것.
+- **우선 C:** H2 계정/운영·최종 주소/최소 백업 정책, L3 실제 Auth/JWT/RLS/Storage 직접 접근·공개/비공개 PDF/사진 URL 수명 검증 계획. 승인된 실제 환경에서만 실행. 운영 DB·계정 생성, RLS/Storage policy, DNS, 파일 삭제 등은 **별도 명시적 승인**.
+- **마지막 v3.0:** 첫 실제 PDF 공개/웹 출판 허가 및 공식 연구 발행, 익명 Reader·PDF 직접 접근/모바일/비공개 취소, DEMO 정리. 콘텐츠 발행 승인과 코드 merge/배포 승인은 완전히 분리. 출시 후 자료가 쌓이면 v3.1 Library, v3.2 편집 운영·파일 백업·다중 관리자, v3.3 실제 구성원 사진, v3.4 공유 링크/SEO/접근성 진행.
+- **RI 0.4:** 사이트 내부에서 바로 PDF AI 분석하는 기능은 아직 없음. 외부 AI+JSON 경로의 실제 정확도·비용·데이터 취급 결과를 본 뒤 필요할 때만 검토.
+
+**중요한 경계:** 현재 mock CI 통과 ≠ 실제 인증/DB/권한/파일 보안 통과. People 이미지는 우클릭·드래그 억제 UI이지 DRM이 아님. 현재 공개 Supabase Storage의 직접 파일 URL은 게시물을 내렸다고 반드시 철회되지 않으므로 비공개/공개 자료 분리 및 폐기/동의 철회 경로 필요. 실제 PDF/개인사진과 비밀키는 공개 GitHub에 올리지 않음. 사용자 명시적 승인 없이 운영 계정·DB/Storage·DNS·실제 콘텐츠 게시 금지.
+
+**시작 방식:** 먼저 live GitHub `main` HEAD·최근 PR/이슈·CI/Pages 실행을 확인하고 위 최신 문서와 구현/계획 차이를 요약한 다음, 지금 수행할 최소 작업과 검수/승인 게이트를 제시해 줘. 이미 완료한 Studio/NAV/People 코드를 다시 개발하지 마. 진단·보고서 검수는 가능한 범위에서 작업하되, 실제 계정/권한·저장·발행 같은 위험한 실행 전에는 승인을 받아. 이 대화와 동일한 간결한 한국어 반말, 구현 후 정적/브라우저 QA→main/Pages SHA 추적 원칙을 유지해.
+
+## 인수인계 파일과 실행 기록
+
+- 기준 PR: [Studio #45](https://github.com/pchjesus/sfc-website/pull/45), [People #47](https://github.com/pchjesus/sfc-website/pull/47).
+- 예전 #35 Studio 편의 이슈와 #44 UI 후보는 위 구현으로 흡수된 후 원형 상태를 정리하는 중복 관리 항목이다.
+- 이번 문서 정리로 설정/API/DB/파일/도메인/계정은 실제 변경하지 않는다. 코드를 변경하는 다음 PR/운영 변경의 범위와 회귀검증을 분리한다.
