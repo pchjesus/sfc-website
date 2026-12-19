@@ -1,8 +1,16 @@
 # SFC Official Website
 
-## Current release — D3.1 (2026-11-27)
+## Current development baseline — 2026-12-19 (v3.0 First Publication pending)
 
-[Current baseline](docs/CURRENT_BASELINE.md) · [Readiness R0–R8](docs/V3_READINESS_PLAN.md) · [v3.x roadmap](docs/V3_ROADMAP.md). Main code a50a0f38; 82 mock browser cases passed; live Auth/RLS/Storage and actual latest Pages response not independently verified. Studio now includes per-work recovery, Research Importer 0.1 (external AI/JSON only), filters, previews, developer-only diagnostics UI and aligned account CTA. Independent owner SQL candidate is merged but NOT applied; no real account activation. Current backend still uses max-three operational allowlist. Account creation is deferred by owner. The following 2.0 notes are historical; current baseline and preflight govern subsequent work.
+**Architecture decision:** Keep **GitHub Pages** for the static website + editorial Studio, and **Supabase PostgreSQL / Auth / Storage** as the backend. Store publication metadata and people records in PostgreSQL, approved research PDFs and people portraits in Supabase Storage (not GitHub). **Do not pursue Cloudflare migration**. Optional domain candidate: `www.sfc-research.co.kr` (not registered/connected; no DNS change).
+
+The latest confirmed application baseline before this documentation-only release is `main` **`f86b2ac3`** ([CI](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) / [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) PASS).
+R0–R8 + Research Harness + NAV-10 + [Studio B++ #45](https://github.com/pchjesus/sfc-website/pull/45) + [People photo presentation #47](https://github.com/pchjesus/sfc-website/pull/47) are deployed **as code**, but the first genuine research report has **not** passed content/security/publication gates. Live Auth/JWT/RLS/Storage testing, researcher approval, actual PDF-number/source validation and first official publication are still outstanding. People portrait upload, production `photo_url` migration and actual portrait publication are not enabled; image copy deterrence is not DRM.
+
+**Next-step canonical documents:** [Release baseline & launch checklist](docs/RELEASE_BASELINE_2026-12-19.md) · [Current code/QA](docs/CURRENT_BASELINE.md) · [v3.x roadmap](docs/V3_ROADMAP.md) · [L0–L6 release gates](docs/V3_RELEASE_PREPARATION.md) · [Research PDF→JSON validation](docs/RESEARCH_PIPELINE_NEXT_STEPS.md).
+
+### Historical implementation notes
+Material below describes earlier v2.x/D3.1 milestones. References to old SHAs or unfinished work are historical and **do not supersede the 2026-12-19 release baseline**.
 
 **Sangmyung Financial Club (SFC)** — public research and recruitment website + private editorial Studio.
 
