@@ -1,5 +1,7 @@
 # SFC v3.0 출시 기준선 — 2026-12-19
 
+**2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
+
 **2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
 
 **2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
@@ -38,9 +40,9 @@
 | **L0 코드·독립 리뷰** | 현재 main 단위·브라우저·모바일/키보드 회귀 + 실운영 파일/권한 변경에 대한 독립 보안 점검; 미해결 P0/P1 없음 | 자동검증 PASS, 독립 보안검토 **NOT RUN/미확인** |
 | **L1 배포·접속** | Pages main SHA/배포 일치, 실제 root/7탭/Studio·Reader·첨부 URL·캐시/브라우저 404 확인 | 빌드/배포 성공, 실기기·실제 HTTP 동작 종합검수 잔여 |
 | **L2 운영 결정(H0/H2)** | 현재 GitHub Pages+Supabase 책임자, 최초 관리자·복구 담당·계정/MFA/회수, 비공개 PDF 정책·최소 백업, 최종 주소(현 Pages 또는 구매 확정 도메인) | 아키텍처는 확정, 책임·계정·복구·주소 검증은 **미완료** |
-| **L3 실제 권한·파일 보안** | 승인된 환경에서 익명/비관리/관리 JWT와 Postgres RLS SELECT/CRUD, Supabase Storage 공개/비공개 URL, 인증 리디렉션, 수정·예약·삭제·접근 회수 테스트 | **NOT RUN**. 모의 CI 성공으로 대체 불가 |
+| **L3 실제 권한·파일 보안** | 승인된 환경에서 익명/비관리/관리 JWT와 Postgres RLS SELECT/CRUD, Supabase Storage 공개/비공개 URL, 인증 리디렉션, 수정·예약·삭제·접근 회수 테스트 | **정책 예비 읽기 확인 / 실제 JWT·CRUD NOT RUN**. 모의 CI 성공으로 대체 불가 |
 | **L4 자료·공개권리** | 실제 PDF 최종본, 저자/팀·작성일·기준일, 재배포 및 2차 웹게시 동의, 비공개 정보, 파일 및 사진 관련 권리 확인 | **미완료** |
-| **L5 변환·원문 검수** | 외부 AI JSON→Studio 신규 임시글, 원문의 페이지별 숫자·단위·기간·표·방법·결론·인용/한계 대조, Reader/PDF/모바일·복구 확인 | Synthetic 통과, **실자료 I-08 NOT RUN** |
+| **L5 변환·원문 검수** | 외부 AI JSON→Studio 신규 임시글, 원문의 페이지별 숫자·단위·기간·표·방법·결론·인용/한계 대조, Reader/PDF/모바일·복구 확인 | Synthetic 및 #51 실자료 자동 검수 보고 통과, **최종 수용 대기** |
 | **L6 별도 공개 승인** | 학회 책임자와 소유자의 콘텐츠 발행 승인, 최종 PDF만 공개 Storage 등록, 실제 읽기/공유/비공개 취소 확인, DEMO 정리 | **NOT RUN** |
 
 **출시 수용 규칙:** L0~L6의 차단 항목을 문서화한 증거로 검증한 후 첫 보고서 발행. 일부 사소한 개선은 정식 출시 후 지속 업데이트 가능하지만, 미확인 실제 권한·파일 공개·원문 오류를 PASS로 처리해서는 안 된다.
