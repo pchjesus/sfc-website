@@ -342,3 +342,14 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .studio-photo-preview img{width:88px;height:88px;object-fit:cover;border-radius:6px;border:1px solid #d6dbe0;background:#f2f4f6}
 
 #personMediaPending{overflow-wrap:anywhere;white-space:pre-wrap}#ackPersonMedia{margin-bottom:12px}
+
+/* Local editorial review */
+#rightsReview,.review-queue details{min-width:0;margin:14px 0;padding:12px;border:1px solid var(--line)}
+#rightsReview label,.review-queue label,#importReview .studio-field-grid label{display:block;margin:8px 0;font-size:13px}
+#rightsReview input[type=checkbox]{width:auto;margin-right:8px}
+.review-queue{font-size:13px;overflow-wrap:anywhere}
+.review-queue summary{cursor:pointer;font-weight:600}
+.review-queue article{border-top:1px solid var(--line);padding:10px 0}
+.review-queue p,#reviewState{white-space:pre-line;font-size:13px;line-height:1.6}
+.review-queue .review-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+#importReview input:not([type=checkbox]),#importReview select,.review-queue input,.review-queue select{min-width:0;max-width:100%;width:100%;padding:8px;border:1px solid var(--line);background:white;color:inherit}
