@@ -749,7 +749,7 @@
     const from=start===0?0:field.value.lastIndexOf("\n",start-1)+1;
     const selection=field.value.slice(from,end);
     const fmt=button.dataset.format;
-    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d{1,3}[.)](?=\s+\D)|>)\s+/,"")).join("\n");
+    const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d{1,3}[.)](?=\s+[^\s\d])|>)\s+/,"")).join("\n");
     if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
     formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];field.setRangeText(replacement,from,end,"end");field.focus();updateFormatButtons();markChanged();
   }));
