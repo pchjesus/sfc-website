@@ -426,6 +426,35 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .sfc-rich-table th,.sfc-rich-table td{overflow-wrap:normal;word-break:keep-all}
 #archiveToolsToggle{margin:0 0 16px;min-height:44px}
 
+/* Optional RH-C presentation variants. Legacy research blocks retain original styling. */
+.sfc-rich-table.is-column-highlight thead th{background:#e8eef2;color:#17334d;border-bottom:1px solid #cbd6dd}
+.sfc-rich-table.is-column-highlight thead th:first-child,
+.sfc-rich-table.is-column-highlight tbody th[scope=row]{
+  background:#17334d;color:#fff;font-size:12px;font-weight:600;padding:12px 15px;
+  text-align:left;white-space:normal;border-bottom:1px solid #39546b;
+}
+.sfc-rich-table.is-column-highlight tbody th[scope=row]{min-width:120px}
+.sfc-rich-vertical-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 0 10px}
+.sfc-rich-vertical-scroll:focus-visible{outline:2px solid #c87457;outline-offset:3px}
+.sfc-rich-vertical-grid{
+  display:grid;grid-template-columns:repeat(var(--sfc-series-count),minmax(96px,1fr));
+  min-width:max(100%,calc(var(--sfc-series-count) * 100px));gap:8px;align-items:start;
+}
+.sfc-rich-vertical-item{text-align:center;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.sfc-rich-vertical-value{font-size:12px;font-weight:700;color:#314d5d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:22px}
+.sfc-rich-vertical-track{position:relative;height:184px;min-width:0;background:linear-gradient(to bottom,#f1f4f5 0 50%,#f6f8f9 50% 100%)}
+.sfc-rich-vertical-zero{position:absolute;left:0;right:0;top:50%;height:1px;background:#718797;z-index:1}
+.sfc-rich-vertical-bar{position:absolute;left:26%;right:26%;min-height:0}
+.sfc-rich-vertical-bar.is-positive{bottom:50%;background:#527c99}
+.sfc-rich-vertical-bar.is-negative{top:50%;background:#c57760}
+.sfc-rich-vertical-label{font-size:12px;font-weight:600;color:#314d5d;line-height:1.45;overflow-wrap:anywhere}
+.sfc-rich-vertical-detail{font-size:10px;line-height:1.5;color:#697a86;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .sfc-rich-table.is-column-highlight tbody th[scope=row]{min-width:100px}
+ .sfc-rich-vertical-grid{grid-template-columns:repeat(var(--sfc-series-count),minmax(84px,1fr));min-width:max(100%,calc(var(--sfc-series-count) * 88px))}
+ .sfc-rich-vertical-track{height:154px}
+}
+
 /* SFC 2.3.3 — balanced, direction-independent editorial motion */
 :root{
   --motion-ease:cubic-bezier(.4,0,.2,1);
@@ -1230,7 +1259,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     for(let i=0;i<lines.length;i++){
       const line=lines[i],trim=line.trim();startLine=i+1;
       if(!trim){flush();continue;}
-      const directive=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/.exec(trim);
+      const directive=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/.exec(trim);
       if(directive){
         let end=i+1;
         while(end<lines.length&&lines[end].trim()!==":::end")end++;
@@ -1240,7 +1269,19 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         i=end;
         if(title.length>MAX_TITLE){invalid(original,"블록 제목은 "+MAX_TITLE+"자 이하여야 합니다.");continue;}
         if(linesInBlock.some(x=>x.trim().startsWith(":::"))){invalid(original,"콘텐츠 블록은 중첩할 수 없습니다. 각 블록을 따로 닫아 주세요.");continue;}
-        if(type==="metrics"||type==="bars"){
+        if(type==="table-column"){
+          // Explicit layout wrapper. Old Markdown tables keep their original appearance.
+          if(title||linesInBlock.length<3||linesInBlock.some(row=>!isPipe(row))){
+            invalid(original,"좌측 강조 표는 :::table-column 다음에 표 제목 행, | --- | 구분선, 본문 행을 넣고 :::end로 닫아야 합니다.");continue;
+          }
+          const head=cells(linesInBlock[0]),dashes=cells(linesInBlock[1]),body=linesInBlock.slice(2).map(cells);
+          if(!separator(linesInBlock[1])||head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length
+            ||body.length>MAX_TABLE_ROWS||body.some(row=>row.length!==head.length)){
+            invalid(original,"좌측 강조 표는 2~8열, 최대 60행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
+          }
+          flush();blocks.push({type:"table",head,rows:body,layout:"column"});continue;
+        }
+        if(type==="metrics"||type==="bars"||type==="bars-vertical"){
           const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
           const entries=rows.map(cells);
           if(entries.length===0||entries.length>limit){
@@ -1257,7 +1298,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
               invalid(original,"막대그래프 값은 단위가 없는 유한 숫자여야 합니다. 단위·기간·유의성은 제목이나 설명에 기록해 주세요.");continue;
             }
             flush();
-            blocks.push({type,title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))});
+            const graph={type:"bars",title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))};
+            if(type==="bars-vertical")graph.orientation="vertical";
+            blocks.push(graph);
           }
         }else{
           const full=linesInBlock.join("\n");
@@ -1343,26 +1386,51 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       }else if(block.type==="table"){
         const box=add(target,"div","sfc-rich-table-scroll");
         box.setAttribute("role","region");box.setAttribute("aria-label","연구 데이터 표");box.tabIndex=0;
-        const table=add(box,"table","sfc-rich-table"),thead=add(table,"thead");
+        const isColumn=block.layout==="column";
+        const table=add(box,"table","sfc-rich-table"+(isColumn?" is-column-highlight":"")),thead=add(table,"thead");
         const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th","",x).setAttribute("scope","col"));
         const tbody=add(table,"tbody");
-        for(const data of block.rows){const row=add(tbody,"tr");data.forEach(x=>add(row,"td","",x));}
+        for(const data of block.rows){
+          const row=add(tbody,"tr");
+          data.forEach((x,i)=>{const cell=add(row,isColumn&&i===0?"th":"td","",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
+        }
       }else if(block.type==="bars"){
-        const figure=add(target,"figure","sfc-rich-bars");
+        const vertical=block.orientation==="vertical";
+        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":""));
         if(block.title)add(figure,"figcaption","",block.title);
         const max=Math.max(...block.values.map(x=>Math.abs(x.value)))||1;
-        for(const item of block.values){
-          const row=add(figure,"div","sfc-rich-bar-row");
-          add(row,"span","sfc-rich-bar-label",item.label);
-          const track=add(row,"div","sfc-rich-bar-track");
-          track.setAttribute("aria-hidden","true");
-          add(track,"span","sfc-rich-bar-mid");
-          const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
-          bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
-          add(row,"span","sfc-rich-bar-value",item.rawValue);
-          if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+        if(vertical){
+          const scroller=add(figure,"div","sfc-rich-vertical-scroll");
+          scroller.setAttribute("role","region");scroller.setAttribute("aria-label","세로 막대그래프");scroller.tabIndex=0;
+          const columns=add(scroller,"div","sfc-rich-vertical-grid");
+          columns.style.setProperty("--sfc-series-count",String(block.values.length));
+          for(const item of block.values){
+            const col=add(columns,"div","sfc-rich-vertical-item");
+            add(col,"strong","sfc-rich-vertical-value",item.rawValue);
+            const track=add(col,"div","sfc-rich-vertical-track");
+            track.setAttribute("aria-hidden","true");
+            add(track,"span","sfc-rich-vertical-zero");
+            const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive"));
+            bar.style.height=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            add(col,"span","sfc-rich-vertical-label",item.label);
+            if(item.detail)add(col,"small","sfc-rich-vertical-detail",item.detail);
+          }
+        }else{
+          for(const item of block.values){
+            const row=add(figure,"div","sfc-rich-bar-row");
+            add(row,"span","sfc-rich-bar-label",item.label);
+            const track=add(row,"div","sfc-rich-bar-track");
+            track.setAttribute("aria-hidden","true");
+            add(track,"span","sfc-rich-bar-mid");
+            const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
+            bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            add(row,"span","sfc-rich-bar-value",item.rawValue);
+            if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+          }
         }
-        add(figure,"p","sfc-rich-chart-note","막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
+        add(figure,"p","sfc-rich-chart-note",vertical
+          ?"막대 높이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요."
+          :"막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
       }
     }
     return result;
@@ -1406,10 +1474,10 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(blocks.length!==1||got.type!==type)throw shape();
     if(type==="table"){
       const wanted=[block.head,...block.rows],read=[got.head,...got.rows];
-      if(read.length!==wanted.length)throw shape();
+      if(read.length!==wanted.length||(got.layout||"row")!==(block.layout||"row"))throw shape();
       wanted.forEach((line,row)=>line.forEach((value,col)=>{if(read[row][col]!==value.trim())throw cell(row,col,value,read[row][col]);}));
     }else if(series(type)){
-      if(got.values.length!==block.values.length||got.title!==title.trim())throw shape();
+      if(got.values.length!==block.values.length||got.title!==title.trim()||(type==="bars"&&(got.orientation||"horizontal")!==(block.orientation||"horizontal")))throw shape();
       block.values.forEach((entry,row)=>{
         const read=[got.values[row].label,type==="bars"?got.values[row].rawValue:got.values[row].value,got.values[row].detail];
         [entry.label,entry.rawValue??entry.value,entry.detail||""].forEach((value,col)=>{if(read[col]!==value.trim())throw cell(row,col,value,read[col]);});
@@ -1427,6 +1495,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(block.head.some(v=>!v.trim()))throw Error("표의 열 제목을 입력하세요.");
       const row=values=>"| "+values.map(escape).join(" | ")+" |";
       text=[row(block.head),row(block.head.map(()=>"---")),...block.rows.map(row)].join("\n");
+      if(![undefined,"row","column"].includes(block.layout))throw Error("표 강조 방향이 올바르지 않습니다.");
+      if(block.layout==="column")text=":::table-column\n"+text+"\n:::end";
     }else if(series(type)){
       if(!Array.isArray(block.values))throw Error("항목과 값이 필요합니다.");
       const lines=block.values.map((v,row)=>{
@@ -1434,7 +1504,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         cells.forEach((value,col)=>scalar(value,cellName(type,row,col)));
         return cells.map(escape).join(" | ")+(cells[2].trim().endsWith("|")?" |":"");
       });
-      text=[":::"+type+(title?" "+title:""),...lines,":::end"].join("\n");
+      if(type==="bars"&&![undefined,"horizontal","vertical"].includes(block.orientation))throw Error("그래프 방향이 올바르지 않습니다.");
+      text=[":::"+(type==="bars"&&block.orientation==="vertical"?"bars-vertical":type)+(title?" "+title:""),...lines,":::end"].join("\n");
     }else{
       if(typeof block.text!=="string"||!block.text.trim())throw Error("내용을 입력하세요.");
       text=type==="quote"?block.text.split("\n").map(v=>"> "+v).join("\n"):[":::"+type+(title?" "+title:""),block.text,":::end"].join("\n");
@@ -1446,7 +1517,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   const pipe=line=>/^\s*\|.+\|\s*$/.test(line);
   const quoting=line=>/^>\s?(.*)$/.test(line.trim());
-  const opener=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/;
+  const opener=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/;
   function scan(raw){
     const lines=raw.split("\n"),found=[];let offset=0;
     for(let i=0;i<lines.length;i++){
@@ -1664,6 +1735,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     for(const [value,caption] of Object.entries(names)){const o=n("option","",caption);o.value=value;type.append(o);}
     const title=n("input");title.id="richTitle";title.placeholder="예: 영업이익률 · % · 2022~2024";title.autocomplete="off";
     const [titleField,titleNote]=noted("제목 · 단위 · 기간",title,"richTitleNote");
+    const layout=n("select");layout.id="richLayout";
+    const layoutLabel=labelled("표시 방식",layout);layoutLabel.id="richLayoutField";
     const text=n("textarea");text.id="richText";text.rows=6;
     const [textField,textNote]=noted("내용",text,"richTextNote");
     const rowAbove=action("richRowAbove","위에 추가",()=>addRow(false),"");
@@ -1702,7 +1775,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const foot=n("div","component-editor-foot");foot.append(message,actions);
     const pick=n("div","component-editor-pick");pick.append(labelled("고칠 요소 또는 새 요소",existing),labelled("종류",type));
     const body=n("div","component-editor-body");
-    body.append(pick,titleField,gridSection,textField,previewSection,
+    body.append(pick,titleField,layoutLabel,gridSection,textField,previewSection,
       n("p","editor-hint","단위·기간·원문 위치는 제목이나 항목 설명에 적고 원문과 대조하세요. 결측값을 0으로 바꾸지 마세요. '본문에 적용'을 누르기 전에는 본문이 바뀌지 않고, 적용 전 입력은 저장되지 않습니다."));
     form.append(body,foot);
     const head=n("header","component-editor-head");head.append(heading,where);
@@ -1721,7 +1794,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!gridded(model.type))return result;
       return withMatrix(result,[...grid.querySelectorAll("tr")].map(row=>[...row.querySelectorAll("input")].map(e=>e.value)).filter(row=>row.length));
     }
-    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text]);
+    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text,block.type==="table"?(block.layout||"row"):block.type==="bars"?(block.orientation||"horizontal"):""]);
     const signature=()=>sign(read());
     const unapplied=()=>Boolean(model)&&signature()!==pristine;
     function say(value,warn=false){gridStatus.textContent=value;gridStatus.classList.toggle("is-warning",warn);}
@@ -1828,6 +1901,15 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       const kind=model.type,tab=kind==="table";
       type.value=kind;title.value=model.title||"";text.value=model.text||"";message.textContent="";say("");
       titleField.hidden=tab||kind==="quote";textField.hidden=gridded(kind);gridSection.hidden=!gridded(kind);dialog.classList.toggle("is-split",!tab);
+      layoutLabel.hidden=kind!=="table"&&kind!=="bars";
+      layoutLabel.firstChild.textContent=kind==="table"?"표 강조 방향":"막대그래프 방향";
+      layout.replaceChildren();
+      if(kind==="table"||kind==="bars"){
+        for(const [value,caption] of (tab?[["row","상단 행 강조 (기본)"],["column","좌측 열 강조"]]:[["horizontal","가로 막대 (기본)"],["vertical","세로 막대"]])){
+          const option=n("option","",caption);option.value=value;layout.append(option);
+        }
+        layout.value=tab?(model.layout||"row"):(model.orientation||"horizontal");
+      }
       colTools.hidden=!tab;rowUp.hidden=rowDown.hidden=tab;rowsLabel.textContent=unit();rowTools.setAttribute("aria-label",unit());
       rowAbove.setAttribute("aria-label","선택한 칸 위에 "+unit()+" 추가");rowBelow.setAttribute("aria-label","선택한 칸 아래에 "+unit()+" 추가");
       rowUp.setAttribute("aria-label","선택한 항목을 위로 이동");rowDown.setAttribute("aria-label","선택한 항목을 아래로 이동");rowDrop.setAttribute("aria-label","선택한 칸의 "+unit()+" 삭제");
@@ -2030,6 +2112,18 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       load(existing.value===""?null:entries[Number(existing.value)]);
     });
     const titled=kind=>kind!=="table"&&kind!=="quote";
+    layout.addEventListener("change",()=>{
+      if(!model||!["table","bars"].includes(model.type))return;
+      const updated=read();
+      if(updated.type==="table"){
+        delete updated.layout;
+        if(layout.value==="column")updated.layout="column";
+      }else{
+        delete updated.orientation;
+        if(layout.value==="vertical")updated.orientation="vertical";
+      }
+      model=updated;typed=true;message.textContent="";review();
+    });
     type.addEventListener("change",()=>{
       const before=read(),next={...blank(type.value),title:before.title},dirty=unapplied();let carried=false;
       if(series(before.type)&&series(next.type)){next.values=before.values;carried=true;}
@@ -2101,8 +2195,10 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   const presentationGuide=[
     "웹 본문은 원문의 연구 질문, 방법, 근거, 결과, 한계에 맞춰 유연하게 구성하세요. 모든 보고서에 KPI/차트를 강제로 만들지 마세요.",
     "표가 있으면 본문에 Markdown 파이프 표를 사용할 수 있습니다: | 항목 | 값 | 다음 줄은 | --- | --- | 형식. 8열·60행 이하.",
+    "표의 첫 번째 열을 분류 기준으로 강조해야 하는 경우에만 :::table-column / Markdown 표 전체 / :::end 형식으로 감쌀 수 있습니다. 기존 Markdown 표는 상단 행 강조가 기본입니다.",
     "수치가 원문에서 확인된 경우에만 :::metrics 제목 / 이름 | 값 | 설명 / :::end 형식의 핵심 수치를 선택적으로 사용하세요(최대 8개).",
     "비교 가능한 숫자 데이터가 있는 경우에만 :::bars 제목과 단위 / 항목 | 부호 포함 숫자(단위 없이) | 근거·상태 / :::end로 표현하세요(최대 16개). p값·유의성·단위는 설명이나 제목으로.",
+    "세로 막대그래프가 더 적합하면 :::bars-vertical 제목과 단위 / 항목 | 숫자 | 근거·상태 / :::end를 사용할 수 있습니다. 기존 :::bars는 가로 막대가 기본입니다. 숫자와 근거를 임의로 생성하지 마세요.",
     "원문의 해석상 주의와 모형의 한계는 :::note 제목 / 본문 / :::end 형식을 선택할 수 있습니다. 수식은 :::formula 제목 / 일반 텍스트 수식 / :::end로 표현합니다.",
     "기존 # 제목, ## 소제목, - 목록, > 인용도 사용 가능. HTML, 임의 링크, 자바스크립트, 이미지 삽입은 만들지 마세요.",
     "각 표·수치·그래프는 확인 가능한 출처와 원문 위치가 있어야 하며 evidence에도 근거를 기록하세요. 불확실하거나 상충하는 사항은 issues로 남기고 스스로 검증 완료라고 판단하지 마세요.",
