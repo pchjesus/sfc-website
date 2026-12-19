@@ -1,5 +1,7 @@
 # SFC website — Codex coding & QA guide
 
+**2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
+
 **Latest task scope (2026-12-19):** read [RP-1–RP-6](docs/PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) and [release gates](docs/V3_RELEASE_PREPARATION.md) before work. Two privately supplied editions of one pre-foundation study; one article and one approved PDF, not a new SFC research achievement. Preserve source content without academic critique or revision. Do not start implementation until separately authorized; no real content in public branches, CI logs/artifacts or Pages previews, no unapproved production writes or external AI transfer. Use synthetic fixtures for code PRs and the common Studio/Reader path.
 
 Current repository (not a permanent ownership assumption): `pchjesus/sfc-website`. Static GitHub Pages site with a Supabase backend.
