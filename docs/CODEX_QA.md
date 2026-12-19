@@ -304,3 +304,8 @@ are not certified by these mocks. Production data and accounts were not changed.
 **검증/인수:** PR #45의 SHA별 정적·모의 브라우저 CI와 통합 UI 모션 CI 결과를 확인하고 `main` 병합·Pages 후 별도로 SHA를 대조해 기록. Mock UI/단위 테스트는 원문 PDF의 수치·인용 검증이나 실운영 Auth/JWT/RLS/Storage/권한/파일 공개 수명을 인증하지 못함. 실제 보고서 검증은 [Pipeline next steps](RESEARCH_PIPELINE_NEXT_STEPS.md)와 별도 콘텐츠 공개 승인에 따름.
 
 **분리된 PR #46:** People 이미지 복사 억제·약력 구조화는 현재 Studio B++ PR 범위 밖. 실제 사진 컬럼/조회 및 승인된 초상권·사진 소스 검증 미실행.
+
+
+## 2026-12-19 — People 약력/초상 선택적 보호 릴리스 후보
+
+근거: [People Photo Protection](PEOPLE_PHOTO_PROTECTION_RELEASE.md). 기존 학회 운영진 사진이 등록되거나 SQL이 적용되었다고 주장하지 않는다. 전용 새 브라우저 QA: `tests/people-photo-protection-check.py` (모의 SFC 이미지, 스키마 없는 DB, 공개 프로필, 잘못된 URL, 제한된 이벤트 처리와 텍스트 정상 복사, 4가지 반응형 너비). 원래 PR #46은 Studio B++를 포함하기 이전 브랜치이므로 최신 main에서 분리한 PR로 적용. 실제 개인정보 공개/Storage 접근·DB RLS 등은 별도 소유자 승인 게이트. 완료 시 운영 main HEAD, 사전·사후 CI, Pages SHA 기록 예정.

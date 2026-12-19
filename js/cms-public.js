@@ -11,6 +11,27 @@
   const recruitmentDefaults=new Map(["recruitTitle","recruitMessage","recruitAudiencePublic","recruitCapacityPublic","recruitMeetingPublic","recruitMethodPublic"].map(id=>[id,$(id)?.innerHTML||""]));
   const siteDefaults=new Map([".about-photo-panel h2",".about-photo-panel [data-about-intro]",".about-end p"].map(selector=>[selector,document.querySelector(selector)?.innerHTML||""]));
   let showRevision=0,loadRevision=0;
+  // Optional column is not yet applied to production. Attempt it once, then
+  // retain the legacy published-People query if the column is truly absent.
+  let peoplePhotoColumnSupported=null;
+  const peopleFields="id,name,position,term,bio,sort_order,visible";
+  async function readPublishedPeople(db){
+    const query=includePhoto=>db.from("cms_people")
+      .select(peopleFields+(includePhoto?",photo_url":""))
+      .eq("visible",true).order("sort_order");
+    if(peoplePhotoColumnSupported===false)return await query(false);
+    const response=await query(true);
+    if(!response?.error){
+      peoplePhotoColumnSupported=true;
+      return response;
+    }
+    const error=response.error;
+    const missing=(error.code==="42703"||error.code==="PGRST204")
+      &&/photo_url/i.test([error.message,error.details,error.hint].filter(Boolean).join(" "));
+    if(!missing)return response; // Do not hide RLS, network, or other real read errors.
+    peoplePhotoColumnSupported=false;
+    return await query(false);
+  }
   const element=(tag,cls,text)=>{
     const el=document.createElement(tag);
     if(cls)el.className=cls;
@@ -421,7 +442,7 @@
           .or("scheduled_at.is.null,scheduled_at.lte."+new Date().toISOString())
           .order("published_at",{ascending:false}).limit(80),
         db.from("cms_site_settings").select("key,value"),
-        db.from("cms_people").select("id,name,position,term,bio,sort_order,visible").eq("visible",true).order("sort_order"),
+        readPublishedPeople(db),
         db.from("cms_sessions").select("id,week_label,title,summary,detail,stage,sort_order,visible").eq("visible",true).order("sort_order")
       ]);
       if(revision!==loadRevision)return;
