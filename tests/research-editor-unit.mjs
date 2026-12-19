@@ -211,3 +211,28 @@ const rows='| 한 칸 |\n| --- |\n| x | y |\n\n> one\n> two\n\ntail';
 assert.equal(editor.place(rows,rows.indexOf('| x')+2),rows.indexOf('| x | y |')+9,'rows the renderer rejects are still not split');
 assert.equal(editor.place(rows,rows.indexOf('> one')+3),rows.indexOf('> two')+5);
 console.log('PASS RH-C B+ review: one-column paste, huge clipboards, read-back check, renderer-aligned elements and safe placement');
+
+
+const styledTable={type:"table",layout:"column",head:["TEST 항목","2024","2025"],rows:[["매출","100","125"],["이익","-2","+3.50"]]};
+const styledBars={type:"bars",orientation:"vertical",title:"TEST · % · 2025",values:[{label:"가상 A",value:"-3.200",detail:"p.TEST"},{label:"가상 B",value:"+4.50",detail:"p.TEST"}]};
+const styledTableRaw=editor.encode(styledTable),styledBarsRaw=editor.encode(styledBars);
+assert.ok(styledTableRaw.startsWith(":::table-column\n"));
+assert.ok(styledBarsRaw.startsWith(":::bars-vertical TEST"));
+for(const [block,raw] of [[styledTable,styledTableRaw],[styledBars,styledBarsRaw]]){
+ const article="INTRO\n\n"+raw+"\n\nOUTRO";
+ const items=editor.components(article);
+ assert.equal(items.length,1,block.type+" source range");
+ assert.equal(article.slice(items[0].start,items[0].end),raw,"exact wrapper range");
+ assert.equal(editor.encode(items[0].block),raw,"style survives parse/edit/save");
+ assert.equal(editor.remove(article,items[0]).value,"INTRO\n\nOUTRO","delete affects only styled element");
+}
+assert.equal(editor.insertRow(styledTable,1).layout,"column","row operations keep presentation");
+assert.equal(editor.removeColumn(styledTable,1).layout,"column","column operations keep presentation");
+assert.equal(editor.moveRow(styledBars,0,1).orientation,"vertical","chart reorder keeps orientation");
+assert.throws(()=>editor.encode({...styledTable,layout:"unexpected"}),/강조 방향/);
+assert.throws(()=>editor.encode({...styledBars,orientation:"unexpected"}),/그래프 방향/);
+const mixedStyled="앞 문단\n\n"+styledTableRaw+"\n\n"+styledBarsRaw+"\n\n뒤 문단";
+assert.deepEqual(editor.components(mixedStyled).map(x=>x.block.type),["table","bars"]);
+assert.equal(editor.components(mixedStyled)[0].block.layout,"column");
+assert.equal(editor.components(mixedStyled)[1].block.orientation,"vertical");
+console.log("PASS Studio presentation: persisted style, editable source ranges, signed numbers and safe operations");
