@@ -1,5 +1,7 @@
 # SFC — RP-5 운영 보안·도메인 실행 명세 (2026-12-19)
 
+**2026-12-19 #51/#54 후속 실행 기준:** [RP-3 수정·RP-4 수용 인수인계](RP3_RP4_REVIEW_HANDOFF.md). #51 `a09b7ab` 문서 검수 및 CI SUCCESS, main `670d22c`에 병합; Antigravity의 RP-1/2 7/7 자동 검수 보고는 기록으로 수용하되 비공개 원문/JSON 전수 대조와 사용자 시각 수용은 PENDING. #54는 기준선·비강조 범용 기능 및 리뷰 보완 후보(명시적 기준선 문법, 하위 호환, 축·접근성·편집/저장 회귀); 실제 병합/배포·CI 상태는 live 확인. RP-4 4/4는 Antigravity 보고, 상세 실자료 증거/사용자 통합 시안 검수 대기. 다음 작업은 RP-4 수용 및 RP-5A/B/C 운영 준비(개별 승인), RP-6 발행 별도 승인. 이전 Antigravity 대기 지침은 이 사용자 승인 범위의 검수/수정/병합을 막지 않으며, 추가 개발·운영 변경을 자동 승인하지 않는다.
+
 **문서 반영 승인 / 실운영 변경은 별도 승인.** [RP 로드맵](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md), [H0–H4](OWNERSHIP_AND_HANDOVER_ROADMAP.md), [L0–L6](V3_RELEASE_PREPARATION.md)의 실행 세부 기준이다. boyacto 자문과 실제 읽기 전용 점검을 반영한다. GitHub Pages + Supabase 유지. Cloudflare 이전·프록시 도입은 활성 범위 밖이다.
 
 ## 1. 증거와 남은 위험
