@@ -1,8 +1,10 @@
 # SFC — Ownership & Handover (H0–H4)
 
-2026-12-02 KST · 소유자 합의: 로드맵/문서 반영만 승인. H0~H4 모두 **NOT STARTED**. 조직 생성, 초대, 코드 변경, DNS, 소유권 이전, 운영 백업 실행, 유료 전환, DB/Auth/Storage 설정 변경은 이번 범위 밖. [기준선](CURRENT_BASELINE.md) · [v3.x 로드맵](V3_ROADMAP.md) · [출시 게이트](V3_RELEASE_PREPARATION.md).
+**2026-12-19 운영 결정:** GitHub Pages를 SFC의 지속 운영 프런트엔드·배포 호스팅으로 유지하며, Supabase PostgreSQL/Authentication/Storage를 단일 백엔드로 사용한다. **별도 호스팅으로 이전하거나 비교하는 실행 계획은 중단**한다. `www.sfc-research.co.kr`은 구매/연결 전 선택적 도메인 후보이다. H0–H4의 실제 진단/이전/복원 조작은 아직 **NOT STARTED**이다. [최신 아키텍처와 출시 게이트](RELEASE_BASELINE_2026-12-19.md) · [v3.x 로드맵](V3_ROADMAP.md).
 
 ## 1. 목표 및 운영 선택지
+이미 결정된 것은 **호스팅/백엔드의 종류**이다. GitHub Pages → Supabase 구성을 유지하면서 계정 소유권(개인·학회 조직)과 관리·복구 책임자를 어떻게 정할지는 별도 선택이다. 조직으로 소유권이 바뀌더라도 기능상 호스팅을 Cloudflare 등으로 바꿀 필요는 없다. 실제 개인·학회 조직 초대/권한 변경·DNS/DB migration은 이번 문서 정리로 승인되지 않는다.
+
 개인 계정에서 계속 개발하더라도 학회나 전혀 다른 계정으로 이관 가능하도록 설계한다. 기존 디자인/7탭, 공개 열람, 최대 3명 운영 관리자, 별도 개발자 역할 후보(미활성) 유지. GitHub·Supabase의 조직 소유자는 별개 서비스 권한이며 Studio 관리자는 콘텐츠 운영자다. 회장단에 불필요한 인프라 최고권한을 부여하지 않는다. 개인 비밀번호 공유 금지. 조직은 개인 계정으로 생성하고, 향후 지정 책임자를 개별 계정으로 초대 가능.
 
 | 방식 | 인프라 소유 | 개발 | 콘텐츠 |
@@ -18,12 +20,12 @@
 | 단계 | 시기 | 범위/산출물 | 완료 기준 | 상태 |
 |---|---|---|---|---|
 | H0 Dependency Audit | 보고서 전 가능 | repo/owner/base path/절대 URL, Supabase URL/Auth, Actions·Codex·ChatGPT 연결, DNS·검색·비용 의존 목록 | 유지/변경/재인증 대상과 위험·담당자를 식별; 비밀값은 기록하지 않음 | NOT STARTED |
-| H1 Portable Architecture | 출시 전 후보, H0 후 | 필요한 곳만 공개 설정 중앙화·상대 경로·안정 URL, Pages 하위 경로/자체 도메인 테스트 | 합성 환경에서 owner/path/domain 변경 시 7탭·Reader·Studio·첨부·공유·인증 경로 회귀 통과; 정상 코드 무의미한 개편 금지 | NOT STARTED |
-| H2 Ownership & Launch | v3.0 전후 | A/B/C 선택, 최종 주소·복구 책임자·운영 계정 계획, 선택 시 조직/도메인 연결·HTTPS·Auth redirect, 출시 후 기본 검색 등록 | 선택된 운영 구조 및 로그인/복구/배포/익명 열람 검증; 실제 변경은 건별 승인 | NOT STARTED |
+| H1 Portable Architecture | 출시 전 후보, H0 후 | GitHub Pages 하위 경로/선택적 자체 도메인에 맞는 공개 설정 중앙화·상대 경로·안정 URL 테스트 | 합성 환경에서 owner/path/domain 변경 시 7탭·Reader·Studio·첨부·공유·인증 경로 회귀 통과; 정상 코드 무의미한 개편 금지 | NOT STARTED |
+| H2 Ownership & Launch | v3.0 전후 | 현재 GitHub Pages+Supabase를 전제로 소유 계정/책임자·복구·운영 계정 확정, 선택 시 자체 도메인·HTTPS·Auth redirect, 출시 후 검색 등록 | 선택된 운영 구조 및 로그인/복구/배포/익명 열람 검증; 실제 변경은 건별 승인 | NOT STARTED |
 | H3 Backup & Recovery | v3.2 중심 | Git mirror 및 별도 PR/이슈/설정 기록, DB 스키마/데이터, Storage 원본, Auth/권한/설정 복구 방법, manifest·체크섬, 격리 복원 | 누락/권한/파일 바이트/참조·복구 검증; RPO/RTO는 실제 측정 후 설정, 비밀·개인정보는 보호된 외부 보관 | NOT STARTED |
 | H4 Transfer & Succession | v3.2 중심, 실제 이전 필요 시 | 다른 개인/조직 이전 runbook, GitHub Pages/DNS·Supabase·외부 연결, 권한 교체, 이전 전후 대조·실패 대응, 후임 독립 운영 훈련 | 후임이 제작자 계정 없이 배포/복구/Studio 운영 가능; 이전 실행 여부·검증 범위·잔여 제약 기록 | NOT STARTED |
 
-H0/H1은 실제 보고서 없이 가능하지만 보고서 수령 또는 12월 9일 개발자 자문 후 범위 재확정 및 별도 착수 승인 전 실행하지 않는다. [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md)와 연계하여 H0에서 GitHub Pages/Cloudflare 등 후보 비교 범위를 검토하고 H1에서 호스팅별 경로 호환, H2에서 최종 호스팅 선택, H4에서 호스팅 변경 runbook을 다룬다. 동일 SHA·설정·데이터·측정 조건으로 호스팅 효과를 비교하고 코드 변경 효과와 분리한다. Cloudflare 가입/시험 배포/이전은 별도 승인; 현 호스팅 유지. 보고서 분석과 기존 v3.0~v3.4 작업은 병행 가능. H2에서 자체 도메인·조직 이전은 선택이며 기존 주소로 출시 가능. 주소 변경 결정 시 실제 운영 계정 발급 및 검색엔진 등록 전 확정하는 것을 선호한다. v3.4에서는 보고서별 URL과 기존 링크 호환, 검색 캐시/공개 상태 동기화 심화. 실제 이전을 v3.2까지 강제로 미루거나 서두르지 않는다: 앞당길 경우 H3/H4 중 해당 이전에 필요한 최소 백업, 검증 및 복구 게이트를 먼저 충족.
+H0 의존성 감사와 H1 경로·설정 이식성 검증은 실제 보고서가 없어도 진행 가능하다. 이제 대상은 **현재 GitHub Pages의 `/sfc-website/` 하위 경로, 선택적 자체 도메인, Supabase Auth redirect/파일·DB 의존성**이며, 호스팅 플랫폼 비교·이전 계획은 포함하지 않는다. H2에서 계정·관리/복구 책임자와 도메인 사용 여부를 결정하되 현재 Pages 주소만으로 v3.0을 출시할 수 있다. H3는 실제 DB·Storage·Git/설정 복원 가능성을, H4는 후임이 GitHub Pages+Supabase를 계속 운영할 수 있는지를 검증한다. H0/PERF0은 **읽기 전용 진단**으로 실제 보고서 검수와 병행할 수 있지만, 실운영 비밀값·계정·DNS/DB/Storage 변경·복원 훈련은 별도 승인 후 실시한다.
 
 ## 3. 실제 이전 runbook 요구사항 (설계 후보; 미실행)
 1. 승인 및 범위: 대상 계정/조직 권한, 요금제/무료 프로젝트 제한, 비용 담당, 도메인 등록 명의·갱신, GitHub Apps/Actions/Pages와 Supabase 연결 제약 확인. 인수 책임자 및 복구 연락처는 보호된 곳에 기록.
