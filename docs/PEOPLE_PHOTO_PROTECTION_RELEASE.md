@@ -1,7 +1,7 @@
 # People 프로필·이미지 보호 (2026-12-19)
 
 ## 범위와 실제 의미
-- Antigravity의 원형 PR #46 (`015bd77`)을 최신 Studio B++ 운영 `main`에 독립 통합한 후속 기능.
+- **2026-12-19 배포 완료:** Antigravity의 원형 [PR #46](https://github.com/pchjesus/sfc-website/pull/46) (`015bd77`)을 최신 Studio B++ 운영 코드에 맞춰 [후속 PR #47](https://github.com/pchjesus/sfc-website/pull/47)로 수정·main 병합·QA·Pages 배포. 원형 #46은 중복 병합 없이 종료. 실사진 SQL/Storage 데이터/업로드 UI는 **미활성**.
 - 공개 People 카드: 사진이 없으면 기존 깔끔한 **텍스트 프로필**. 소개는 본문 문단, `- ` / `* ` / `• `로 시작하는 줄은 읽기 쉬운 별도 **약력 목록**으로 렌더링.
 - 선택적 사진이 있는 경우 `img` lazy/async, 대체 텍스트, CSS 드래그/선택 억제, 투명 이미지 위 레이어, 이미지 영역 한정 우클릭/드래그/복사·선택 이벤트 차단.
 - **복제 방지 또는 DRM이 아니다.** 개발자 도구/원본 URL/네트워크/브라우저 저장/스크린샷과 이미 수집한 콘텐츠를 막지 못한다. 초상권·저작권·적법한 공개 동의가 선행돼야 한다.
@@ -24,4 +24,4 @@
 - `npm test` 및 모든 기존 People·Recruitment·Studio B++·Reader·NAV 브라우저 회귀 유지.
 - `tests/people-photo-protection-check.py` 신규: 공개 필드 선택·컬럼 부재 fallback·진짜 조회 오류와 구별·안전/위험 URL·이미지 오동작·기본 우클릭 억제·약력 텍스트 복사 허용·사진 없음/깨짐·360/390/768/1440px·쓰기가 없음을 확인.
 - 모의 테스트는 **실제 운영 Supabase Auth/JWT/RLS/Storage 보호나 실제 사진 동의·공개 여부를 검증하지 않는다**. CI/Pages 성공과 별개 게이트.
-- 사용자 요청 승인 범위: PR #46의 프런트엔드 표현 및 검수된 보완 코드를 `main`으로 출시하는 것. **운영 사진 업로드/DB 마이그레이션/실제 개인 정보 공개 승인과 구별.**
+- 2026-12-19 승인·완료 범위는 **PR #47 프런트엔드 구현과 배포**다. 이후 사진은 **Supabase Storage**에 승인된 원본을 보관하고 PostgreSQL의 `photo_url`과 연결하는 별도 업무. 운영 사진 업로드/DB 마이그레이션/실제 개인 정보 공개 권한은 이 승인에 포함되지 않는다. [현재 릴리스 기준](RELEASE_BASELINE_2026-12-19.md).
