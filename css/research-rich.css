@@ -101,3 +101,13 @@
  .sfc-rich-vertical-grid{grid-template-columns:repeat(var(--sfc-series-count),minmax(84px,1fr));min-width:max(100%,calc(var(--sfc-series-count) * 88px))}
  .sfc-rich-vertical-track{height:154px}
 }
+
+/* RP-3 optional chart cues: comparison reference line and muted non-significant/reference bars */
+.sfc-rich-ref-legend{margin:-12px 0 14px!important;font-size:11px!important;color:#526977!important;line-height:1.5!important;display:flex;align-items:center;gap:8px}
+.sfc-rich-ref-legend::before{content:"";display:inline-block;width:18px;border-top:2px dashed #9d5e49;flex:none}
+.sfc-rich-bar-ref{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-vertical-ref{position:absolute;left:0;right:0;height:0;border-top:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-bar.is-muted,.sfc-rich-vertical-bar.is-muted{background:#97a5af}
+.sfc-rich-bar-row.is-muted .sfc-rich-bar-label,.sfc-rich-bar-row.is-muted .sfc-rich-bar-value,
+.sfc-rich-vertical-item.is-muted .sfc-rich-vertical-label,.sfc-rich-vertical-item.is-muted .sfc-rich-vertical-value{color:#6f808c}
+
