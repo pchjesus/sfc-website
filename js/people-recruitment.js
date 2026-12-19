@@ -1,7 +1,9 @@
 "use strict";
-/* SFC v2.6.5 — People and Recruitment: visible-by-default editorial content.
- * Static profile facts are NOT buttons; all biographies and process steps
- * are readable without clicks or hover. CMS visibility rules remain intact. */
+/* SFC v2.6.5+ — People and Recruitment: visible-by-default editorial content.
+ * Static profile facts are NOT buttons; all biographies, career bullets and
+ * process steps are readable without clicks or hover.
+ * Optional executive photos use practical copy-deterrence layers without
+ * breaking text readability or existing DB compatibility. */
 (function(){
   const $=id=>document.getElementById(id);
   const motion=window.SFC_MOTION;
@@ -13,6 +15,27 @@
     {id:"research",primary:"Head of Research",role:"리서치장 · 연구·교육",caption:"RESEARCH",desc:"기초교육을 기획하고, 기업분석 사례를 선정하며, 연구보고서 검토와 피드백을 담당하는 역할입니다."},
     {id:"operations",primary:"Operations",role:"총무·대외 · 운영 지원",caption:"COORDINATION",desc:"세션 일정과 출결 등 운영 실무를 담당하고, 홍보와 대외협력 활동을 지원하는 역할입니다."}
   ];
+  function safePhotoUrl(raw){
+    const value=safe(raw).trim();
+    if(!value)return "";
+    if(window.SFC_CMS?.safeUrl){
+      const checked=window.SFC_CMS.safeUrl(value);
+      if(checked)return checked;
+    }
+    if(/^https?:\/\/[^\s"'<>]+$/i.test(value))return value;
+    if(/^assets\/[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|avif)$/i.test(value))return value;
+    return "";
+  }
+  function parseProfile(raw){
+    const lines=safe(raw).replace(/\r\n?/g,"\n").split("\n").map(l=>l.trim()).filter(Boolean);
+    const intro=[],bullets=[];
+    for(const line of lines){
+      const m=/^(?:[-*•]\s+)(.+)$/.exec(line);
+      if(m)bullets.push(m[1].trim());
+      else intro.push(line);
+    }
+    return {intro:intro.join("\n"),bullets};
+  }
   function normalize(records){
     const visible=Array.isArray(records)?records.filter(x=>x&&x.visible!==false):[];
     if(!visible.length)return plan;
@@ -21,7 +44,8 @@
       primary:safe(p.name,"등록된 구성원"),
       role:[p.position,p.term].filter(Boolean).join(" · ")||"SFC 구성원",
       caption:"OFFICIAL MEMBER",
-      desc:safe(p.bio,"소개는 추후 공개됩니다.")
+      desc:safe(p.bio,"소개는 추후 공개됩니다."),
+      photoUrl:safePhotoUrl(p.photo_url)
     }));
   }
   function element(tag,cls,text){
@@ -29,6 +53,28 @@
     if(cls)e.className=cls;
     if(text!==undefined)e.textContent=text;
     return e;
+  }
+  function createProtectedPhoto(url,name){
+    const frame=element("div","team-node-media sfc-protected-media");
+    frame.dataset.protectedMedia="true";
+    const img=element("img","team-node-photo");
+    img.src=url;
+    img.alt=name+" 프로필 사진";
+    img.loading="lazy";
+    img.decoding="async";
+    img.draggable=false;
+    img.setAttribute("draggable","false");
+    const shield=element("span","sfc-protected-shield");
+    shield.setAttribute("aria-hidden","true");
+    frame.append(img,shield);
+    return frame;
+  }
+  if(roleRoot){
+    for(const type of ["contextmenu","dragstart","copy","selectstart"]){
+      roleRoot.addEventListener(type,event=>{
+        if(event.target?.closest?.(".sfc-protected-media"))event.preventDefault();
+      });
+    }
   }
   function setPeople(records){
     if(!roleRoot)return;
@@ -38,19 +84,32 @@
       const article=element("article","team-node");
       article.setAttribute("role","listitem");
       article.dataset.personId=p.id;
-      article.append(
-        element("span","team-node-index",String(i+1).padStart(2,"0")+" / "+p.caption),
+      article.dataset.hasPhoto=p.photoUrl?"true":"false";
+      if(p.photoUrl)article.classList.add("has-photo");
+      const profile=parseProfile(p.desc);
+      const nodes=[element("span","team-node-index",String(i+1).padStart(2,"0")+" / "+p.caption)];
+      if(p.photoUrl)nodes.push(createProtectedPhoto(p.photoUrl,p.primary));
+      nodes.push(
         element("h3","team-node-name",p.primary),
-        element("p","team-node-role",p.role),
-        element("p","team-node-description",p.desc)
+        element("p","team-node-role",p.role)
       );
+      if(profile.intro||!profile.bullets.length){
+        nodes.push(element("p","team-node-description",profile.intro||p.desc));
+      }
+      if(profile.bullets.length){
+        const list=element("ul","team-node-profile");
+        list.setAttribute("aria-label",p.primary+" 약력");
+        for(const item of profile.bullets)list.append(element("li","",item));
+        nodes.push(list);
+      }
+      article.append(...nodes);
       return article;
     }));
     roleRoot.dataset.peopleMode=live?"live":"planned";
     window.SFC_V28?.people();
     graph?.classList.toggle("has-live-people",live);
     $("peopleIntro").textContent=live
-      ?"공개된 SFC 구성원과 담당 업무를 확인할 수 있습니다."
+      ?"공개된 SFC 구성원과 담당 업무·약력을 확인할 수 있습니다."
       :"운영 · 연구 · 지원 역할과 담당 업무를 확인해 보세요. 실제 구성원 정보는 등록 후 공개됩니다.";
     $("peopleDisclaimer").textContent=live
       ?"OFFICIAL PEOPLE / 등록된 공개 프로필을 기준으로 표시합니다."
@@ -135,5 +194,5 @@
     window.navigate?.(ctaMode==="research"?"research":"activities");
   },true);
   syncRecruitment();
-  window.SFC_PEOPLE_RECRUITMENT=Object.freeze({setPeople,syncRecruitment});
+  window.SFC_PEOPLE_RECRUITMENT=Object.freeze({setPeople,syncRecruitment,parseProfile});
 })();

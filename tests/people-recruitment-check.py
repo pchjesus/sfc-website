@@ -190,6 +190,53 @@ try:
   assert x.locator('.about-photo-panel [data-about-intro]').inner_html()==original
   assert x.evaluate('mock.calls.length===0 && mock.uploads.length===0')
   ok('Preflight: complete public connection failure, recovery and cleared site settings');x.context.close()
+  # People career bullets, clean text-only fallback, and 4-layer photo copy deterrence.
+  x=new_page();x.goto(base+'/index.html#people')
+  x.evaluate("""()=>{
+   SFC_PEOPLE_RECRUITMENT.setPeople([
+    {id:'p-photo',name:'가상 회장',position:'회장',term:'2027 SPRING',bio:'학회 운영을 총괄합니다.\\n- 경영학부 재학\\n- 기업가치 밸류에이션 프로젝트 팀장',photo_url:'assets/sangmyung-university-mark.svg',sort_order:1,visible:true},
+    {id:'p-text',name:'가상 리서치장',position:'리서치장',term:'2027 SPRING',bio:'- 산업·기업분석 세션 진행\\n- 보고서 검수',sort_order:2,visible:true},
+    {id:'p-badurl',name:'가상 총무',position:'총무',term:'2027 SPRING',bio:'운영을 지원합니다.',photo_url:'javascript:alert(1)',sort_order:3,visible:true}
+   ]);
+  }""")
+  expect(x.locator('#roleList .team-node')).to_have_count(3)
+  # Photo URL with .svg is rejected by safePhotoUrl (only webp/png/jpg/avif/http(s)), test valid https image URL
+  x.evaluate("""()=>{
+   SFC_PEOPLE_RECRUITMENT.setPeople([
+    {id:'p-photo',name:'가상 회장',position:'회장',term:'2027 SPRING',bio:'학회 운영을 총괄합니다.\\n- 경영학부 재학\\n- 기업가치 밸류에이션 프로젝트 팀장',photo_url:'https://example.invalid/portrait.webp',sort_order:1,visible:true},
+    {id:'p-text',name:'가상 리서치장',position:'리서치장',term:'2027 SPRING',bio:'- 산업·기업분석 세션 진행\\n- 보고서 검수',sort_order:2,visible:true},
+    {id:'p-badurl',name:'가상 총무',position:'총무',term:'2027 SPRING',bio:'운영을 지원합니다.',photo_url:'javascript:alert(1)',sort_order:3,visible:true}
+   ]);
+  }""")
+  expect(x.locator('#roleList .team-node[data-person-id="p-photo"] .sfc-protected-media')).to_have_count(1)
+  expect(x.locator('#roleList .team-node[data-person-id="p-photo"] .sfc-protected-shield')).to_have_count(1)
+  expect(x.locator('#roleList .team-node[data-person-id="p-photo"] .team-node-photo')).to_have_attribute('draggable','false')
+  expect(x.locator('#roleList .team-node[data-person-id="p-photo"] .team-node-profile li')).to_have_count(2)
+  expect(x.locator('#roleList .team-node[data-person-id="p-text"] .sfc-protected-media')).to_have_count(0)
+  expect(x.locator('#roleList .team-node[data-person-id="p-text"] .team-node-profile li')).to_have_count(2)
+  expect(x.locator('#roleList .team-node[data-person-id="p-badurl"] .sfc-protected-media')).to_have_count(0)
+  prot=x.evaluate("""()=>{
+   const shield=document.querySelector('[data-person-id="p-photo"] .sfc-protected-shield');
+   const img=document.querySelector('[data-person-id="p-photo"] .team-node-photo');
+   const ctx=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});
+   const drg=new Event('dragstart',{bubbles:true,cancelable:true});
+   shield.dispatchEvent(ctx);shield.dispatchEvent(drg);
+   const textNode=document.querySelector('[data-person-id="p-text"] .team-node-profile');
+   const ctxText=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});
+   textNode.dispatchEvent(ctxText);
+   return {
+    ctxBlocked:ctx.defaultPrevented,
+    drgBlocked:drg.defaultPrevented,
+    textAllowed:!ctxText.defaultPrevented,
+    pointerEvents:getComputedStyle(img).pointerEvents
+   };
+  }""")
+  assert prot=={'ctxBlocked':True,'drgBlocked':True,'textAllowed':True,'pointerEvents':'none'},prot
+  for width in [360,390,768,1440]:
+   x.set_viewport_size({'width':width,'height':900})
+   assert x.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+  ok('People career bullets, text-only fallback, unsafe URL blocking and 4-layer photo protection')
+  x.context.close()
   browser.close()
 finally:
  server.shutdown()

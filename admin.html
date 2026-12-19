@@ -111,10 +111,10 @@
 <input type="hidden" id="personId"><label>성명<input id="personName" maxlength="100" required></label>
 <label>역할 / 직책<input id="personPosition" maxlength="130" placeholder="회장 / 리서치장 등"></label>
 <label>활동 기수 또는 임기<input id="personTerm" maxlength="80" placeholder="예: 2027 SPRING"></label>
-<label>소개<textarea id="personBio" rows="5" maxlength="2000"></textarea></label>
+<label>소개 및 약력<textarea id="personBio" rows="5" maxlength="2000" placeholder="한 줄 인사말 또는 역할 소개&#10;- 상명대학교 경영학부 재학&#10;- 주요 프로젝트 / 관심 분야"></textarea><span class="form-help">줄 시작에 '- '를 붙이면 홈페이지 People 카드에 약력 목록으로 정리되어 표시됩니다.</span></label>
 <label>표시 순서<input id="personOrder" type="number" value="0" min="0" max="9999"></label>
 <label class="studio-checkbox"><input id="personVisible" type="checkbox" checked> 홈페이지에 공개</label>
-<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·소개는 공개 동의를 받은 정보만 사용합니다. 사진과 회장 인사말은 별도 승인·필드 설계 후 추가합니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
+<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·약력은 공개 동의를 받은 정보만 사용합니다. 사진이 없으면 약력 카드로만 표시되며, 추후 사진 컬럼 승인 시 복사 방지 보호 레이어가 자동 적용됩니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
 <div><span class="eyebrow">등록된 인물</span><p id="peopleSummary" class="studio-filter-summary" aria-live="polite">조회 전</p><div class="studio-list-filters"><label>이름 · 직책 · 기수 검색<input id="peopleSearch" type="search" placeholder="검색"></label><label>공개 상태<select id="peopleVisibility"><option value="">전체</option><option value="public">공개</option><option value="private">비공개</option></select></label></div><div id="peopleList" class="studio-manage-list"></div></div></div>
 </section>
 <section data-pane-view="sessions" class="studio-pane" hidden>
