@@ -33,10 +33,10 @@
     if(blocks.length!==1||got.type!==type)throw shape();
     if(type==="table"){
       const wanted=[block.head,...block.rows],read=[got.head,...got.rows];
-      if(read.length!==wanted.length)throw shape();
+      if(read.length!==wanted.length||(got.layout||"row")!==(block.layout||"row"))throw shape();
       wanted.forEach((line,row)=>line.forEach((value,col)=>{if(read[row][col]!==value.trim())throw cell(row,col,value,read[row][col]);}));
     }else if(series(type)){
-      if(got.values.length!==block.values.length||got.title!==title.trim())throw shape();
+      if(got.values.length!==block.values.length||got.title!==title.trim()||(type==="bars"&&(got.orientation||"horizontal")!==(block.orientation||"horizontal")))throw shape();
       block.values.forEach((entry,row)=>{
         const read=[got.values[row].label,type==="bars"?got.values[row].rawValue:got.values[row].value,got.values[row].detail];
         [entry.label,entry.rawValue??entry.value,entry.detail||""].forEach((value,col)=>{if(read[col]!==value.trim())throw cell(row,col,value,read[col]);});
@@ -54,6 +54,8 @@
       if(block.head.some(v=>!v.trim()))throw Error("표의 열 제목을 입력하세요.");
       const row=values=>"| "+values.map(escape).join(" | ")+" |";
       text=[row(block.head),row(block.head.map(()=>"---")),...block.rows.map(row)].join("\n");
+      if(![undefined,"row","column"].includes(block.layout))throw Error("표 강조 방향이 올바르지 않습니다.");
+      if(block.layout==="column")text=":::table-column\n"+text+"\n:::end";
     }else if(series(type)){
       if(!Array.isArray(block.values))throw Error("항목과 값이 필요합니다.");
       const lines=block.values.map((v,row)=>{
@@ -61,7 +63,8 @@
         cells.forEach((value,col)=>scalar(value,cellName(type,row,col)));
         return cells.map(escape).join(" | ")+(cells[2].trim().endsWith("|")?" |":"");
       });
-      text=[":::"+type+(title?" "+title:""),...lines,":::end"].join("\n");
+      if(type==="bars"&&![undefined,"horizontal","vertical"].includes(block.orientation))throw Error("그래프 방향이 올바르지 않습니다.");
+      text=[":::"+(type==="bars"&&block.orientation==="vertical"?"bars-vertical":type)+(title?" "+title:""),...lines,":::end"].join("\n");
     }else{
       if(typeof block.text!=="string"||!block.text.trim())throw Error("내용을 입력하세요.");
       text=type==="quote"?block.text.split("\n").map(v=>"> "+v).join("\n"):[":::"+type+(title?" "+title:""),block.text,":::end"].join("\n");
@@ -73,7 +76,7 @@
   }
   const pipe=line=>/^\s*\|.+\|\s*$/.test(line);
   const quoting=line=>/^>\s?(.*)$/.test(line.trim());
-  const opener=/^:::(metrics|bars|note|formula)(?:\s+(.+))?$/;
+  const opener=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/;
   function scan(raw){
     const lines=raw.split("\n"),found=[];let offset=0;
     for(let i=0;i<lines.length;i++){
@@ -291,6 +294,8 @@
     for(const [value,caption] of Object.entries(names)){const o=n("option","",caption);o.value=value;type.append(o);}
     const title=n("input");title.id="richTitle";title.placeholder="예: 영업이익률 · % · 2022~2024";title.autocomplete="off";
     const [titleField,titleNote]=noted("제목 · 단위 · 기간",title,"richTitleNote");
+    const layout=n("select");layout.id="richLayout";
+    const layoutLabel=labelled("표시 방식",layout);layoutLabel.id="richLayoutField";
     const text=n("textarea");text.id="richText";text.rows=6;
     const [textField,textNote]=noted("내용",text,"richTextNote");
     const rowAbove=action("richRowAbove","위에 추가",()=>addRow(false),"");
@@ -329,7 +334,7 @@
     const foot=n("div","component-editor-foot");foot.append(message,actions);
     const pick=n("div","component-editor-pick");pick.append(labelled("고칠 요소 또는 새 요소",existing),labelled("종류",type));
     const body=n("div","component-editor-body");
-    body.append(pick,titleField,gridSection,textField,previewSection,
+    body.append(pick,titleField,layoutLabel,gridSection,textField,previewSection,
       n("p","editor-hint","단위·기간·원문 위치는 제목이나 항목 설명에 적고 원문과 대조하세요. 결측값을 0으로 바꾸지 마세요. '본문에 적용'을 누르기 전에는 본문이 바뀌지 않고, 적용 전 입력은 저장되지 않습니다."));
     form.append(body,foot);
     const head=n("header","component-editor-head");head.append(heading,where);
@@ -348,7 +353,7 @@
       if(!gridded(model.type))return result;
       return withMatrix(result,[...grid.querySelectorAll("tr")].map(row=>[...row.querySelectorAll("input")].map(e=>e.value)).filter(row=>row.length));
     }
-    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text]);
+    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text,block.type==="table"?(block.layout||"row"):block.type==="bars"?(block.orientation||"horizontal"):""]);
     const signature=()=>sign(read());
     const unapplied=()=>Boolean(model)&&signature()!==pristine;
     function say(value,warn=false){gridStatus.textContent=value;gridStatus.classList.toggle("is-warning",warn);}
@@ -455,6 +460,15 @@
       const kind=model.type,tab=kind==="table";
       type.value=kind;title.value=model.title||"";text.value=model.text||"";message.textContent="";say("");
       titleField.hidden=tab||kind==="quote";textField.hidden=gridded(kind);gridSection.hidden=!gridded(kind);dialog.classList.toggle("is-split",!tab);
+      layoutLabel.hidden=kind!=="table"&&kind!=="bars";
+      layoutLabel.firstChild.textContent=kind==="table"?"표 강조 방향":"막대그래프 방향";
+      layout.replaceChildren();
+      if(kind==="table"||kind==="bars"){
+        for(const [value,caption] of (tab?[["row","상단 행 강조 (기본)"],["column","좌측 열 강조"]]:[["horizontal","가로 막대 (기본)"],["vertical","세로 막대"]])){
+          const option=n("option","",caption);option.value=value;layout.append(option);
+        }
+        layout.value=tab?(model.layout||"row"):(model.orientation||"horizontal");
+      }
       colTools.hidden=!tab;rowUp.hidden=rowDown.hidden=tab;rowsLabel.textContent=unit();rowTools.setAttribute("aria-label",unit());
       rowAbove.setAttribute("aria-label","선택한 칸 위에 "+unit()+" 추가");rowBelow.setAttribute("aria-label","선택한 칸 아래에 "+unit()+" 추가");
       rowUp.setAttribute("aria-label","선택한 항목을 위로 이동");rowDown.setAttribute("aria-label","선택한 항목을 아래로 이동");rowDrop.setAttribute("aria-label","선택한 칸의 "+unit()+" 삭제");
@@ -657,6 +671,18 @@
       load(existing.value===""?null:entries[Number(existing.value)]);
     });
     const titled=kind=>kind!=="table"&&kind!=="quote";
+    layout.addEventListener("change",()=>{
+      if(!model||!["table","bars"].includes(model.type))return;
+      const updated=read();
+      if(updated.type==="table"){
+        delete updated.layout;
+        if(layout.value==="column")updated.layout="column";
+      }else{
+        delete updated.orientation;
+        if(layout.value==="vertical")updated.orientation="vertical";
+      }
+      model=updated;typed=true;message.textContent="";review();
+    });
     type.addEventListener("change",()=>{
       const before=read(),next={...blank(type.value),title:before.title},dirty=unapplied();let carried=false;
       if(series(before.type)&&series(next.type)){next.values=before.values;carried=true;}
