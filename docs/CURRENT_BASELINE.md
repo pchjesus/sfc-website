@@ -1,6 +1,12 @@
 # SFC — 현재 구현 및 검증 기준선
 
-최신화: 2026-12-02 (KST). 기능 기준 main `2887fb12e987c5922f498e84d872605ce92bb5fa` (PR #22); 확정 디자인 `042007dd90a995f1e88fbe83226a77158c166fba` (PR #24), 직전 디자인 `691a1e377b7f9a972ac0150b98939576f0aafd10` (PR #23). Preflight 병합 및 배포 완료. 확인된 병합 기준 Readiness G main `b3aa5edeba1f768b03ae7a8a002e416947a63319`. 이전 main D3.1은 `a50a0f380a270a5a2200f7273f16a5f6ac4cbf37`. 이 문서는 역사적 명세의 완료 여부를 판단하는 기준이며, 계획과 실제 운영 활성화를 구분한다. [통합 선행 개발 계획](V3_READINESS_PLAN.md).
+**최신 기준선: 2026-12-19 (KST)**. 확인된 이번 문서 정리 전 `main`은 **`f86b2ac3f913b7cccb95a7cac0e31d674bd5f94c`**. [main QA](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) **SUCCESS** / [GitHub Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) **SUCCESS** (둘 다 해당 SHA). 이번 문서 PR의 새 SHA/사후 QA는 병합 후 기록으로 확인한다.
+
+**운영 방식 확정:** GitHub Pages 프런트엔드·배포 유지, Supabase PostgreSQL/Authentication/Storage에 CMS 메타데이터·권한·승인된 PDF·인물 사진을 관리. Cloudflare 호스팅 이전은 제외. `www.sfc-research.co.kr`은 구매·연결 전 후보. [운영 및 출시 상태 정본](RELEASE_BASELINE_2026-12-19.md) 참조.
+
+**구현:** R0–R8, RH-A–RH-F Research Harness 코드, NAV-0–NAV-10, [Studio B++ #45](https://github.com/pchjesus/sfc-website/pull/45) (표 행/열 강조·그래프 가로/세로·실시간 미리보기·JSON), [People UI #47](https://github.com/pchjesus/sfc-website/pull/47) (약력 목록·사진 억제 UI/조회 호환)까지 코드/모의 QA/Pages 완료. 원형 #46은 #47로 대체 후 종료. **실제 사진 DB migration·원본 저장/게시, 첫 연구보고서 수치/저작권 검증·공식 발행, 실제 관리자·비인가 JWT/RLS/Storage 검증, 독립 보안 리뷰는 완료 아님.**
+
+아래 2026-12-02/04 섹션의 당시 HEAD·'다음 할 일'·PR 준비중 기록은 **역사적 이력**이고, 현재 계획/상태의 근거로 단독 사용하지 않는다. [통합 로드맵](V3_ROADMAP.md) · [출시 게이트](V3_RELEASE_PREPARATION.md).
 
 ## 2026-12-02 디자인 및 정비 상태
 
