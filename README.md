@@ -9,6 +9,9 @@ R0–R8 + Research Harness + NAV-10 + [Studio B++ #45](https://github.com/pchjes
 
 **Next-step canonical documents:** [Release baseline & launch checklist](docs/RELEASE_BASELINE_2026-12-19.md) · [Current code/QA](docs/CURRENT_BASELINE.md) · [v3.x roadmap](docs/V3_ROADMAP.md) · [L0–L6 release gates](docs/V3_RELEASE_PREPARATION.md) · [Research PDF→JSON validation](docs/RESEARCH_PIPELINE_NEXT_STEPS.md).
 
+**Continue in a new chat:** [Next chat development handoff](docs/NEXT_CHAT_HANDOFF.md). Read the latest repository `main` and Actions status before relying on historical SHAs.
+
+
 ### Historical implementation notes
 Material below describes earlier v2.x/D3.1 milestones. References to old SHAs or unfinished work are historical and **do not supersede the 2026-12-19 release baseline**.
 
