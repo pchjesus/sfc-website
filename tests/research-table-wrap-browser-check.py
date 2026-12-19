@@ -19,6 +19,7 @@ BODY='\n'.join([
  '| 합성매출액 | 111,111 | 222,222 | 333,333 | 444,444 | 555,555 | 666,666 |',
  '| 합성이익률 | 1.1% | 2.2% | 3.3% | 4.4% | 5.5% | 6.6% |',
  '| 합성현금흐름 | 1,111* | -2,222 | 3,333 | 4,444 | 5,555 | 6,666 |',
+ '| 합성수치 | (−1,111.1%p)* | -2.2 ~ +2.2bp | 3조원 | 4억원 | 5배 | 6원 |',
  '',
  '| 구분 | TEST ONLY 설명 |',
  '| --- | --- |',
@@ -27,7 +28,7 @@ BODY='\n'.join([
 MEASURE="""()=>{
  const single=/^(?:[+\\-−]?[\\d,.]+%?\\*?|[가-힣]+|-)$/;const broken=[];
  for(const cell of document.querySelectorAll('#cmsPostBody .sfc-rich-table th,#cmsPostBody .sfc-rich-table td')){
-  const text=cell.textContent.trim();if(!single.test(text))continue;
+  const text=cell.textContent.trim();if(!single.test(text)&&!cell.matches('.is-numeric'))continue;
   const range=document.createRange();range.selectNodeContents(cell);
   const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));
   if(lines.size>1)broken.push(text);
@@ -54,12 +55,20 @@ try:
    result=page.evaluate("body=>SFC_RESEARCH_RICH.render(document.getElementById('cmsPostBody'),body)",BODY)
    assert result['ok'],result
    state=page.evaluate(MEASURE)
-   assert state['cells']==30,state
+   assert state['cells']==37,state
    assert state['broken']==[],(width,state['broken'])
    assert state['pageOverflow']<=0,(width,state)
    if width<=390:
     assert state['wideScrolls'],(width,'a seven-column table must scroll inside its region')
     assert state['sentenceLines']>1,(width,'a sentence cell must still wrap between words')
+   box=page.locator('#cmsPostBody .sfc-rich-table-scroll').first
+   assert box.get_attribute('role')=='region' and box.get_attribute('aria-label')
+   assert box.locator('tbody tr:last-child td.is-numeric').count()==6
+   assert not page.locator('#cmsPostBody .sfc-rich-table').last.locator('td.is-numeric').count()
+   page.evaluate("document.documentElement.style.zoom='200%'")
+   zoom=page.evaluate(MEASURE)
+   assert not zoom['broken'] and zoom['pageOverflow']<=0,(width,zoom)
+   assert box.evaluate('(el)=>{el.scrollLeft=el.scrollWidth;return el.scrollLeft>0 && el.scrollLeft+el.clientWidth>=el.scrollWidth-1}'),width
    assert not errors,errors
    ok(str(width)+'px: numbers and one-word labels stay on one line; the wide table scrolls in its region; the page does not overflow')
    ctx.close()

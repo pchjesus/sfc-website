@@ -700,6 +700,10 @@
   function reviewLines(container,result){
     container.replaceChildren();
     function line(text){container.append(node("p","",text));}
+    for(const issue of result.structureErrors){
+      line("본문 구조 오류 ("+issue.line+"~"+issue.endLine+"행) "+issue.message);
+    }
+    if(result.structureErrors.length)line("초안에서 수정할 수 있습니다. 구조 오류가 남으면 발행이 차단됩니다.");
     for(const warning of result.warnings)line("경고 / 검토 필요: "+warning);
     for(const info of result.info||[])line("안내: "+info);
     if(result.source?.filename)line("원본: "+result.source.filename);
@@ -717,7 +721,7 @@
     if(!file)return;
     if(file.size>1000000||!/\.json$/i.test(file.name)){notify("1MB 이하 JSON 파일을 선택하세요.",true);return;}
     try{const value=await file.text();if(epoch!==started||revision!==importRevision||!user)return;
-      if(value.length>600000){notify("JSON 글자 수 제한을 초과했습니다.",true);return;}$("importText").value=value;
+      if(value.length>importer.MAX_JSON){notify("JSON "+importer.jsonLimit+" 제한을 초과했습니다.",true);return;}$("importText").value=value;
     }catch(e){if(epoch===started&&revision===importRevision)notify("파일을 읽지 못했습니다.",true);}
   });
   $("validateImport").addEventListener("click",()=>{
@@ -725,7 +729,7 @@
     const result=importer.parse($("importText").value);
     if(!result.ok){for(const message of result.errors)$("importResult").append(node("p","",message));return;}
     importCandidate=result;reviewLines($("importResult"),result);
-    $("importResult").prepend(node("p","","형식 검사 완료 · 제목: "+result.article.title+" · 본문 "+result.article.body.length+"자. 원문 검수는 필요합니다."));
+    $("importResult").prepend(node("p","",(result.structureErrors.length?"구조 오류 · 수정용 초안":"형식 검사 완료")+" · 제목: "+result.article.title+" · 본문 "+result.article.body.length+"자. 원문 검수는 필요합니다."));
     for(const [key,value] of Object.entries(result.article)){const label=node("label"),check=node("input");check.type="checkbox";check.dataset.field=key;check.checked=true;check.disabled=key==="title"||key==="body";label.append(check,document.createTextNode(key+" · "+(value||"미입력")));$("importFields").append(label);}
     $("exportImport").disabled=false;$("applyImport").disabled=false;
   });
