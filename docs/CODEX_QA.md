@@ -1,5 +1,7 @@
 # SFC 2.0 — Codex verification handoff
 
+**2026-12-19 최신 검증 인수인계:** 이 문서의 과거 2026-12-02 'Current handoff'는 역사 기록이며, 현행 `main` 기준선(이번 문서 PR 이전) `f86b2ac3` 및 [정적/전체 브라우저 QA](https://github.com/pchjesus/sfc-website/actions/runs/50438400077)·[Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/50438398969)는 모두 성공. R0–R8, RH-A–F, NAV-10, Studio B++ #45, People #47의 **코드/모의 QA는 완료**. 실제 Auth/JWT/RLS/Storage와 첫 보고서 발행은 NOT RUN. [현행 릴리스 기준](RELEASE_BASELINE_2026-12-19.md) · [L0–L6 보안/자료/승인 게이트](V3_RELEASE_PREPARATION.md). GitHub Pages 프런트엔드 + Supabase 백엔드 유지(Cloudflare 이전 계획 없음). 새 채팅에서는 문서가 아닌 **live main SHA·CI**부터 재확인.
+
 **Current handoff (2026-12-02):** [CURRENT_BASELINE.md](CURRENT_BASELINE.md) is the source for latest Readiness QA; [V3_READINESS_PLAN.md](V3_READINESS_PLAN.md) defines R0–R8. PR #21 and #22 merged; 100 mock cases PASS; post-merge CI and Pages workflow SUCCESS (see exact runs in baseline), separate security review and live HTTP not confirmed, live Auth/RLS/Storage NOT RUN, D1 SQL candidate unapplied and real accounts deferred. [Release preparation](V3_RELEASE_PREPARATION.md) and [independent audit request](V3_FULL_AUDIT.md) specify current scope. Below is the historical 2.0 checklist, not evidence of real execution; apply current preflight and file-publication restrictions.
 
 **Target:** https://pchjesus.github.io/sfc-website/  
