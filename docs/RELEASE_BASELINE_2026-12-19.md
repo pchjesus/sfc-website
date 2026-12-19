@@ -1,5 +1,7 @@
 # SFC v3.0 출시 기준선 — 2026-12-19
 
+**2026-12-19 Boyacto 실자료 추가 발견사항 — 최신 실행 기준:** [Research Harness 출시 전 보완 RP-4H1~H6](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md). 이전 #56 자동 검수 보고는 유효한 역사적 증거이나 RP-4 최종 수용을 보류한다. 기존 #54 기준선/세로 막대/muted 및 #55 편집 안전성은 유지·재검증, 신규 결함은 재현 후 최소 수정. 숫자·표·파서 안전, 저자/권리와 검토 근거 보존/발행 게이트를 출시 전 필수로 추가하고 문서 표현·목차·그래프 확장은 선별 시행. 비공개 검수 자료는 저장소/Pages/Actions에 올리지 않는다. RP-5A/C 보안 게이트와 PERF1 우선순위는 유지·병행 가능; 실제 구현 및 운영 변경·공식 발행은 별도 승인. 이 문서 반영은 개발 착수/통과가 아니다.
+
 **2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
 
 **2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
@@ -44,7 +46,7 @@
 | **L2 운영 결정(H0/H2)** | 현재 GitHub Pages+Supabase 책임자, 최초 관리자·복구 담당·계정/MFA/회수, 비공개 PDF 정책·최소 백업, 최종 주소(현 Pages 또는 구매 확정 도메인) | 아키텍처는 확정, 책임·계정·복구·주소 검증은 **미완료** |
 | **L3 실제 권한·파일 보안** | 승인된 환경에서 익명/비관리/관리 JWT와 Postgres RLS SELECT/CRUD, Supabase Storage 공개/비공개 URL, 인증 리디렉션, 수정·예약·삭제·접근 회수 테스트 | **#56 공개 가입 FAIL / 실제 JWT·CRUD NOT RUN**. 모의 CI 성공으로 대체 불가 |
 | **L4 자료·공개권리** | 실제 PDF 최종본, 저자/팀·작성일·기준일, 재배포 및 2차 웹게시 동의, 비공개 정보, 파일 및 사진 관련 권리 확인 | **미완료** |
-| **L5 변환·원문 검수** | 외부 AI JSON→Studio 신규 임시글, 원문의 페이지별 숫자·단위·기간·표·방법·결론·인용/한계 대조, Reader/PDF/모바일·복구 확인 | Synthetic 및 #56 최신 실자료 자동 검수 보고 통과(7/7·4/4), **최종 수용 대기** |
+| **L5 변환·원문 검수** | 외부 AI JSON→Studio 신규 임시글, 원문의 페이지별 숫자·단위·기간·표·방법·결론·인용/한계 대조, Reader/PDF/모바일·복구 확인 | Synthetic 및 #56 자동 검수 보고 통과(7/7·4/4), **RP-4H 추가 검수 및 최종 수용 대기** |
 | **L6 별도 공개 승인** | 학회 책임자와 소유자의 콘텐츠 발행 승인, 최종 PDF만 공개 Storage 등록, 실제 읽기/공유/비공개 취소 확인, DEMO 정리 | **NOT RUN** |
 
 **출시 수용 규칙:** L0~L6의 차단 항목을 문서화한 증거로 검증한 후 첫 보고서 발행. 일부 사소한 개선은 정식 출시 후 지속 업데이트 가능하지만, 미확인 실제 권한·파일 공개·원문 오류를 PASS로 처리해서는 안 된다.

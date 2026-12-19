@@ -1,5 +1,7 @@
 # SFC Studio — 작성 편의성 및 운영 UX 개선 명세
 
+**2026-12-19 Boyacto 실자료 추가 발견사항 — 최신 실행 기준:** [Research Harness 출시 전 보완 RP-4H1~H6](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md). 이전 #56 자동 검수 보고는 유효한 역사적 증거이나 RP-4 최종 수용을 보류한다. 기존 #54 기준선/세로 막대/muted 및 #55 편집 안전성은 유지·재검증, 신규 결함은 재현 후 최소 수정. 숫자·표·파서 안전, 저자/권리와 검토 근거 보존/발행 게이트를 출시 전 필수로 추가하고 문서 표현·목차·그래프 확장은 선별 시행. 비공개 검수 자료는 저장소/Pages/Actions에 올리지 않는다. RP-5A/C 보안 게이트와 PERF1 우선순위는 유지·병행 가능; 실제 구현 및 운영 변경·공식 발행은 별도 승인. 이 문서 반영은 개발 착수/통과가 아니다.
+
 **2026-12-19 후속 우선순위:** #45 구현 재개발 금지. Draft #51 실제 자료 자동 검수 보고는 최종 수용 대기; RP-3에서 비교 기준선·개별 막대 강조/비강조·신뢰구간은 검수 결과에 근거해 범용 후보로 선택, 필요 없으면 SKIPPED. 원자료 미확인 값 추정 금지. RP-4의 비공개 통합 검수와 [RP-5 실운영 보안](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 후 공개 승인. [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md).
 
 **2026-12-19 최신 구현:** [Studio B++ PR #45](https://github.com/pchjesus/sfc-website/pull/45)가 **main 병합·전체 mock QA·Pages 배포 완료**. 표/그래프 정밀 편집, undo, TSV/CSV, 분할 실시간 Reader 미리보기, 표 상단 행·좌측 열 강조, 가로·세로 막대 전환, RI 0.1 JSON 자동 임시글 입력과 코드펜스 지원은 **구현됨**. 기존 S0 저장/복구·CAS·공개 상태 보호 로직과 함께 보존한다. 단, **실제 관리자 JWT/Storage·미공개 파일·다중 운영자 복원/충돌 검증과 S2(공개본·작업본 완전 분리)/S3는 미완료**. [최신 기준선](RELEASE_BASELINE_2026-12-19.md) · [실제 연구 파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md).
