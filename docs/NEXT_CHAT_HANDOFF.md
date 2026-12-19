@@ -1,5 +1,7 @@
 # SFC 홈페이지 — 다음 채팅 개발 인수인계 (2026-12-19)
 
+**2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
+
 > 복사 가능한 새 채팅용 브리프. **먼저 현재 저장소를 확인하고, 진행 범위를 보고한 뒤 시작**한다. 이 문서가 연결된 대화에서 유효한 인프라 결정을 변경하지 않는다.
 
 ## 새 채팅에 붙여 넣을 프롬프트
@@ -20,13 +22,14 @@ SFC(Sangmyung Financial Club) 홈페이지 개발을 이어서 진행한다.
 4. [Research pipeline](RESEARCH_PIPELINE_NEXT_STEPS.md) — 원문 PDF→외부 AI→RI JSON→Studio 신규 임시글→Reader/원문 검수.
 5. [H0–H4](OWNERSHIP_AND_HANDOVER_ROADMAP.md) · [PERF0–4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) — H0/PERF0 읽기 전용 감사 우선, **현 Pages 유지**.
 6. [Current baseline](CURRENT_BASELINE.md) · [People release](PEOPLE_PHOTO_PROTECTION_RELEASE.md).
+7. [RP-1~RP-6 선행 연구 탑재 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) — 우선 정본, 문서 승인만 완료.
 
 **다음 개발 목표 — 출시 전 실제 준비 및 진단:**
 
-- **우선 A:** 실제 연구 PDF 1건을 승인된 비공개 맥락에서 수령·원문 검증. 외부 AI용 유형별 프롬프트→RI 0.1 JSON→가상/격리 Studio 임시글(공개 금지), 원문 페이지·표·숫자·단위·기간·저자 해석·한계·인용 대조. 변환 실패/개선 과제 기록. 필요 시 다른 연구 유형 1건으로 범용성 확인. PDF의 실제 레이아웃·원본 차트가 그대로 복제되는 것은 아님.
+- **우선 A (착수 승인 필요):** 동일 선행 연구의 두 PDF 판본은 비공개 대화에서 수령했다. 원본에 접근하지 못하면 비공개 재전달을 요청하고, RP-1~RP-2부터 실행한다. 학술 평가/원문 수정 제외. 실제 연구 PDF 1건을 승인된 비공개 맥락에서 원문 검증. 외부 AI용 유형별 프롬프트→RI 0.1 JSON→가상/격리 Studio 임시글(공개 금지), 원문 페이지·표·숫자·단위·기간·저자 해석·한계·인용 대조. 변환 실패/개선 과제 기록. 필요 시 다른 연구 유형 1건으로 범용성 확인. PDF의 실제 레이아웃·원본 차트가 그대로 복제되는 것은 아님.
 - **우선 B (병행 가능):** H0 의존성·최소 책임/복구 계획, PERF0 현재 GitHub Pages 성능 진단. 우선 **읽기 전용**. 실제 요청량·네트워크·모바일·이미지·폰트/초기 JS·Supabase 쿼리를 측정; 증거 없으면 최적화/프레임워크·호스팅 개편을 요구하지 말 것.
 - **우선 C:** H2 계정/운영·최종 주소/최소 백업 정책, L3 실제 Auth/JWT/RLS/Storage 직접 접근·공개/비공개 PDF/사진 URL 수명 검증 계획. 승인된 실제 환경에서만 실행. 운영 DB·계정 생성, RLS/Storage policy, DNS, 파일 삭제 등은 **별도 명시적 승인**.
-- **마지막 v3.0:** 첫 실제 PDF 공개/웹 출판 허가 및 공식 연구 발행, 익명 Reader·PDF 직접 접근/모바일/비공개 취소, DEMO 정리. 콘텐츠 발행 승인과 코드 merge/배포 승인은 완전히 분리. 출시 후 자료가 쌓이면 v3.1 Library, v3.2 편집 운영·파일 백업·다중 관리자, v3.3 실제 구성원 사진, v3.4 공유 링크/SEO/접근성 진행.
+- **마지막 v3.0:** 창립 전 선행 연구의 PDF 공개/웹 출판 허가 및 공식 홈페이지 콘텐츠 발행(창립 이후 SFC 자체 연구 실적과 구분), 익명 Reader·PDF 직접 접근/모바일/비공개 취소, DEMO 정리. 콘텐츠 발행 승인과 코드 merge/배포 승인은 완전히 분리. 출시 후 자료가 쌓이면 v3.1 Library, v3.2 편집 운영·파일 백업·다중 관리자, v3.3 실제 구성원 사진, v3.4 공유 링크/SEO/접근성 진행.
 - **RI 0.4:** 사이트 내부에서 바로 PDF AI 분석하는 기능은 아직 없음. 외부 AI+JSON 경로의 실제 정확도·비용·데이터 취급 결과를 본 뒤 필요할 때만 검토.
 
 **중요한 경계:** 현재 mock CI 통과 ≠ 실제 인증/DB/권한/파일 보안 통과. People 이미지는 우클릭·드래그 억제 UI이지 DRM이 아님. 현재 공개 Supabase Storage의 직접 파일 URL은 게시물을 내렸다고 반드시 철회되지 않으므로 비공개/공개 자료 분리 및 폐기/동의 철회 경로 필요. 실제 PDF/개인사진과 비밀키는 공개 GitHub에 올리지 않음. 사용자 명시적 승인 없이 운영 계정·DB/Storage·DNS·실제 콘텐츠 게시 금지.
@@ -36,5 +39,5 @@ SFC(Sangmyung Financial Club) 홈페이지 개발을 이어서 진행한다.
 ## 인수인계 파일과 실행 기록
 
 - 기준 PR: [Studio #45](https://github.com/pchjesus/sfc-website/pull/45), [People #47](https://github.com/pchjesus/sfc-website/pull/47).
-- 예전 #35 Studio 편의 이슈와 #44 UI 후보는 위 구현으로 흡수된 후 원형 상태를 정리하는 중복 관리 항목이다.
+- 예전 #35 Studio 편의 이슈와 #44 UI 후보는 #45로 흡수되어 종료 확인. #48 병합 main `f0149c0e5133133f8125f925f163ec98292ccb1f`의 [CI](https://github.com/pchjesus/sfc-website/actions/runs/50440909283)/[Pages](https://github.com/pchjesus/sfc-website/actions/runs/50440908106) SUCCESS.
 - 이번 문서 정리로 설정/API/DB/파일/도메인/계정은 실제 변경하지 않는다. 코드를 변경하는 다음 PR/운영 변경의 범위와 회귀검증을 분리한다.

@@ -1,6 +1,8 @@
 # SFC Official Website
 
-## Current development baseline — 2026-12-19 (v3.0 First Publication pending)
+**Latest publication plan (2026-12-19):** [RP-1–RP-6 pre-foundation research publication](docs/PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md). Two editions of one pre-foundation study were supplied privately; publish one web article and one approved original PDF, clearly attributed to its original program, not an SFC research achievement after foundation. v3.0 launch remains gated by L0–L6; no execution, external transmission, production data or publication authorized by this docs-only update.
+
+## Current development baseline — 2026-12-19 (v3.0 Official Website Launch / First Publication pending)
 
 **Architecture decision:** Keep **GitHub Pages** for the static website + editorial Studio, and **Supabase PostgreSQL / Auth / Storage** as the backend. Store publication metadata and people records in PostgreSQL, approved research PDFs and people portraits in Supabase Storage (not GitHub). **Do not pursue Cloudflare migration**. Optional domain candidate: `www.sfc-research.co.kr` (not registered/connected; no DNS change).
 

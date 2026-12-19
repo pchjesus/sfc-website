@@ -1,5 +1,9 @@
 # SFC — 현재 구현 및 검증 기준선
 
+**2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
+
+PR #48 이후 main `f0149c0e5133133f8125f925f163ec98292ccb1f`의 [CI](https://github.com/pchjesus/sfc-website/actions/runs/50440909283) 및 [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50440908106) SUCCESS, #35/#44 종료 확인. 본 후속 문서 PR의 HEAD/검증 결과는 실제 병합 및 Actions에서 확인한다.
+
 **최신 기준선: 2026-12-19 (KST)**. 확인된 이번 문서 정리 전 `main`은 **`f86b2ac3f913b7cccb95a7cac0e31d674bd5f94c`**. [main QA](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) **SUCCESS** / [GitHub Pages 배포](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) **SUCCESS** (둘 다 해당 SHA). 이번 문서 PR의 새 SHA/사후 QA는 병합 후 기록으로 확인한다.
 
 **운영 방식 확정:** GitHub Pages 프런트엔드·배포 유지, Supabase PostgreSQL/Authentication/Storage에 CMS 메타데이터·권한·승인된 PDF·인물 사진을 관리. Cloudflare 호스팅 이전은 제외. `www.sfc-research.co.kr`은 구매·연결 전 후보. [운영 및 출시 상태 정본](RELEASE_BASELINE_2026-12-19.md) 참조.

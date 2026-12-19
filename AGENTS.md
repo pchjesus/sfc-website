@@ -1,5 +1,7 @@
 # SFC website — Codex coding & QA guide
 
+**Latest task scope (2026-12-19):** read [RP-1–RP-6](docs/PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) and [release gates](docs/V3_RELEASE_PREPARATION.md) before work. Two privately supplied editions of one pre-foundation study; one article and one approved PDF, not a new SFC research achievement. Preserve source content without academic critique or revision. Do not start implementation until separately authorized; no real content in public branches, CI logs/artifacts or Pages previews, no unapproved production writes or external AI transfer. Use synthetic fixtures for code PRs and the common Studio/Reader path.
+
 Current repository (not a permanent ownership assumption): `pchjesus/sfc-website`. Static GitHub Pages site with a Supabase backend.
 Read `docs/CODEX_QA.md` first and run `npm test` before changing anything.
 
