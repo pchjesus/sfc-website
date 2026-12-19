@@ -15,16 +15,26 @@
     {id:"research",primary:"Head of Research",role:"리서치장 · 연구·교육",caption:"RESEARCH",desc:"기초교육을 기획하고, 기업분석 사례를 선정하며, 연구보고서 검토와 피드백을 담당하는 역할입니다."},
     {id:"operations",primary:"Operations",role:"총무·대외 · 운영 지원",caption:"COORDINATION",desc:"세션 일정과 출결 등 운영 실무를 담당하고, 홍보와 대외협력 활동을 지원하는 역할입니다."}
   ];
+  // Public portraits may only be fetched from reviewed first-party assets or
+  // the explicitly public People folder in the configured SFC media bucket.
+  // Neither image loading nor this UI deterrent is a DRM/security boundary.
+  const photoFile=/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i;
   function safePhotoUrl(raw){
-    const value=safe(raw).trim();
-    if(!value)return "";
-    if(window.SFC_CMS?.safeUrl){
-      const checked=window.SFC_CMS.safeUrl(value);
-      if(checked)return checked;
+    if(typeof raw!=="string")return "";
+    const value=raw.trim();
+    if(!value||/[\u0000-\u001f\u007f\s"'<>\\]/.test(value))return "";
+    if(value.startsWith("assets/people/")){
+      return photoFile.test(value.slice("assets/people/".length))?value:"";
     }
-    if(/^https?:\/\/[^\s"'<>]+$/i.test(value))return value;
-    if(/^assets\/[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|avif)$/i.test(value))return value;
-    return "";
+    try{
+      const url=new URL(value);
+      const project=new URL(window.SFC_CMS_CONFIG?.url||"");
+      const prefix="/storage/v1/object/public/sfc-media/people/";
+      if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash)return "";
+      if(url.origin!==project.origin||!url.pathname.startsWith(prefix))return "";
+      if(!photoFile.test(url.pathname.slice(prefix.length)))return "";
+      return url.href;
+    }catch(_){return "";}
   }
   function parseProfile(raw){
     const lines=safe(raw).replace(/\r\n?/g,"\n").split("\n").map(l=>l.trim()).filter(Boolean);
@@ -62,6 +72,12 @@
     img.alt=name+" 프로필 사진";
     img.loading="lazy";
     img.decoding="async";
+    img.referrerPolicy="no-referrer";
+    img.addEventListener("error",()=>{
+      const card=frame.closest(".team-node");
+      frame.remove();
+      if(card){card.dataset.hasPhoto="false";card.classList.remove("has-photo");}
+    },{once:true});
     img.draggable=false;
     img.setAttribute("draggable","false");
     const shield=element("span","sfc-protected-shield");
