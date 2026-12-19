@@ -187,6 +187,23 @@ try:
         page.locator('#peopleForm button[type="submit"]').click()
         expect(busy).to_have_attribute("aria-busy", "false")
         third_path = page.evaluate("mock.people[0].photo_url").split("/sfc-media/")[1]
+        # Stale delete cannot unlink or remove any file.
+        before_remove=page.evaluate("mock.removed.length")
+        page.evaluate("mock.people[0].bio='TEST stale delete'")
+        page.locator("#peopleList button").filter(has_text="삭제").first.click()
+        expect(busy).to_have_attribute("aria-busy", "false")
+        expect(page.locator("#studioMessage")).to_contain_text("삭제 충돌")
+        assert page.evaluate("mock.removed.length") == before_remove
+        # A second reference prevents deletion of a shared file.
+        page.evaluate("mock.people.push({...mock.people[0],id:'shared-test',name:'TEST ONLY shared',sort_order:999})")
+        page.locator('[data-pane="site"]').click()
+        page.locator('[data-pane="people"]').click()
+        expect(page.locator("#peopleLoadState")).to_contain_text("조회 완료")
+        page.locator("#peopleList button").filter(has_text="삭제").first.click()
+        expect(busy).to_have_attribute("aria-busy", "false")
+        assert page.evaluate("mock.people.length") == 1
+        assert page.evaluate("mock.removed.length") == before_remove
+        expect(page.locator("#personMediaPending")).to_contain_text(third_path)
         page.evaluate("mock.removeFail=true")
         page.locator("#peopleList button").filter(has_text="삭제").first.click()
         expect(busy).to_have_attribute("aria-busy", "false")

@@ -36,7 +36,7 @@ function check() {
   const urls = [...new Set(found.map(place => place.url))];
   if (urls.length !== 1) {
     const list = found.map(place => `  ${place.file} ${place.label}: ${place.url}`).join("\n");
-    throw new Error(`공개 주소가 파일마다 다릅니다. node scripts/site-url.mjs <새 주소> 로 한 번에 바꾸세요.\n${list}`);
+    throw new Error(`공개 주소가 파일마다 다릅니다. 기존 주소 불일치를 먼저 검토하고 일치시킨 뒤 변경하세요.\n${list}`);
   }
   if (normalize(urls[0]) !== urls[0]) throw new Error(`공개 주소는 https 로 시작하고 / 로 끝나야 합니다: ${urls[0]}`);
   return urls[0];

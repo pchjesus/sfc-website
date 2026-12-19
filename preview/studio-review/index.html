@@ -3416,7 +3416,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       recordMedia(path);
       const {data,error}=await client().from("cms_people").select("id").eq("photo_url",url).limit(1);
       if(!active()||error||!Array.isArray(data))return false;
-      if(data.length){recordMedia(path,false);return true;} // still referenced: do not delete
+      if(data.length)return false; // shared reference: retain file and visible review record
       const result=await client().storage.from("sfc-media").remove([path]);
       if(!active()||result.error||!Array.isArray(result.data)||!result.data.some(x=>x.name===path||x.name===path.split("/").at(-1)))return false;
       recordMedia(path,false);return true;
@@ -3682,7 +3682,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
           if(!active())return;if(error)throw error;if(data?.id!==p.id)throw Error("삭제 충돌: 실제 삭제된 행을 확인하지 못했습니다. 다시 조회하세요.");
           const photoRemoved=await removePhotoFile(p.photo_url,active);if(!active())return;
           await loadPeople();if(!active())return;clearPerson(true);
-          toast(photoRemoved?"인물 정보를 삭제했습니다.":"인물 정보는 삭제했지만 사진 파일("+(photoPath(p.photo_url)||"외부/이전 경로")+")은 지우지 못했어요. Supabase Storage에서 직접 지워 주세요.",!photoRemoved);
+          toast(photoRemoved?"인물 정보를 삭제했습니다.":"인물 정보는 삭제했지만 사진 파일("+(photoPath(p.photo_url)||"외부/이전 경로")+")은 지우지 못했어요. 참조·Storage 상태를 확인하고 참조가 없을 때만 정리하세요.",!photoRemoved);
         }catch(error){if(active())toast("삭제 실패: "+(error.message||error),true);}
         finally{if(active()){lockForm("people",false);del.disabled=false;}}
       });
@@ -3728,13 +3728,13 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!active())return;if(result.error)throw result.error;
       if(!result.data?.id||(id&&result.data.id!==id)){
         // A confirmed zero-row mutation can safely attempt cleanup of the new unique file.
-        if(uploadedUrl)await removePhotoFile(uploadedUrl,active);
+        if(id&&!result.data&&uploadedUrl)await removePhotoFile(uploadedUrl,active);
         throw Error("저장 충돌: 반영된 행을 확인하지 못했습니다. 입력은 유지되며 다시 조회하세요.");
       }
       committed=true;if(attemptedPath)recordMedia(attemptedPath,false);
       const photoRemoved=await removePhotoFile(replaced,active);if(!active())return;
       await loadPeople();if(!active())return;clearPerson(true);
-      toast(photoRemoved?"People 정보가 저장되었습니다.":"저장했지만 이전 사진 파일("+(photoPath(replaced)||"외부/이전 경로")+")은 지우지 못했어요. Supabase Storage에서 직접 지워 주세요.",!photoRemoved);
+      toast(photoRemoved?"People 정보가 저장되었습니다.":"저장했지만 이전 사진 파일("+(photoPath(replaced)||"외부/이전 경로")+")은 지우지 못했어요. 참조·Storage 상태를 확인하고 참조가 없을 때만 정리하세요.",!photoRemoved);
     }catch(e){if(active())toast((committed?"DB 저장됨 · 후속 확인 필요: ":"저장 실패 또는 확인 불가: ")+e.message+(attemptedPath?" · 파일 확인 기록: "+attemptedPath:""),true);}
     finally{if(active()){showMediaRecords();lockForm("people",false);buttonBusy(save,false);}}
   });
