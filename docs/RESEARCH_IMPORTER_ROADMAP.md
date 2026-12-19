@@ -1,8 +1,10 @@
 # SFC Research Importer — AI 문서 분석·게시 초안 하네스
 
-2026-11-28 최신 상태: [현재 구현/QA 기준선](CURRENT_BASELINE.md) · [통합 R0–R8 실행 계획](V3_READINESS_PLAN.md). 실제 코드 js/research-importer.js: schema 0.1; source는 filename/type/written_date/data_date만, 해시는 아직 미지원. evidence/references/issues를 검사하고 표시하나 서버 영구 저장하지 않음. JSON 파일/붙여넣기, prompt 복사, 신규 draft 적용, 첫 수동저장 게이트 구현. R1 공용 의미 렌더러, R3 유형별 프롬프트/필드 선택/검토 export/날짜·단위·기간 경고 구현. 실제 원문 검증과 evidence 영구 저장, 일반 계산 검증은 잔여. 기존 parser 단위 및 통합 mock 테스트 통과; I-08/I-09 NOT RUN.
+**2026-12-19 최신 구현:** RI 0.1~0.3 외부 AI 프롬프트/JSON 파일·붙여넣기/검증/새 임시글 적용 및 Studio B++(PR #45) JSON 코드펜스 언래핑·표/막대 선택형 시각 표시까지 main 배포·모의 검증 완료. **실제 PDF 수치/인용/페이지·저자 해석 대조 I-08은 NOT RUN**, 직접 PDF API 연계 및 보안/비용 I-09는 RI 0.4 후보로 **미구현·미승인**. `schema_version=0.1`은 그대로 유지하며 `evidence/references/issues`의 **서버 영구 보존은 아직 보장하지 않는다**. 수치·원문 검증 없이 바로 공개 금지.
 
-2026-11-27 · RI 0.1~0.3 기반 병합 / 후속 명세.
+**고정 아키텍처:** GitHub Pages는 작성·읽기 프런트엔드, Supabase PostgreSQL은 원고·메타데이터, Storage는 승인된 공개 PDF/사진, Auth는 운영자 계정. AI 분석 과정은 현재 웹사이트 밖에서 사용자가 직접 수행하므로 AI API 키를 GitHub Pages에 넣지 않는다. [운영 기준선](RELEASE_BASELINE_2026-12-19.md) · [실제 보고서 검수 계획](RESEARCH_PIPELINE_NEXT_STEPS.md).
+
+아래 RI 0.1~0.3 개발 명세는 역사적 구현 계획이며, 위 최신 완료/미완료 상태를 우선한다.
 [전체 로드맵](V3_ROADMAP.md) · [Studio UX](STUDIO_UX_ROADMAP.md) · [v3.0 사전 검증](V3.0_PREFLIGHT.md)
 
 ## 1. 목표
