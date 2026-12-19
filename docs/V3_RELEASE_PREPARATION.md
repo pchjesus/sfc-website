@@ -6,7 +6,7 @@
 
 - **프런트엔드와 배포: GitHub Pages** (`pchjesus/sfc-website`). Cloudflare/별도 호스팅 이전·비교는 더 이상 실행 과제 아님.
 - **백엔드: Supabase PostgreSQL(게시물/인물/연구 메타데이터), Supabase Auth(관리자 인증), Supabase Storage(허가된 PDF/사진/첨부 바이너리)**. GitHub 저장소·Actions artifact에 비공개 PDF·운영진 실사진·개인 지원서를 올리지 않는다.
-- `www.sfc-research.co.kr`은 **구매/등록 가능성·DNS 연결 미확인인 후보**. 현재 Pages 주소로 v3.0 출시 가능. 사용자 지정 도메인 확정 시 GitHub Pages/TLS·Supabase Auth redirect·기존 링크/개별 URL/검색 정책 별도 검증.
+- `www.sfc-research.co.kr`은 **구매/등록 가능성·DNS 연결 미확인인 후보**. 현재 Pages 주소로 v3.0 출시 가능하지만, 학회 홍보·QR·검색 등록 전에 연결하는 편이 좋다([도메인 연결 순서](LAUNCH_CHECK_2026-12-19.md#3-wwwsfc-researchcokr-연결-순서)). 사용자 지정 도메인 확정 시 GitHub Pages/TLS·Supabase Auth redirect·기존 링크/개별 URL/검색 정책 별도 검증.
 - Supabase Storage에 존재하는 공개 PDF·사진은 **게시글을 비공개로 전환해도 그 자체로 철회되지 않을 수 있음**. 공개 최종본만 공용 버킷, 비공개 검수는 공개 버킷에 저장 금지. private staging 설계·실제 운영 권한 검증·삭제/철회 정책은 별도 승인.
 - 실사진은 표시 코드 [PR #47](https://github.com/pchjesus/sfc-website/pull/47)만 완료. `photo_url` 컬럼 후보 SQL은 **미적용**, Studio 사진 등록/삭제 UX와 원본 파일은 없음. 초상권·개인정보 동의 및 RLS/Storage 검증 후 별도 공개 승인.
 
@@ -28,7 +28,7 @@
 
 - **RLS·Auth 계정:** 이전 2026-11-28 읽기 전용 검사에서는 CMS 6개 테이블 RLS와 public Storage 버킷 구성을 관찰했으나, **현재 실제 토큰/JWT CRUD·이메일 확인·회수·복구는 미확인**이다. 현행 설정은 재검증해야 하며 과거 DB 빈 상태를 현재 데이터로 단정하지 않는다.
 - **비공개 파일/공개 파일 수명:** 기존 public `sfc-media`에 게시 이전 파일을 넣지 않는다. 승인된 공개 PDF와 사진만 올리고, 공개 취소/사진 철회 시 파일 접근·참조·캐시·고아 파일을 점검할 수 있어야 한다. 현재 첨부 운영 흐름이 이를 보장하지 못하면 출시 전 우회 절차 또는 필요한 코드/정책 보완.
-- **운영 계정:** 일반 회원 가입이 없는 구조, 최대 3인 superadmin 정책은 유지. 최초 실운영 관리자 생성, 개발자 역할 migration, MFA, 로그인 복구·권한 회수는 각기 별도 승인과 검수 후 시행.
+- **운영 계정:** 화면에는 일반 회원 가입이 없지만, **2026-12-19 실측에서 Supabase 공개 가입은 켜져 있었다**(`disable_signup: false`, [실측 점검](LAUNCH_CHECK_2026-12-19.md)). 출시 전 대시보드에서 끄고 `scripts/live-public-guard.mjs` 5/5 확인. 최대 3인 superadmin 정책은 유지. 최초 실운영 관리자 생성, 개발자 역할 migration, MFA, 로그인 복구·권한 회수는 각기 별도 승인과 검수 후 시행.
 - **백업:** 현재 Studio JSON export는 Auth 계정과 Storage PDF/이미지 원본, 전체 서버 정책을 포함하는 원자적 백업이 아니다. 출시 전 최소 복구 담당/절차·스냅샷/파일 보존 정책을 결정, v3.2에서 격리 복원 및 H3/H4 훈련.
 - **실운영 수동 검수:** 브라우저 360/390/768/1440px, 키보드/Escape/포커스/200% 확대/reduced-motion, 공식 7탭·Studio·새 Reader, 모바일 PDF, 캐시/뒤로가기를 사용자 기기에서 점검.
 - **개인정보:** 회원/운영진 사진·이름·연락처·완료한 지원서에 대해 당사자 동의·보유 기간·삭제/철회 담당과 외부 공개 여부를 문서화. 우클릭 억제는 다운로드 방지/접근 제어와 다름.

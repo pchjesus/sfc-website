@@ -15,7 +15,7 @@
 - **Supabase가 백엔드**다. 표/작성자/보고서 메타데이터는 PostgreSQL, 바이너리 PDF/이미지는 Storage에 저장한다. GitHub는 애플리케이션 소스·정적 UI/허가된 디자인 에셋이며 **실제 원본 PDF·회원 초상·비공개 데이터의 저장처가 아니다.**
 - 운영진 사진 기능은 [PR #47](https://github.com/pchjesus/sfc-website/pull/47)에서 **표시·보조 복사 억제 UI만 배포 완료**. 실제 `photo_url` migration, Supabase Storage 업로드/수정 UI, 사진 게시 및 삭제·동의 철회는 **미구현·미승인**. 보호 오버레이는 원본 URL/스크린샷/개발자 도구 접근을 막지 못한다.
 - 연구보고서 PDF를 Studio에 첨부할 수 있는 코드가 있어도, **정식 공개 전 원문/권리/Storage 직접 URL 검수**를 생략하지 않는다. 외부 AI는 현재 PDF를 **사이트 내부에서 직접 분석하지 않음**: 승인된 원문 → 외부 AI 프롬프트 → RI 0.1 JSON → Studio 임시글의 독립 단계다.
-- 도메인 후보 `www.sfc-research.co.kr`은 **미구매·미연결·등록 가능 여부 미확인**. 선택 시 GitHub Pages 사용자 지정 도메인·HTTPS·Supabase Auth redirect·기존 URL 공유·canonical/sitemap 순서로 시험. **자체 도메인은 첫 공개를 무조건 막는 요구사항이 아님**.
+- 도메인 후보 `www.sfc-research.co.kr`은 **미구매·미연결·등록 가능 여부 미확인**. 선택 시 GitHub Pages 사용자 지정 도메인·HTTPS·Supabase Auth redirect·기존 URL 공유·canonical/sitemap 순서로 시험. **자체 도메인은 첫 공개를 무조건 막는 요구사항이 아님**. 다만 학회 홍보·QR·검색 등록으로 주소가 퍼지기 전에 연결하는 편이 좋다. 순서와 2026-12-19 실측(공개 가입 켜짐 포함)은 [출시 전 실측 점검](LAUNCH_CHECK_2026-12-19.md).
 - H0/H1의 경로 점검은 Pages 현재 URL와 잠재적 자체 도메인의 이식성만 점검한다. **Cloudflare 비용/성능 비교·Cloudflare Pages 전환·별도 가입**을 다음 액션으로 제안하지 않는다(사용자가 나중에 재결정한 경우만 별도 계획).
 - 이 결정은 **문서 및 구현 범위 확정**이지 DB·Storage·Auth·DNS 설정을 수행하거나 데이터를 옮긴 승인과는 다르다.
 
