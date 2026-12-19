@@ -1,5 +1,7 @@
 # SFC v3.0 — 출시 전 해결 과제 및 승인 게이트 (2026-12-19)
 
+**2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
+
 **2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
 
 **2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
@@ -21,9 +23,9 @@
 | **L0 코드/보안 검토** | 현재 main 테스트, 전체 브라우저/모바일·키보드 회귀, 미해결 P0/P1 없음, 실제 권한/Storage 관련 독립 보안 리뷰 | **자동 CI PASS / 독립 보안검토 미확인** | [전체 CI](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) |
 | **L1 실제 배포 확인** | GitHub Pages build/deploy SHA 일치, 사용자 실제 root/7탭/Studio/Reader PDF 직접 열람·캐시·404 확인 | **Pages SUCCESS / 실기기 실제 접근 총검수 미완료** | [Pages run](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) 및 별도 현장 스모크 |
 | **L2 운영 주체·최종 주소·최소 복구** | GitHub/Supabase 운영 책임자, 관리자별 계정·MFA/회수·복구 담당, 백업/비공개 파일 정책, 현 Pages 또는 구매 도메인 결정 | **호스팅·백엔드 결정 완료 / 책임·주소·복구 계획 미완료** | [H0/H2](OWNERSHIP_AND_HANDOVER_ROADMAP.md) |
-| **L3 진짜 JWT/RLS/Storage** | 익명/비관리/관리자 토큰으로 조회·쓰기·삭제 차단, 예약·비공개 자료/파일 직접 URL, 공개 가입/세션 회수/복구·관리자 수 상한, 실제 PDF 정책 | **NOT RUN** | 승인된 계정/격리 환경에서 양성·음성 테스트 |
+| **L3 진짜 JWT/RLS/Storage** | 익명/비관리/관리자 토큰으로 조회·쓰기·삭제 차단, 예약·비공개 자료/파일 직접 URL, 공개 가입/세션 회수/복구·관리자 수 상한, 실제 PDF 정책 | **정책 읽기 전용 예비 확인 / 실 JWT NOT RUN** | RP-5A/C 승인 후 양성·음성 테스트 |
 | **L4 실보고서·권리 확인** | 최종 연구 PDF, 연구자/작성일/자료 기준일, 표·근거/개인정보, 웹 재게시·원본 PDF 재배포 동의 | **두 판본 비공개 수령 / 공개 권리 미확인** | 동일 연구 1건의 최종본·공개 범위 확인 |
-| **L5 AI 변환·편집 실검수** | PDF→외부 AI 프롬프트→RI 0.1 JSON→새 임시글, 숫자/단위/기간/인용/표·차트·원문 페이지 검증, Reader/모바일·수정/복구 | **가상 JSON PASS / 실제 I-08 NOT RUN** | [PDF→JSON 계획](RESEARCH_PIPELINE_NEXT_STEPS.md) |
+| **L5 AI 변환·편집 실검수** | PDF→외부 AI 프롬프트→RI 0.1 JSON→새 임시글, 숫자/단위/기간/인용/표·차트·원문 페이지 검증, Reader/모바일·수정/복구 | **#51 실제 자동 검수 보고 PASS / 최종 수용 대기** | [PDF→JSON 계획](RESEARCH_PIPELINE_NEXT_STEPS.md) |
 | **L6 게시·공개 승인** | 학회 내용 검수 및 소유자 **별도 공식 발행 승인**, 최종 PDF만 공개 Storage 반영, 비로그인 Reader/PDF/공유/비공개취소, DEMO 표시 전환 | **NOT RUN** | 승인 기록 및 배포·실접속 결과 |
 
 > **정식 출시 정의:** L0~L6 중 필수 항목에 실제 검증 증거가 있고, 승인된 창립 전 선행 연구 사례를 원래 출처와 함께 발행해 익명 방문자가 웹아티클과 PDF를 정상 열람할 수 있는 상태. SFC 자체 연구 발행은 별도 이정표. `npm test`, 모의 브라우저 성공, Pages 빌드 성공만으로 L3~L6을 완료라 표기하지 않는다.

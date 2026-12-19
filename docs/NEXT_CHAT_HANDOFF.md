@@ -1,5 +1,7 @@
 # SFC 홈페이지 — 다음 채팅 개발 인수인계 (2026-12-19)
 
+**2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
+
 **2026-12-19 후속 승인 — 원본 참고자료 예외:** 사용자 공개 저장소 등록 승인에 따라 첫 번째 16페이지 최종 결과보고서 1부만 [GitHub 참고 원본 PDF](https://github.com/pchjesus/sfc-website/blob/a21cde97798466f6988f26ae63b88aa9eac0c01e/reference/research/study-sangsaeng-plus-final-report.pdf)에 보관한다. 브랜치 `reference/pre-foundation-report`, 경로 `reference/research/study-sangsaeng-plus-final-report.pdf`, 원본 Git blob `2a5014353093058eb1bc590e5430e3ef5769b1c2`, SHA-256 `62fd387ef8cb1f86005f5653ead51174dbb011204a083650d57615edc64e5388` (833,853 bytes). 이 파일은 공개 저장소에서 접근 가능하나 Pages 배포 브랜치 main에는 넣지 않는다. 기존 비공개 원본 금지 규칙의 **이 파일 한정 예외**이며, 다른 제출본·검수 JSON·개인정보·미승인 자료는 여전히 공개 금지. 공식 홈페이지 Research 발행, Supabase 등록, L0~L6 및 공동저자/프로그램 권리 확인은 별개이며 RP 구현 착수도 미승인. 다음 작업자는 위 고정 링크에서 원본을 얻어 해시를 확인할 수 있다.
 
 **2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
@@ -28,9 +30,9 @@ SFC(Sangmyung Financial Club) 홈페이지 개발을 이어서 진행한다.
 
 **다음 개발 목표 — 출시 전 실제 준비 및 진단:**
 
-- **우선 A (착수 승인 필요):** 동일 선행 연구의 두 PDF 판본은 비공개 대화에서 수령했다. 첫 번째 원본은 위 고정 GitHub 링크에서 확보하고 해시 확인, 두 번째 판본은 필요 시 비공개 재전달을 요청한다. RP-1~RP-2는 별도 착수 승인 후 실행한다. 학술 평가/원문 수정 제외. 실제 연구 PDF 1건을 승인된 비공개 맥락에서 원문 검증. 외부 AI용 유형별 프롬프트→RI 0.1 JSON→가상/격리 Studio 임시글(공개 금지), 원문 페이지·표·숫자·단위·기간·저자 해석·한계·인용 대조. 변환 실패/개선 과제 기록. 필요 시 다른 연구 유형 1건으로 범용성 확인. PDF의 실제 레이아웃·원본 차트가 그대로 복제되는 것은 아님.
-- **우선 B (병행 가능):** H0 의존성·최소 책임/복구 계획, PERF0 현재 GitHub Pages 성능 진단. 우선 **읽기 전용**. 실제 요청량·네트워크·모바일·이미지·폰트/초기 JS·Supabase 쿼리를 측정; 증거 없으면 최적화/프레임워크·호스팅 개편을 요구하지 말 것.
-- **우선 C:** H2 계정/운영·최종 주소/최소 백업 정책, L3 실제 Auth/JWT/RLS/Storage 직접 접근·공개/비공개 PDF/사진 URL 수명 검증 계획. 승인된 실제 환경에서만 실행. 운영 DB·계정 생성, RLS/Storage policy, DNS, 파일 삭제 등은 **별도 명시적 승인**.
+- **우선 A:** #51 실자료 자동 검수 보고/CI PASS; 실제 JSON 및 HTML 비공개 확보, 원문 대조·8 evidence/7 issues 처리·실제 수정/저장/재열기/undo/복구 및 사용자 검수 후 #51 별도 병합 승인. 원본 재분석/학술 평가 제외; RP-3 기준선·강조/비강조·신뢰구간 범용 후보 선택 → RP-4 통합 검수.
+- **우선 B (병행 가능):** [RP-5A/B](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md): 공개 가입 설정 확인/차단, 최초 관리자 초대·allowlist/MFA, main 보호 및 공개 파일 정책은 건별 승인. H0/PERF0 읽기 전용 전체 감사/실측은 별도 승인 후 진행.
+- **우선 C:** RP-5C 실 JWT/RLS/Storage·파일 철회/복구 및 독립 보안 검토. 도메인 H1/H2-D는 확정/구매 승인 후 TXT 인증→Pages Custom domain→DNS→HTTPS→주소/redirect→회귀→검색 등록. 운영 쓰기·도메인·계정은 각각 별도 승인.
 - **마지막 v3.0:** 창립 전 선행 연구의 PDF 공개/웹 출판 허가 및 공식 홈페이지 콘텐츠 발행(창립 이후 SFC 자체 연구 실적과 구분), 익명 Reader·PDF 직접 접근/모바일/비공개 취소, DEMO 정리. 콘텐츠 발행 승인과 코드 merge/배포 승인은 완전히 분리. 출시 후 자료가 쌓이면 v3.1 Library, v3.2 편집 운영·파일 백업·다중 관리자, v3.3 실제 구성원 사진, v3.4 공유 링크/SEO/접근성 진행.
 - **RI 0.4:** 사이트 내부에서 바로 PDF AI 분석하는 기능은 아직 없음. 외부 AI+JSON 경로의 실제 정확도·비용·데이터 취급 결과를 본 뒤 필요할 때만 검토.
 
