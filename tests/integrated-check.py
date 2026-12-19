@@ -133,6 +133,12 @@ try:
   x.locator('#postExcerpt').fill('TEST ONLY overview');x.locator('#previewButton').click();expect(x.locator('#previewTitle')).to_have_text('TEST ONLY full workflow')
   x.locator('#closePreview').click();x.locator('#saveDraft').click();expect(x.locator('#editorSavedAt')).to_have_text('서버에 저장됨')
   def publish():
+   x.locator('#edition').fill('TEST ONLY edition')
+   x.locator('#scope').select_option('summary')
+   for field in ['web','names','pdf','thirdParty','original']: x.locator('#'+field).check()
+   x.locator('#approver').fill('TEST ONLY');x.locator('#date').fill('2025-01-01')
+   x.locator('#note').fill('Synthetic test permission');x.locator('#sealReview').click()
+   expect(x.locator('#reviewState')).to_contain_text('확정됨')
    x.locator('#publishPost').click();expect(x.locator('#confirmPublication')).to_be_disabled()
    for checkbox in x.locator('#publicationChecks input').all(): checkbox.check()
    x.locator('#confirmPublication').click()

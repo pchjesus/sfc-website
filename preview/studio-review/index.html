@@ -368,6 +368,17 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 
 #personMediaPending{overflow-wrap:anywhere;white-space:pre-wrap}#ackPersonMedia{margin-bottom:12px}
 
+/* Local editorial review */
+#rightsReview,.review-queue details{min-width:0;margin:14px 0;padding:12px;border:1px solid var(--line)}
+#rightsReview label,.review-queue label,#importReview .studio-field-grid label{display:block;margin:8px 0;font-size:13px}
+#rightsReview input[type=checkbox]{width:auto;margin-right:8px}
+.review-queue{font-size:13px;overflow-wrap:anywhere}
+.review-queue summary{cursor:pointer;font-weight:600}
+.review-queue article{border-top:1px solid var(--line);padding:10px 0}
+.review-queue p,#reviewState{white-space:pre-line;font-size:13px;line-height:1.6}
+.review-queue .review-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
+#importReview input:not([type=checkbox]),#importReview select,.review-queue input,.review-queue select{min-width:0;max-width:100%;width:100%;padding:8px;border:1px solid var(--line);background:white;color:inherit}
+
 /* SFC Research Harness — optional semantic blocks. Keep public/Studio layouts unchanged. */
 .sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-formula{margin:34px 0 38px}
 .sfc-rich-metrics>h3{margin:0 0 16px;font-size:18px;font-weight:600}
@@ -907,7 +918,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 </div>
 </div>
 <div class="studio-format-bar" aria-label="본문 편집 도구"><button type="button" id="insertGeneralOutline">공지·활동 기본 틀</button><button type="button" data-format="# ">제목</button><button type="button" data-format="## ">소제목</button><button type="button" data-format="### ">소소제목</button><button type="button" data-format="- ">목록</button><button type="button" data-format="1. ">번호 목록</button><button type="button" data-format="> ">인용</button><button type="button" id="openRichEditor" hidden>표·지표·그래프 편집</button><button type="button" id="undoFormat" disabled>서식 취소</button><button type="button" id="redoFormat" disabled>서식 다시 적용</button><button type="button" id="splitPreviewToggle" aria-pressed="false" aria-controls="splitPreviewPane">실시간 미리보기</button><button type="button" id="focusEditor" aria-pressed="false">집중 모드</button></div><div id="bodyWorkspace" class="studio-body-workspace"><label>본문<textarea id="postBody" rows="15" maxlength="50000" placeholder="# 제목&#10;&#10;본문을 입력해 주세요.&#10;&#10;## 소제목&#10;- 핵심 항목"></textarea></label><section id="splitPreviewPane" class="studio-split-preview" aria-label="실시간 Reader 미리보기" hidden><span class="eyebrow">LIVE READER PREVIEW</span><h3 id="splitPreviewTitle"></h3><p id="splitPreviewMeta" class="editor-hint"></p><div id="splitPreviewOverview" class="reader-overview" hidden><span class="eyebrow">RESEARCH / INTRODUCTION</span><p id="splitPreviewExcerpt"></p></div><nav id="splitPreviewToc" class="reader-toc studio-reader-toc" aria-label="실시간 미리보기 목차" hidden></nav><div id="splitPreviewBody" class="cms-richtext studio-reader-body"></div></section></div>
-<p class="editor-hint"># 제목 · ## 소제목 · ### 소소제목 · - 목록 · 1. 번호 목록 · > 인용 · 빈 줄 지원. HTML은 실행되지 않습니다. Research 글에서는 표·그래프 안에 커서를 두면 편집 단추가 그 요소를 바로 엽니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div><section id="importReview" class="studio-import-review" hidden><h3>원문 검토 정보</h3><p class="editor-hint">AI 추출 결과이며 검증 완료를 의미하지 않습니다. 원문과 비교하세요. 아래 정보는 현재 작업에서만 표시되며 서버 게시물에 자동 저장되지 않습니다.</p><div id="importReviewContent" class="cms-richtext"></div></section>
+<p class="editor-hint"># 제목 · ## 소제목 · ### 소소제목 · - 목록 · 1. 번호 목록 · > 인용 · 빈 줄 지원. HTML은 실행되지 않습니다. Research 글에서는 표·그래프 안에 커서를 두면 편집 단추가 그 요소를 바로 엽니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div>
 <div class="studio-field-grid">
 <label>대표 이미지 URL<input id="postCoverUrl" type="url" placeholder="https://..."></label>
 <label>대표 이미지 업로드<input id="postCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -917,6 +928,25 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <label>예약 발행 (선택, 현지 시간)<input type="datetime-local" id="postSchedule"><span class="form-help">미래 시각을 지정한 뒤 '게시'하면 해당 시각부터 공개돼요. 빈칸이면 즉시 게시합니다.</span></label>
 <div class="editor-toolbar studio-save-toolbar"><button type="button" id="previewButton" class="secondary">미리보기</button><button type="button" id="saveDraft" class="secondary">임시저장</button><button type="button" id="publishPost" class="primary">게시하기 ↗</button></div>
 </form>
+<section id="importReview" class="studio-import-review" hidden>
+<h3>비공개 원문·권리 검수</h3>
+<p class="editor-hint">게시물에 저장되지 않습니다. 작업을 마치기 전에 검수 파일을 보호된 위치에 내려받고, 다음 세션에서 같은 글을 열어 다시 불러오세요. 첨부파일은 별도 보관하세요.</p>
+<div class="editor-toolbar"><label>검수 파일 불러오기<input type="file" id="readReviewBundle" accept=".json"></label><button type="button" id="exportReviewBundle" class="secondary">비공개 검수 파일 내려받기</button></div>
+<div id="importReviewContent"></div>
+<div class="studio-field-grid"><label>원본 SHA-256 (선택)<input id="sourceSha" maxlength="64"></label><label>원본 판본·날짜 정밀도 메모<input id="edition" maxlength="500"></label></div>
+<fieldset id="rightsReview"><legend>발행 전 권리 확인</legend>
+<label>웹 공개 범위<select id="scope"><option value="">선택</option><option value="full">전문</option><option value="summary">요약</option></select></label>
+<label><input type="checkbox" id="web">선택한 웹 공개 범위 승인</label>
+<label><input type="checkbox" id="names">저자 실명 공개 동의 또는 익명 처리 확인</label>
+<label><input type="checkbox" id="pdf">PDF 재배포 권리 또는 미첨부 확인</label>
+<label><input type="checkbox" id="thirdParty">프로그램·제3자 자료 사용 권리 또는 미사용 확인</label>
+<div class="studio-field-grid"><label>승인자<input id="approver" maxlength="160"></label><label>승인일<input id="date" type="date"></label></div>
+<label>항목별 근거·해당 없음 사유<input id="note" maxlength="2000"></label>
+<label><input type="checkbox" id="original">원문·수치·출처 대조 완료 및 누락된 검수 항목 없음</label>
+</fieldset>
+<button type="button" class="secondary" id="sealReview">현재 원고 검수 확정</button>
+<p id="reviewState" role="status"></p>
+</section>
 <dialog id="publicationReview" class="publication-review" aria-labelledby="publicationTitle"><h2 id="publicationTitle">Publication review.</h2><p id="publicationSummary"></p><p id="publicationTime" class="editor-hint"></p><p id="publicationAssets" class="studio-inline-warning"></p><div id="publicationChecks"></div><p class="editor-hint">운영자의 확인이며, 시스템이 원문 진위나 연구 정확성을 보증하지 않습니다.</p><div class="editor-toolbar"><button id="cancelPublication" type="button" class="secondary">취소</button><button id="confirmPublication" type="button" class="primary" disabled>발행 확정</button></div></dialog>
 <div id="previewPanel" class="preview-panel" hidden><button type="button" id="previewWidth" class="secondary" aria-pressed="false">모바일 폭 미리보기</button><span class="eyebrow">ARTICLE PREVIEW</span><h2 id="previewTitle"></h2><p id="previewResearchMeta" class="editor-hint"></p><div id="previewOverview" class="reader-overview" hidden><span class="eyebrow">RESEARCH / INTRODUCTION</span><p id="previewExcerpt"></p></div><nav id="previewToc" class="reader-toc studio-reader-toc" aria-label="미리보기 목차" hidden></nav>
 <div id="previewComponents" class="preview-components" hidden></div>
@@ -2392,10 +2422,11 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   const sourceKeys=["filename","type","written_date","data_date"];
   const evidenceKeys=["claim","locator","short_excerpt","value","unit","period","review_status"];
   const referenceKeys=["citation","locator"];
-  const issueKeys=["category","message","locator"];
+  const issueKeys=["category","message","locator","severity"];
   const version="0.1";
   const example={schema_version:version,kind:"research",source:{filename:"",type:"",written_date:"",data_date:""},article:Object.fromEntries(Object.keys(limits).map(k=>[k,""])),evidence:[],references:[],issues:[]};
   const presentationGuide=[
+    "written_date와 data_date는 정확한 YYYY-MM-DD가 없으면 빈 문자열로 두세요. 일자를 추정하지 마세요. issues의 severity와 category는 제안이며 사람만 판정합니다.",
     "JSON 최대 "+jsonLimit+", evidence/references/issues 각각 최대 "+MAX_RECORDS+"개.",
     "동의 확인 전 개인 실명·연락처·민감정보를 body/metadata/evidence/issues/references에 기본 포함하지 말고 팀/소속 또는 익명 표기를 사용하세요.",
     "웹 본문은 원문의 연구 질문, 방법, 근거, 결과, 한계에 맞춰 유연하게 구성하세요. 모든 보고서에 KPI/차트를 강제로 만들지 마세요.",
@@ -2484,11 +2515,19 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       else structureErrors.push(...root.SFC_RESEARCH_RICH.parse(article.body).diagnostics);
     }
     const evidence=records(raw.evidence,evidenceKeys,"evidence");
-    for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator)warnings.push("근거 "+(i+1)+": 주장 또는 원문 위치 확인 필요");if(v.review_status&&!["unverified","needs_review"].includes(v.review_status))errors.push("evidence["+i+"]: AI 결과는 검증 완료로 표시할 수 없습니다.");}
+    for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator)warnings.push("근거 "+(i+1)+": 주장 또는 원문 위치 확인 필요");if(!["unverified","needs_review"].includes(v.review_status))errors.push("evidence["+i+"]: review_status는 unverified 또는 needs_review만 허용합니다.");}
     for(const [i,v] of evidence.entries()){if(v.value&&(!v.unit||!v.period))warnings.push("근거 "+(i+1)+": 수치 단위 또는 기간 확인 필요");if(v.value&&/%$/.test(v.value.trim())&&v.unit&&!/^(%|퍼센트|percent)$/i.test(v.unit.trim()))warnings.push("근거 "+(i+1)+": 값과 단위 불일치 가능성");}
     const seen=new Map();for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator||!v.period||!v.unit||!v.value)continue;const key=JSON.stringify([v.claim,v.locator,v.period,v.unit].map(x=>x.trim()));if(seen.has(key)&&seen.get(key)!==v.value.trim())warnings.push("근거 "+(i+1)+": 동일 주장·위치·기간·단위의 값이 서로 다릅니다.");else seen.set(key,v.value.trim());}
     const references=records(raw.references,referenceKeys,"references");
     for(const [i,v] of references.entries())if(!v.citation||!v.locator)warnings.push("참고자료 "+(i+1)+": 출처 또는 원문 위치 확인 필요");
+    if(realDate(source.data_date)){
+      for(const [kind,rows] of [["references",references],["evidence",evidence]]){
+        rows.forEach((row,i)=>{
+          const dates=Object.values(row).flatMap(v=>v.match(/(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)/g)||[]);
+          if(dates.some(d=>realDate(d)&&d>source.data_date))warnings.push(kind+"["+(i+1)+"] 사후 자료(retrospective) 가능성: 자료 기준일 이후 날짜를 대조하세요.");
+        });
+      }
+    }
     const issues=records(raw.issues,issueKeys,"issues");
     for(const k of ["excerpt","research_author","research_method","research_limitations"])if(!article[k]?.trim())warnings.push(k+" 확인 필요");
     if(Array.isArray(raw.evidence)&&!raw.evidence.length)warnings.push("원문 근거 목록이 없습니다.");if(Array.isArray(raw.references)&&!raw.references.length)warnings.push("참고문헌 목록이 없습니다.");
@@ -2499,7 +2538,67 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   function selectFields(result,keys){if(!result?.ok)throw Error("유효한 검토 결과가 필요합니다.");return Object.fromEntries(Object.keys(limits).map(k=>[k,(k==="title"||k==="body"||keys.includes(k))?result.article[k]:""]));}
   function reviewExport(result){if(!result?.ok)throw Error("유효한 검토 결과가 필요합니다.");return {schema_version:version,kind:"research",source:result.source,article:result.article,evidence:result.evidence,references:result.references,issues:result.issues};}
-  root.SFC_RESEARCH_IMPORTER=Object.freeze({version,MAX_JSON,jsonLimit,prompt,promptFor,parse,selectFields,reviewExport});
+  // This separate, local format never enters RI 0.1 or the post payload.
+  function reviewItems(ri){
+    // IDs are scoped to the immutable RI input, independent of queue sorting.
+    return ["issues","evidence"].flatMap(kind=>(ri?.[kind]||[]).map((entry,index)=>({
+      id:kind+"-"+(index+1),group:"check",decision:"pending",owner:"",note:"",at:""
+    })));
+  }
+  const rightsKeys=["web","names","pdf","thirdParty"];
+  function reviewBlock(record){
+    const closed=v=>v.decision==="resolved"||(v.group==="info"&&v.decision==="deferred");
+    if(record.items.some(v=>!closed(v)||!v.owner.trim()||!v.note.trim()||!v.at))
+      return "미해결 차단·확인 항목이 있습니다. 담당과 근거 메모를 기록하세요. 참고만 유보할 수 있습니다.";
+    const r=record.rights;
+    if(!rightsKeys.every(k=>r[k]===true)||!["full","summary"].includes(r.scope)||!r.approver.trim()||!realDate(r.date)||!r.note.trim())
+      return "네 가지 권리 승인과 공개 범위·승인자·승인일·근거를 확인하세요.";
+    if(!record.edition.trim()||!r.original)return "원본 판본과 원문 대조 여부를 확인하세요.";
+    return "";
+  }
+  async function digest(data){
+    const bytes=typeof data==="string"?new TextEncoder().encode(data):data;
+    const hash=await crypto.subtle.digest("SHA-256",bytes);
+    return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  async function fingerprint(postId,draft,files){
+    const attachments=[];
+    for(const file of files){
+      if(file&&file.size>20*1024*1024)throw Error("첨부파일은 각 20MiB 이하만 가능합니다.");
+      attachments.push(file?[file.name,file.type,await digest(await file.arrayBuffer())]:null);
+    }
+    return digest(JSON.stringify([postId,draft,attachments]));
+  }
+  function validateRecord(record){
+    const fail=()=>{throw Error("비공개 검수 파일 형식 또는 항목이 올바르지 않습니다.");};
+    const strings=(o,keys,max)=>keys.every(k=>typeof o?.[k]==="string"&&o[k].length<=max);
+    if(!strings(record,["edition","sourceSha"],500)||record.sourceSha&&!/^[a-f\d]{64}$/i.test(record.sourceSha))fail();
+    const r=record.rights;
+    if(!strings(r,["scope","approver","date","note"],2000)||![...rightsKeys,"original"].every(k=>typeof r[k]==="boolean"))fail();
+    if(record.ri!==null&&!parse(JSON.stringify(record.ri)).ok)fail();
+    const expected=reviewItems(record.ri);
+    if(!Array.isArray(record.items)||record.items.length!==expected.length)fail();
+    record.items.forEach((v,i)=>{
+      if(!strings(v,["owner","note","at"],2000)||v.id!==expected[i].id||!["block","check","info"].includes(v.group)||
+        !["pending","resolved","deferred"].includes(v.decision)||v.at&&!Number.isFinite(Date.parse(v.at)))fail();
+    });
+  }
+  async function makeBundle(record,postId,draft,files,confirmed=false){
+    validateRecord(record);
+    const bundle={bundle_version:"1.0",postId,record,confirmed,fingerprint:await fingerprint(postId,draft,files)};
+    return {...bundle,checksum:await digest(JSON.stringify(bundle))};
+  }
+  async function readBundle(text,postId,draft,files){
+    if(text.length>4000000)throw Error("검수 파일 크기 초과");
+    let data;
+    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 확인하세요.");}
+    if(data?.bundle_version!=="1.0"||typeof data.confirmed!=="boolean"||data.postId!==postId)throw Error("검수 파일 버전이나 게시글이 다릅니다.");
+    const {checksum,...content}=data;
+    if(await digest(JSON.stringify(content))!==checksum)throw Error("검수 파일의 무결성을 확인하세요.");
+    validateRecord(data.record);
+    return {bundle:data,stale:data.fingerprint!==await fingerprint(postId,draft,files)};
+  }
+  root.SFC_RESEARCH_IMPORTER=Object.freeze({reviewItems,reviewBlock,makeBundle,readBundle,version,MAX_JSON,jsonLimit,prompt,promptFor,parse,selectFields,reviewExport});
 })(typeof window==="object"?window:globalThis);
 
 ;
@@ -2681,6 +2780,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(reviewTicket)closePublication();
     updateCounts();
     if(!user||!workId)return;
+    syncReview();
     dirty=true;$("editorSavedAt").textContent="저장되지 않은 변경사항";
     if(!blockedRecovery)detail("마지막 서버 저장: "+savedTime());
     clearTimeout(stashTimer);stashTimer=setTimeout(stash,400);
@@ -2695,6 +2795,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     }
     clearTimeout(autosaveTimer);clearTimeout(stashTimer);clearPreviewFile();
     clearImportReview();importManual=false;conflictHold=false;current=item||null;workId=newId||item?.id||crypto.randomUUID();dirty=false;pendingFiles={};blockedRecovery=false;applyForm(item);pendingNotice();updateCounts();
+    syncReview(true);
     const trashed=Boolean(item?.deleted_at);
     $("editorMode").textContent=item?"EDIT / "+(trashed?"TRASHED":item.status.toUpperCase()):"NEW ARTICLE";
     $("editorSavedAt").textContent=item?"마지막 저장 "+cms.dateText(item.updated_at):"아직 저장되지 않음";detail("");
@@ -2760,6 +2861,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     posts=data||[];renderPosts();
   }
   function busyMode(state){
+    $("importReview").inert=state;
     busy=state;["saveDraft","publishPost","trashPost","restorePost","deletePost","newPost","unpublishPost","previewButton","historyButton","recoverWork","discardRecovery","discardPendingFiles","duplicatePost","compareServer"].forEach(id=>$(id).disabled=state);updateFormatButtons();
   }
   async function upload(file,type="image",onAttempt=null,folder=null){
@@ -2819,10 +2921,11 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     }
     const scheduled=Boolean(draft.scheduled_at&&Date.parse(draft.scheduled_at)>Date.now());
     if(scheduled&&assets)throw Error("예약 발행에 공개 파일을 미리 연결할 수 없습니다. 파일 없이 예약하거나 공개 시점에 연결하세요.");
-    return {restore,owner:user?.id,epoch,workId,version:current?.updated_at||null,raw:JSON.stringify(editorFields.map(id=>$(id).value)),image,pdf,draft,assets,scheduled};
+    const seal=draft.kind==="research"?approval():null;
+    return {seal,restore,owner:user?.id,epoch,workId,version:current?.updated_at||null,raw:JSON.stringify(editorFields.map(id=>$(id).value)),image,pdf,draft,assets,scheduled};
   }
   function matchesReview(t,s){
-    return t&&s&&["restore","owner","epoch","workId","version","raw","image","pdf","scheduled"].every(k=>t[k]===s[k]);
+    return t&&s&&["seal","restore","owner","epoch","workId","version","raw","image","pdf","scheduled"].every(k=>t[k]===s[k]);
   }
   function openPublication(restore=false){
     if(busy||!user||!workId||Boolean(current?.deleted_at)!==restore||reviewTicket)return;
@@ -2835,6 +2938,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     $("confirmPublication").textContent=restore?"공개 상태 복구":s.scheduled?"예약 확정":"발행 확정";
     $("publicationAssets").textContent=s.assets?"공개 파일: "+[s.image?.name,s.pdf?.name,s.draft.cover_url,s.draft.attachment_url].filter(Boolean).join(" · ")+" / 게시 취소 후에도 직접 URL 접근 가능.":"공개 첨부 없음";
     const items=["제목·요약·본문 및 공개 대상 확인",s.draft.kind==="research"?"저자·원문·수치·단위·출처 대조":s.draft.kind==="activity"?"실제 활동·일정·참여자 공개 범위 확인":"안내 일정·대상·문의 정보 확인","콘텐츠 공개 허가 확인","PC·모바일 미리보기 확인"];
+    if(s.seal)items.push("비공개 권리 기록과 원문 대조 판정을 확인했습니다.");
     if(s.assets)items.push("첨부·이미지는 공개 허가된 최종본이며 공개 URL 잔존 가능성을 이해했습니다.");
     if(s.scheduled)items.push("예약 시각 및 시간대 확인");
     for(const item of items){const label=node("label"),check=node("input");check.type="checkbox";label.append(check,document.createTextNode(item));$("publicationChecks").append(label);check.addEventListener("change",()=>{$("confirmPublication").disabled=![...$("publicationChecks").querySelectorAll("input")].every(c=>c.checked);});}
@@ -2895,6 +2999,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         if(!matchesReview(ticket,publicationSnapshot()))throw Error("발행 내용 또는 시각이 변경되었습니다. 다시 검수하세요.");
         stage="대표 이미지 업로드";const img=await upload(imageFile,"image",path=>attempted.push(path));if(img)uploaded.push(img);if(!active())return;
         stage="PDF 업로드";const pdf=await upload(pdfFile,"pdf",path=>attempted.push(path));if(pdf)uploaded.push(pdf);if(!active())return;
+        if(!matchesReview(ticket,publicationSnapshot()))throw Error("발행 검수가 변경되었습니다.");
         stage="게시물 저장";
         if(img)draft.cover_url=img;
         if(pdf)draft.attachment_url=pdf;
@@ -2920,6 +3025,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         $("postCoverUrl").value=draft.cover_url||"";$("postAttachmentUrl").value=draft.attachment_url||"";
         if(status==="published"){$("postCoverFile").value="";$("postPdfFile").value="";pendingFiles={};}
       }
+      syncReview();
       $("editorMode").textContent="EDIT / "+statusName(current);
       stash();pendingNotice();
       $("editorSavedAt").textContent=dirty?"저장되지 않은 변경사항":automatic?"자동 임시저장 완료":"서버에 저장됨";
@@ -3068,7 +3174,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(!user||busy||!current||current.deleted_at)return;
     let draft;try{draft=readPost();}catch(e){notify(e.message,true);return;}
     if(!confirm("현재 입력을 새 임시글로 복제할까요? 파일, 예약 및 공개 상태는 승계하지 않습니다."))return;
+    const previous=reviews.get(workId)?.record;
     if(!selectPost(null))return;
+    if(previous){const copy=freshReview(previous.ri);copy.stale=true;reviews.set(workId,copy);}
     applyForm({...draft,title:("복제 · "+draft.title).slice(0,180),cover_url:null,attachment_url:null,scheduled_at:null});
     markChanged(false);stash();$("postTitle").focus();notify("새 임시글로 복제했습니다. 파일 및 예약은 별도로 설정하세요.");
   }
@@ -3080,6 +3188,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     $("splitPreviewPane").hidden=true;$("splitPreviewBody").replaceChildren();$("splitPreviewToc").replaceChildren();$("splitPreviewTitle").textContent="";$("splitPreviewMeta").textContent="";
     $("splitPreviewToggle").setAttribute("aria-pressed","false");$("splitPreviewToggle").textContent="실시간 미리보기";$("bodyWorkspace").classList.remove("split-active");
     $("studioMessage").hidden=true;$("studioMessage").textContent="";clearPreviewFile();
+    reviews.clear();
     user=null;posts=[];current=null;workId=null;dirty=false;pendingFiles={};blockedRecovery=false;importManual=false;conflictHold=false;closeImport();clearImportReview();
     filter="all";$("postSearch").value="";$("postKindFilter").value="";$("postSort").value="updated";$("postFilterSummary").textContent="";$("postsCount").textContent="0 POSTS";document.querySelectorAll(".sidebar-tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.status==="all"));
     $("postForm").inert=false;busyMode(false);applyForm(null);pendingNotice();renderRecovery();$("adminPostList").replaceChildren();$("historyList").replaceChildren();$("previewBody").replaceChildren();$("previewBody").classList.remove("has-editable-components");$("previewComponents").replaceChildren();$("previewComponents").hidden=true;previewedBody=null;$("previewTitle").textContent="";$("previewExcerpt").textContent="";$("previewResearchMeta").textContent="";$("previewToc").replaceChildren();$("previewToc").hidden=true;$("previewOverview").hidden=true;$("previewAssetNote").textContent="";$("studioAccount").textContent="";detail("");visible("studioLogin");
@@ -3201,8 +3310,204 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   const importer=window.SFC_RESEARCH_IMPORTER;
   function resetImportResult(){importCandidate=null;importRevision++;$("applyImport").disabled=true;$("exportImport").disabled=true;$("importFields").replaceChildren();$("importResult").replaceChildren();}
   function closeImport(){resetImportResult();$("importType").value="general";$("importPrompt").value="";$("importText").value="";$("importFile").value="";$("importPanel").hidden=true;}
-  function clearImportReview(){$("importReviewContent").replaceChildren();$("importReview").hidden=true;}
-  function reviewLines(container,result){
+  function clearImportReview(){
+    for(const el of [...rightsFields,$("sourceSha"),$("edition")]){
+      if(el.type==="checkbox")el.checked=false;else el.value="";
+    }
+    $("reviewState").textContent="";
+    $("importReviewContent").replaceChildren();
+    $("importReview").hidden=true;
+  }
+  // Review state lives outside readPost(), scratch recovery and revision snapshots.
+  const reviews=new Map();
+  const groups={block:"차단",check:"확인 필요",info:"참고"};
+  const rightsFields=[...$("rightsReview").querySelectorAll("input,select")];
+  function emptyRights(){
+    return Object.fromEntries(rightsFields.map(el=>[el.id,el.type==="checkbox"?false:""]));
+  }
+  // Remember only that this work has an imported queue. Never cache private contents.
+  function needsBundle(){
+    try{return localStorage.getItem(testPrefix+"sfc-review-required:"+workId)==="1";}
+    catch{return false;}
+  }
+  function rememberQueue(){
+    try{localStorage.setItem(testPrefix+"sfc-review-required:"+workId,"1");}
+    catch{notify("이 기기에서 검수 파일 필요 여부를 기억할 수 없습니다. 검수 파일을 별도 보관하세요.",true);}
+  }
+  function freshReview(ri=null){
+    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:"",sourceSha:""},revision:0};
+  }
+  function capture(){
+    return {raw:JSON.stringify(readPost()),image:$("postCoverFile").files[0],pdf:$("postPdfFile").files[0]};
+  }
+  function sameDraft(a,b){
+    return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
+  }
+  function invalidate(state){
+    state.seal=null;
+    state.touched=true;
+    state.revision++;
+    if(reviewTicket)closePublication();
+    $("reviewState").textContent=state.stale?"원고 또는 원본 변경 · 이전 판정과 권리 승인 만료. 다시 검수하세요.":"검수 미확정";
+  }
+  function expire(state){
+    state.stale=true;
+    state.record.rights=emptyRights();
+    for(const item of state.record.items){
+      item.decision="pending";item.at="";
+    }
+    invalidate(state);
+    state.touched=false;
+  }
+  function syncReview(force=false){
+    const research=$("postKind").value==="research";
+    $("importReview").hidden=!research;
+    let state=reviews.get(workId);
+    if(!state&&!research)return;
+    if(!state){state=freshReview();reviews.set(workId,state);}
+    const next=capture();
+    if(sameDraft(state.bound,next)){if(force)renderReview(state);return;}
+    if(state.bound&&state.stale&&!state.touched&&!force){
+      state.bound=next;state.revision++;return;
+    }
+    if(state.bound)expire(state);
+    state.bound=next;
+    renderReview(state);
+  }
+  function renderReview(state){
+    const {ri,items,rights,edition,sourceSha}=state.record;
+    $("edition").value=edition;$("sourceSha").value=sourceSha;
+    for(const el of rightsFields){
+      if(el.type==="checkbox")el.checked=rights[el.id];else el.value=rights[el.id];
+    }
+    const host=$("importReviewContent");
+    host.replaceChildren();
+    if(ri){
+      rememberQueue();
+      reviewLines(host,importer.parse(JSON.stringify(ri)),items);
+    }
+    else if(needsBundle())host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+    else host.append(node("p","editor-hint","수동 원고 · 기존 검수 파일이 있는 경우 먼저 불러오세요."));
+    $("reviewState").textContent=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 다시 검수하세요.":"검수 미확정";
+  }
+  function reviewReason(state){
+    if(!state.record.ri&&needsBundle())return "기존 검수 파일을 불러와 주세요.";
+    return importer.reviewBlock(state.record);
+  }
+  function approval(){
+    const state=reviews.get(workId);
+    if(!state||!sameDraft(state.bound,capture()))throw Error("원고가 변경되었습니다. 검수 파일과 원고를 다시 확인하세요.");
+    const reason=reviewReason(state);
+    if(reason)throw Error(reason);
+    if(!state.seal)throw Error("현재 원고 검수를 확정하거나 일치하는 검수 파일을 불러오세요.");
+    return state.seal;
+  }
+  for(const el of [...rightsFields,$("edition"),$("sourceSha")]){
+    el.addEventListener("input",()=>{
+      const state=reviews.get(workId);if(!state)return;
+      if(rightsFields.includes(el)){
+        state.record.rights[el.id]=el.type==="checkbox"?el.checked:el.value;
+      }else{
+        state.record[el.id]=el.value;
+        if(state.seal||state.record.items.some(v=>v.at)||Object.values(state.record.rights).some(Boolean)){
+          expire(state);renderReview(state);return;
+        }
+      }
+      invalidate(state);
+    });
+  }
+  function queue(host,result,items){
+    const editable=Boolean(items),rows=items||importer.reviewItems(result);
+    const panel=node("div","review-queue");
+    host.append(panel);
+    panel.append(node("p","","형식 통과 ≠ 원문 검증 · 수치 자동 대조 없음. 근거·이슈·참고문헌 각 100건 한도. 표별 출처와 핵심 수치·부호·단위·불일치를 우선 선정하고 누락을 확인하세요. AI 분류는 제안입니다."));
+    if(!rows.length)return;
+    const search=node("input"),filter=node("select"),list=node("div");
+    search.type="search";search.placeholder="근거·이슈 검색";search.setAttribute("aria-label",search.placeholder);
+    filter.setAttribute("aria-label","카테고리");filter.add(new Option("전체 카테고리",""));
+    const entries=[...result.issues,...result.evidence];
+    const categories=entries.map((entry,i)=>i<result.issues.length?entry.category||"미분류":"근거");
+    for(const value of new Set(categories))filter.add(new Option(value,value));
+    panel.append(search,filter,list);
+    function draw(){
+      list.replaceChildren();
+      for(const [key,label] of Object.entries(groups)){
+        const group=node("details"),summary=node("summary");
+        group.open=key!=="info"||Boolean(search.value||filter.value);
+        group.append(summary);list.append(group);
+        let count=0;
+        rows.forEach((item,i)=>{
+          if(item.group!==key||filter.value&&categories[i]!==filter.value)return;
+          const entry=entries[i],text=[item.id,categories[i],...Object.values(entry)].filter(Boolean).join(" · ");
+          if(![text,item.owner,item.note].join(" ").toLowerCase().includes(search.value.toLowerCase()))return;
+          count++;
+          const row=node("article"),controls=node("div","review-controls"),stamp=node("small","",item.at);
+          row.append(node("p","",text));group.append(row);
+          if(!editable)return;
+          row.dataset.item=item.id;
+          row.append(controls,stamp);
+          for(const [field,title,options] of [["group","사람 분류",groups],["decision","판정",{pending:"미판정",resolved:"해결",deferred:"유보"}],["owner","담당"],["note","근거·메모"]]){
+            const wrap=node("label","",title),el=node(options?"select":"input");
+            if(options)for(const [value,name] of Object.entries(options))el.add(new Option(name,value));
+            else el.maxLength=2000;
+            el.dataset.review=field;el.value=item[field];wrap.append(el);controls.append(wrap);
+            el.addEventListener("input",()=>{
+              item[field]=el.value;
+              if(field==="group")item.decision="pending";
+              item.at=item.decision==="pending"?"":new Date().toISOString();
+              stamp.textContent=item.at;
+              invalidate(reviews.get(workId));
+              if(field==="group")draw();
+            });
+          }
+        });
+        summary.textContent=label+" · "+count+"건";
+      }
+    }
+    search.addEventListener("input",draw);filter.addEventListener("change",draw);draw();
+  }
+  async function bundleAction(action,file){
+    const id=workId,started=epoch,state=reviews.get(id);
+    if(!state||busy||!user||reviewTicket||$("postKind").value!=="research")return;
+    const revision=state.revision,snapshot=capture();
+    const active=()=>started===epoch&&workId===id&&reviews.get(id)===state&&state.revision===revision&&!busy&&!reviewTicket&&sameDraft(snapshot,capture());
+    try{
+      if(!sameDraft(state.bound,snapshot)){syncReview();throw Error("원고 변경 · 다시 검수하세요.");}
+      const draft=JSON.parse(snapshot.raw),files=[snapshot.image,snapshot.pdf];
+      if(action==="read"){
+        if(file.size>12000000)throw Error("검수 파일 크기 초과");
+        const {bundle,stale}=await importer.readBundle(await file.text(),id,draft,files);
+        if(!active())return;
+        if(state.record.ri&&JSON.stringify(state.record.ri)!==JSON.stringify(bundle.record.ri))throw Error("가져온 검수 원본이 다릅니다.");
+        if(!confirm("현재 비공개 검수 기록을 파일의 기록으로 교체할까요?"))return;
+        state.record=bundle.record;state.stale=stale;
+        invalidate(state);
+        if(stale)expire(state);
+        else if(bundle.confirmed&&!reviewReason(state))state.seal=bundle.checksum;
+        renderReview(state);return;
+      }
+      if(action==="seal"){
+        const reason=reviewReason(state);
+        if(reason)throw Error(reason);
+      }else if(!confirm("미공개 원고와 검수 정보가 포함됩니다. 보호된 위치에 보관할까요?"))return;
+      const bundle=await importer.makeBundle(structuredClone(state.record),id,draft,files,action==="seal"||Boolean(state.seal));
+      if(!active())return;
+      if(action==="seal"){
+        state.seal=bundle.checksum;state.stale=false;
+        $("reviewState").textContent="현재 원고 검수 확정됨";return;
+      }
+      const url=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:"application/json"}));
+      const link=node("a");link.href=url;link.download="private-review.json";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){if(active())notify(e.message,true);}
+  }
+  $("sealReview").onclick=()=>bundleAction("seal");
+  $("exportReviewBundle").onclick=()=>bundleAction("export");
+  $("readReviewBundle").onchange=e=>{
+    const file=e.target.files[0];e.target.value="";
+    if(file)void bundleAction("read",file);
+  };
+  function reviewLines(container,result,items=null){
     container.replaceChildren();
     function line(text){container.append(node("p","",text));}
     for(const issue of result.structureErrors){
@@ -3212,9 +3517,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     for(const warning of result.warnings)line("경고 / 검토 필요: "+warning);
     for(const info of result.info||[])line("안내: "+info);
     if(result.source?.filename)line("원본: "+result.source.filename);
-    for(const v of result.evidence||[])line("근거(미검증): "+[v.claim,v.locator,v.value,v.unit,v.period,v.short_excerpt].filter(Boolean).join(" · "));
+    queue(container,result,items);
     for(const v of result.references||[])line("참고자료: "+[v.citation,v.locator].filter(Boolean).join(" · "));
-    for(const v of result.issues||[])line("검토 항목: "+[v.category,v.message,v.locator].filter(Boolean).join(" · "));
   }
   $("openImporter").addEventListener("click",()=>{if(!user||busy)return;closeImport();$("importPrompt").value=importer.promptFor($("importType").value);$("importPanel").hidden=false;$("closeImporter").focus();});
   $("closeImporter").addEventListener("click",()=>{closeImport();$("openImporter").focus();});
@@ -3245,7 +3549,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const chosen=[...$("importFields").querySelectorAll("input:checked")].map(c=>c.dataset.field);
     if(!selectPost(null))return;
     applyForm({...importer.selectFields(result,chosen),kind:"research"});
-    importManual=true;markChanged(false);stash();reviewLines($("importReviewContent"),result);$("importReview").hidden=false;
+    reviews.set(workId,freshReview(importer.reviewExport(result)));
+    importManual=true;markChanged(false);stash();
     detail("가져온 초안 · 확인 후 임시저장하세요. 자동저장은 첫 수동 저장 이후 시작됩니다.");
     closeImport();$("postTitle").focus();
   });

@@ -176,6 +176,7 @@
     if(reviewTicket)closePublication();
     updateCounts();
     if(!user||!workId)return;
+    syncReview();
     dirty=true;$("editorSavedAt").textContent="저장되지 않은 변경사항";
     if(!blockedRecovery)detail("마지막 서버 저장: "+savedTime());
     clearTimeout(stashTimer);stashTimer=setTimeout(stash,400);
@@ -190,6 +191,7 @@
     }
     clearTimeout(autosaveTimer);clearTimeout(stashTimer);clearPreviewFile();
     clearImportReview();importManual=false;conflictHold=false;current=item||null;workId=newId||item?.id||crypto.randomUUID();dirty=false;pendingFiles={};blockedRecovery=false;applyForm(item);pendingNotice();updateCounts();
+    syncReview(true);
     const trashed=Boolean(item?.deleted_at);
     $("editorMode").textContent=item?"EDIT / "+(trashed?"TRASHED":item.status.toUpperCase()):"NEW ARTICLE";
     $("editorSavedAt").textContent=item?"마지막 저장 "+cms.dateText(item.updated_at):"아직 저장되지 않음";detail("");
@@ -255,6 +257,7 @@
     posts=data||[];renderPosts();
   }
   function busyMode(state){
+    $("importReview").inert=state;
     busy=state;["saveDraft","publishPost","trashPost","restorePost","deletePost","newPost","unpublishPost","previewButton","historyButton","recoverWork","discardRecovery","discardPendingFiles","duplicatePost","compareServer"].forEach(id=>$(id).disabled=state);updateFormatButtons();
   }
   async function upload(file,type="image",onAttempt=null,folder=null){
@@ -314,10 +317,11 @@
     }
     const scheduled=Boolean(draft.scheduled_at&&Date.parse(draft.scheduled_at)>Date.now());
     if(scheduled&&assets)throw Error("예약 발행에 공개 파일을 미리 연결할 수 없습니다. 파일 없이 예약하거나 공개 시점에 연결하세요.");
-    return {restore,owner:user?.id,epoch,workId,version:current?.updated_at||null,raw:JSON.stringify(editorFields.map(id=>$(id).value)),image,pdf,draft,assets,scheduled};
+    const seal=draft.kind==="research"?approval():null;
+    return {seal,restore,owner:user?.id,epoch,workId,version:current?.updated_at||null,raw:JSON.stringify(editorFields.map(id=>$(id).value)),image,pdf,draft,assets,scheduled};
   }
   function matchesReview(t,s){
-    return t&&s&&["restore","owner","epoch","workId","version","raw","image","pdf","scheduled"].every(k=>t[k]===s[k]);
+    return t&&s&&["seal","restore","owner","epoch","workId","version","raw","image","pdf","scheduled"].every(k=>t[k]===s[k]);
   }
   function openPublication(restore=false){
     if(busy||!user||!workId||Boolean(current?.deleted_at)!==restore||reviewTicket)return;
@@ -330,6 +334,7 @@
     $("confirmPublication").textContent=restore?"공개 상태 복구":s.scheduled?"예약 확정":"발행 확정";
     $("publicationAssets").textContent=s.assets?"공개 파일: "+[s.image?.name,s.pdf?.name,s.draft.cover_url,s.draft.attachment_url].filter(Boolean).join(" · ")+" / 게시 취소 후에도 직접 URL 접근 가능.":"공개 첨부 없음";
     const items=["제목·요약·본문 및 공개 대상 확인",s.draft.kind==="research"?"저자·원문·수치·단위·출처 대조":s.draft.kind==="activity"?"실제 활동·일정·참여자 공개 범위 확인":"안내 일정·대상·문의 정보 확인","콘텐츠 공개 허가 확인","PC·모바일 미리보기 확인"];
+    if(s.seal)items.push("비공개 권리 기록과 원문 대조 판정을 확인했습니다.");
     if(s.assets)items.push("첨부·이미지는 공개 허가된 최종본이며 공개 URL 잔존 가능성을 이해했습니다.");
     if(s.scheduled)items.push("예약 시각 및 시간대 확인");
     for(const item of items){const label=node("label"),check=node("input");check.type="checkbox";label.append(check,document.createTextNode(item));$("publicationChecks").append(label);check.addEventListener("change",()=>{$("confirmPublication").disabled=![...$("publicationChecks").querySelectorAll("input")].every(c=>c.checked);});}
@@ -390,6 +395,7 @@
         if(!matchesReview(ticket,publicationSnapshot()))throw Error("발행 내용 또는 시각이 변경되었습니다. 다시 검수하세요.");
         stage="대표 이미지 업로드";const img=await upload(imageFile,"image",path=>attempted.push(path));if(img)uploaded.push(img);if(!active())return;
         stage="PDF 업로드";const pdf=await upload(pdfFile,"pdf",path=>attempted.push(path));if(pdf)uploaded.push(pdf);if(!active())return;
+        if(!matchesReview(ticket,publicationSnapshot()))throw Error("발행 검수가 변경되었습니다.");
         stage="게시물 저장";
         if(img)draft.cover_url=img;
         if(pdf)draft.attachment_url=pdf;
@@ -415,6 +421,7 @@
         $("postCoverUrl").value=draft.cover_url||"";$("postAttachmentUrl").value=draft.attachment_url||"";
         if(status==="published"){$("postCoverFile").value="";$("postPdfFile").value="";pendingFiles={};}
       }
+      syncReview();
       $("editorMode").textContent="EDIT / "+statusName(current);
       stash();pendingNotice();
       $("editorSavedAt").textContent=dirty?"저장되지 않은 변경사항":automatic?"자동 임시저장 완료":"서버에 저장됨";
@@ -563,7 +570,9 @@
     if(!user||busy||!current||current.deleted_at)return;
     let draft;try{draft=readPost();}catch(e){notify(e.message,true);return;}
     if(!confirm("현재 입력을 새 임시글로 복제할까요? 파일, 예약 및 공개 상태는 승계하지 않습니다."))return;
+    const previous=reviews.get(workId)?.record;
     if(!selectPost(null))return;
+    if(previous){const copy=freshReview(previous.ri);copy.stale=true;reviews.set(workId,copy);}
     applyForm({...draft,title:("복제 · "+draft.title).slice(0,180),cover_url:null,attachment_url:null,scheduled_at:null});
     markChanged(false);stash();$("postTitle").focus();notify("새 임시글로 복제했습니다. 파일 및 예약은 별도로 설정하세요.");
   }
@@ -575,6 +584,7 @@
     $("splitPreviewPane").hidden=true;$("splitPreviewBody").replaceChildren();$("splitPreviewToc").replaceChildren();$("splitPreviewTitle").textContent="";$("splitPreviewMeta").textContent="";
     $("splitPreviewToggle").setAttribute("aria-pressed","false");$("splitPreviewToggle").textContent="실시간 미리보기";$("bodyWorkspace").classList.remove("split-active");
     $("studioMessage").hidden=true;$("studioMessage").textContent="";clearPreviewFile();
+    reviews.clear();
     user=null;posts=[];current=null;workId=null;dirty=false;pendingFiles={};blockedRecovery=false;importManual=false;conflictHold=false;closeImport();clearImportReview();
     filter="all";$("postSearch").value="";$("postKindFilter").value="";$("postSort").value="updated";$("postFilterSummary").textContent="";$("postsCount").textContent="0 POSTS";document.querySelectorAll(".sidebar-tabs button").forEach(b=>b.classList.toggle("selected",b.dataset.status==="all"));
     $("postForm").inert=false;busyMode(false);applyForm(null);pendingNotice();renderRecovery();$("adminPostList").replaceChildren();$("historyList").replaceChildren();$("previewBody").replaceChildren();$("previewBody").classList.remove("has-editable-components");$("previewComponents").replaceChildren();$("previewComponents").hidden=true;previewedBody=null;$("previewTitle").textContent="";$("previewExcerpt").textContent="";$("previewResearchMeta").textContent="";$("previewToc").replaceChildren();$("previewToc").hidden=true;$("previewOverview").hidden=true;$("previewAssetNote").textContent="";$("studioAccount").textContent="";detail("");visible("studioLogin");
@@ -696,8 +706,204 @@
   const importer=window.SFC_RESEARCH_IMPORTER;
   function resetImportResult(){importCandidate=null;importRevision++;$("applyImport").disabled=true;$("exportImport").disabled=true;$("importFields").replaceChildren();$("importResult").replaceChildren();}
   function closeImport(){resetImportResult();$("importType").value="general";$("importPrompt").value="";$("importText").value="";$("importFile").value="";$("importPanel").hidden=true;}
-  function clearImportReview(){$("importReviewContent").replaceChildren();$("importReview").hidden=true;}
-  function reviewLines(container,result){
+  function clearImportReview(){
+    for(const el of [...rightsFields,$("sourceSha"),$("edition")]){
+      if(el.type==="checkbox")el.checked=false;else el.value="";
+    }
+    $("reviewState").textContent="";
+    $("importReviewContent").replaceChildren();
+    $("importReview").hidden=true;
+  }
+  // Review state lives outside readPost(), scratch recovery and revision snapshots.
+  const reviews=new Map();
+  const groups={block:"차단",check:"확인 필요",info:"참고"};
+  const rightsFields=[...$("rightsReview").querySelectorAll("input,select")];
+  function emptyRights(){
+    return Object.fromEntries(rightsFields.map(el=>[el.id,el.type==="checkbox"?false:""]));
+  }
+  // Remember only that this work has an imported queue. Never cache private contents.
+  function needsBundle(){
+    try{return localStorage.getItem(testPrefix+"sfc-review-required:"+workId)==="1";}
+    catch{return false;}
+  }
+  function rememberQueue(){
+    try{localStorage.setItem(testPrefix+"sfc-review-required:"+workId,"1");}
+    catch{notify("이 기기에서 검수 파일 필요 여부를 기억할 수 없습니다. 검수 파일을 별도 보관하세요.",true);}
+  }
+  function freshReview(ri=null){
+    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:"",sourceSha:""},revision:0};
+  }
+  function capture(){
+    return {raw:JSON.stringify(readPost()),image:$("postCoverFile").files[0],pdf:$("postPdfFile").files[0]};
+  }
+  function sameDraft(a,b){
+    return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
+  }
+  function invalidate(state){
+    state.seal=null;
+    state.touched=true;
+    state.revision++;
+    if(reviewTicket)closePublication();
+    $("reviewState").textContent=state.stale?"원고 또는 원본 변경 · 이전 판정과 권리 승인 만료. 다시 검수하세요.":"검수 미확정";
+  }
+  function expire(state){
+    state.stale=true;
+    state.record.rights=emptyRights();
+    for(const item of state.record.items){
+      item.decision="pending";item.at="";
+    }
+    invalidate(state);
+    state.touched=false;
+  }
+  function syncReview(force=false){
+    const research=$("postKind").value==="research";
+    $("importReview").hidden=!research;
+    let state=reviews.get(workId);
+    if(!state&&!research)return;
+    if(!state){state=freshReview();reviews.set(workId,state);}
+    const next=capture();
+    if(sameDraft(state.bound,next)){if(force)renderReview(state);return;}
+    if(state.bound&&state.stale&&!state.touched&&!force){
+      state.bound=next;state.revision++;return;
+    }
+    if(state.bound)expire(state);
+    state.bound=next;
+    renderReview(state);
+  }
+  function renderReview(state){
+    const {ri,items,rights,edition,sourceSha}=state.record;
+    $("edition").value=edition;$("sourceSha").value=sourceSha;
+    for(const el of rightsFields){
+      if(el.type==="checkbox")el.checked=rights[el.id];else el.value=rights[el.id];
+    }
+    const host=$("importReviewContent");
+    host.replaceChildren();
+    if(ri){
+      rememberQueue();
+      reviewLines(host,importer.parse(JSON.stringify(ri)),items);
+    }
+    else if(needsBundle())host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+    else host.append(node("p","editor-hint","수동 원고 · 기존 검수 파일이 있는 경우 먼저 불러오세요."));
+    $("reviewState").textContent=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 다시 검수하세요.":"검수 미확정";
+  }
+  function reviewReason(state){
+    if(!state.record.ri&&needsBundle())return "기존 검수 파일을 불러와 주세요.";
+    return importer.reviewBlock(state.record);
+  }
+  function approval(){
+    const state=reviews.get(workId);
+    if(!state||!sameDraft(state.bound,capture()))throw Error("원고가 변경되었습니다. 검수 파일과 원고를 다시 확인하세요.");
+    const reason=reviewReason(state);
+    if(reason)throw Error(reason);
+    if(!state.seal)throw Error("현재 원고 검수를 확정하거나 일치하는 검수 파일을 불러오세요.");
+    return state.seal;
+  }
+  for(const el of [...rightsFields,$("edition"),$("sourceSha")]){
+    el.addEventListener("input",()=>{
+      const state=reviews.get(workId);if(!state)return;
+      if(rightsFields.includes(el)){
+        state.record.rights[el.id]=el.type==="checkbox"?el.checked:el.value;
+      }else{
+        state.record[el.id]=el.value;
+        if(state.seal||state.record.items.some(v=>v.at)||Object.values(state.record.rights).some(Boolean)){
+          expire(state);renderReview(state);return;
+        }
+      }
+      invalidate(state);
+    });
+  }
+  function queue(host,result,items){
+    const editable=Boolean(items),rows=items||importer.reviewItems(result);
+    const panel=node("div","review-queue");
+    host.append(panel);
+    panel.append(node("p","","형식 통과 ≠ 원문 검증 · 수치 자동 대조 없음. 근거·이슈·참고문헌 각 100건 한도. 표별 출처와 핵심 수치·부호·단위·불일치를 우선 선정하고 누락을 확인하세요. AI 분류는 제안입니다."));
+    if(!rows.length)return;
+    const search=node("input"),filter=node("select"),list=node("div");
+    search.type="search";search.placeholder="근거·이슈 검색";search.setAttribute("aria-label",search.placeholder);
+    filter.setAttribute("aria-label","카테고리");filter.add(new Option("전체 카테고리",""));
+    const entries=[...result.issues,...result.evidence];
+    const categories=entries.map((entry,i)=>i<result.issues.length?entry.category||"미분류":"근거");
+    for(const value of new Set(categories))filter.add(new Option(value,value));
+    panel.append(search,filter,list);
+    function draw(){
+      list.replaceChildren();
+      for(const [key,label] of Object.entries(groups)){
+        const group=node("details"),summary=node("summary");
+        group.open=key!=="info"||Boolean(search.value||filter.value);
+        group.append(summary);list.append(group);
+        let count=0;
+        rows.forEach((item,i)=>{
+          if(item.group!==key||filter.value&&categories[i]!==filter.value)return;
+          const entry=entries[i],text=[item.id,categories[i],...Object.values(entry)].filter(Boolean).join(" · ");
+          if(![text,item.owner,item.note].join(" ").toLowerCase().includes(search.value.toLowerCase()))return;
+          count++;
+          const row=node("article"),controls=node("div","review-controls"),stamp=node("small","",item.at);
+          row.append(node("p","",text));group.append(row);
+          if(!editable)return;
+          row.dataset.item=item.id;
+          row.append(controls,stamp);
+          for(const [field,title,options] of [["group","사람 분류",groups],["decision","판정",{pending:"미판정",resolved:"해결",deferred:"유보"}],["owner","담당"],["note","근거·메모"]]){
+            const wrap=node("label","",title),el=node(options?"select":"input");
+            if(options)for(const [value,name] of Object.entries(options))el.add(new Option(name,value));
+            else el.maxLength=2000;
+            el.dataset.review=field;el.value=item[field];wrap.append(el);controls.append(wrap);
+            el.addEventListener("input",()=>{
+              item[field]=el.value;
+              if(field==="group")item.decision="pending";
+              item.at=item.decision==="pending"?"":new Date().toISOString();
+              stamp.textContent=item.at;
+              invalidate(reviews.get(workId));
+              if(field==="group")draw();
+            });
+          }
+        });
+        summary.textContent=label+" · "+count+"건";
+      }
+    }
+    search.addEventListener("input",draw);filter.addEventListener("change",draw);draw();
+  }
+  async function bundleAction(action,file){
+    const id=workId,started=epoch,state=reviews.get(id);
+    if(!state||busy||!user||reviewTicket||$("postKind").value!=="research")return;
+    const revision=state.revision,snapshot=capture();
+    const active=()=>started===epoch&&workId===id&&reviews.get(id)===state&&state.revision===revision&&!busy&&!reviewTicket&&sameDraft(snapshot,capture());
+    try{
+      if(!sameDraft(state.bound,snapshot)){syncReview();throw Error("원고 변경 · 다시 검수하세요.");}
+      const draft=JSON.parse(snapshot.raw),files=[snapshot.image,snapshot.pdf];
+      if(action==="read"){
+        if(file.size>12000000)throw Error("검수 파일 크기 초과");
+        const {bundle,stale}=await importer.readBundle(await file.text(),id,draft,files);
+        if(!active())return;
+        if(state.record.ri&&JSON.stringify(state.record.ri)!==JSON.stringify(bundle.record.ri))throw Error("가져온 검수 원본이 다릅니다.");
+        if(!confirm("현재 비공개 검수 기록을 파일의 기록으로 교체할까요?"))return;
+        state.record=bundle.record;state.stale=stale;
+        invalidate(state);
+        if(stale)expire(state);
+        else if(bundle.confirmed&&!reviewReason(state))state.seal=bundle.checksum;
+        renderReview(state);return;
+      }
+      if(action==="seal"){
+        const reason=reviewReason(state);
+        if(reason)throw Error(reason);
+      }else if(!confirm("미공개 원고와 검수 정보가 포함됩니다. 보호된 위치에 보관할까요?"))return;
+      const bundle=await importer.makeBundle(structuredClone(state.record),id,draft,files,action==="seal"||Boolean(state.seal));
+      if(!active())return;
+      if(action==="seal"){
+        state.seal=bundle.checksum;state.stale=false;
+        $("reviewState").textContent="현재 원고 검수 확정됨";return;
+      }
+      const url=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:"application/json"}));
+      const link=node("a");link.href=url;link.download="private-review.json";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){if(active())notify(e.message,true);}
+  }
+  $("sealReview").onclick=()=>bundleAction("seal");
+  $("exportReviewBundle").onclick=()=>bundleAction("export");
+  $("readReviewBundle").onchange=e=>{
+    const file=e.target.files[0];e.target.value="";
+    if(file)void bundleAction("read",file);
+  };
+  function reviewLines(container,result,items=null){
     container.replaceChildren();
     function line(text){container.append(node("p","",text));}
     for(const issue of result.structureErrors){
@@ -707,9 +913,8 @@
     for(const warning of result.warnings)line("경고 / 검토 필요: "+warning);
     for(const info of result.info||[])line("안내: "+info);
     if(result.source?.filename)line("원본: "+result.source.filename);
-    for(const v of result.evidence||[])line("근거(미검증): "+[v.claim,v.locator,v.value,v.unit,v.period,v.short_excerpt].filter(Boolean).join(" · "));
+    queue(container,result,items);
     for(const v of result.references||[])line("참고자료: "+[v.citation,v.locator].filter(Boolean).join(" · "));
-    for(const v of result.issues||[])line("검토 항목: "+[v.category,v.message,v.locator].filter(Boolean).join(" · "));
   }
   $("openImporter").addEventListener("click",()=>{if(!user||busy)return;closeImport();$("importPrompt").value=importer.promptFor($("importType").value);$("importPanel").hidden=false;$("closeImporter").focus();});
   $("closeImporter").addEventListener("click",()=>{closeImport();$("openImporter").focus();});
@@ -740,7 +945,8 @@
     const chosen=[...$("importFields").querySelectorAll("input:checked")].map(c=>c.dataset.field);
     if(!selectPost(null))return;
     applyForm({...importer.selectFields(result,chosen),kind:"research"});
-    importManual=true;markChanged(false);stash();reviewLines($("importReviewContent"),result);$("importReview").hidden=false;
+    reviews.set(workId,freshReview(importer.reviewExport(result)));
+    importManual=true;markChanged(false);stash();
     detail("가져온 초안 · 확인 후 임시저장하세요. 자동저장은 첫 수동 저장 이후 시작됩니다.");
     closeImport();$("postTitle").focus();
   });

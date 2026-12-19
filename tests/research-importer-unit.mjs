@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const scope={};
+const scope={crypto:globalThis.crypto,TextEncoder};
 vm.runInNewContext(readFileSync('js/research-rich.js','utf8'),scope);
 vm.runInNewContext(readFileSync('js/research-importer.js','utf8'),scope);
 const parse=scope.SFC_RESEARCH_IMPORTER.parse;
@@ -36,14 +36,14 @@ assert.match(ri.promptFor('general'),/:::metrics/);
 assert.match(ri.promptFor('company'),/:::bars/);
 assert.match(ri.promptFor('macro'),/원문 위치/);
 
-const reviewed=parse(JSON.stringify({...valid,source:{written_date:'2026-02-30'},evidence:[{claim:'ratio',locator:'p.1',value:'20%',unit:'KRW'}]}));
+const reviewed=parse(JSON.stringify({...valid,source:{written_date:'2026-02-30'},evidence:[{review_status:'unverified',claim:'ratio',locator:'p.1',value:'20%',unit:'KRW'}]}));
 assert.equal(reviewed.ok,true);assert.ok(reviewed.warnings.some(x=>x.includes('날짜')));assert.ok(reviewed.warnings.some(x=>x.includes('단위')));
 assert.equal(ri.selectFields(reviewed,[]).title,valid.article.title);
 assert.equal(ri.selectFields(reviewed,[]).research_author,'');
 assert.equal(parse(JSON.stringify(ri.reviewExport(reviewed))).ok,true);
 console.log('PASS R3 prompt types, dates, units, field selection and review reimport');
 
-const inconsistent=parse(JSON.stringify({...valid,evidence:[{claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'20'},{claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'30'}]}));
+const inconsistent=parse(JSON.stringify({...valid,evidence:[{review_status:'unverified',claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'20'},{review_status:'unverified',claim:'ratio',locator:'p.1',period:'2026',unit:'%',value:'30'}]}));
 assert.ok(inconsistent.warnings.some(x=>x.includes('서로 다릅니다')));
 
 for(const type of ['company','industry','macro','qualitative','mixed','sparse']){
@@ -92,7 +92,7 @@ assert.equal(badTable.ok,true);
 assert.equal(badTable.structureErrors[0].endLine,2);
 assert.equal(ri.selectFields(badTable,[]).body,'| A | B |\n| X | Y |');
 for(const key of ['references','issues','evidence']){
- const list=n=>parse(JSON.stringify({...valid,[key]:Array(n).fill({})}));
+ const list=n=>parse(JSON.stringify({...valid,[key]:Array(n).fill(key==='evidence'?{review_status:'needs_review'}:{})}));
  assert.equal(list(100).ok,true);
  const over=list(101);
  assert.equal(over.ok,false);
@@ -112,3 +112,37 @@ for(const [kind,max] of [['metrics',8],['bars',16]]){
  assert.ok(block(max+1).structureErrors[0].message.includes(String(max)));
 }
 console.log('PASS B04/B07/B12/B13 synthetic import boundaries');
+
+for(const review_status of [undefined,""," ","verified"]){
+ const rejected=parse(JSON.stringify({...valid,evidence:[{claim:"TEST",review_status}]}));
+ assert.equal(rejected.ok,false);
+ assert.match(rejected.errors.join(),/review_status/);
+}
+const dated={...valid,source:{written_date:"",data_date:"2030-01-01"},
+ article:{...valid.article,body:"Forecast 2040, 2040-01-02"},
+ references:[{citation:"TEST 2040, 2030-02-30"}],
+ evidence:[{...valid.evidence[0],period:"2030-01-01"}]};
+const dates=value=>parse(JSON.stringify(value)).warnings.filter(x=>x.includes("retrospective")).length;
+assert.equal(dates(dated),0);
+const laterDates={...dated,references:[{citation:"TEST 2030-01-02"}],evidence:[{...dated.evidence[0],locator:"2031-01-01"}]};
+assert.equal(dates(laterDates),2);
+assert.equal(dates({...laterDates,source:{data_date:""}}),0);
+const data=ri.reviewExport(parse(JSON.stringify({...laterDates,issues:[{severity:"info",category:"TEST"}]})));
+const record={ri:data,edition:"TEST",sourceSha:"a".repeat(64),items:ri.reviewItems(data),
+ rights:{scope:"full",web:true,names:true,pdf:true,thirdParty:true,original:true,approver:"TEST",date:"2030-01-01",note:"TEST"}};
+assert.equal(record.items[0].group,"check");
+assert.ok(ri.reviewBlock(record));
+for(const item of record.items)Object.assign(item,{decision:"resolved",owner:"TEST",note:"TEST",at:new Date().toISOString()});
+assert.equal(ri.reviewBlock(record),"");
+const draft=data.article;
+const file=x=>({name:"TEST",type:"application/pdf",arrayBuffer:async()=>new Uint8Array([x]).buffer});
+const reviewFile=JSON.stringify(await ri.makeBundle(record,"TEST",draft,[file(1)]));
+const restored=await ri.readBundle(reviewFile,"TEST",draft,[file(1)]);
+assert.equal(restored.stale,false);
+assert.equal(JSON.stringify(restored.bundle.record),JSON.stringify(record));
+for(const changed of [{...draft,body:"edited"},{...draft,research_author:"changed"}])
+ assert.equal((await ri.readBundle(reviewFile,"TEST",changed,[file(1)])).stale,true);
+assert.equal((await ri.readBundle(reviewFile,"TEST",draft,[file(2)])).stale,true);
+await assert.rejects(ri.readBundle(reviewFile,"COPY",draft,[file(1)]));
+await assert.rejects(ri.readBundle(reviewFile.replace("resolved","deferred"),"TEST",draft,[file(1)]));
+console.log("PASS RP-4H3 status, precise dates, private review roundtrip and invalidation");

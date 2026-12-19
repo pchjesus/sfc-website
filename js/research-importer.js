@@ -9,10 +9,11 @@
   const sourceKeys=["filename","type","written_date","data_date"];
   const evidenceKeys=["claim","locator","short_excerpt","value","unit","period","review_status"];
   const referenceKeys=["citation","locator"];
-  const issueKeys=["category","message","locator"];
+  const issueKeys=["category","message","locator","severity"];
   const version="0.1";
   const example={schema_version:version,kind:"research",source:{filename:"",type:"",written_date:"",data_date:""},article:Object.fromEntries(Object.keys(limits).map(k=>[k,""])),evidence:[],references:[],issues:[]};
   const presentationGuide=[
+    "written_date와 data_date는 정확한 YYYY-MM-DD가 없으면 빈 문자열로 두세요. 일자를 추정하지 마세요. issues의 severity와 category는 제안이며 사람만 판정합니다.",
     "JSON 최대 "+jsonLimit+", evidence/references/issues 각각 최대 "+MAX_RECORDS+"개.",
     "동의 확인 전 개인 실명·연락처·민감정보를 body/metadata/evidence/issues/references에 기본 포함하지 말고 팀/소속 또는 익명 표기를 사용하세요.",
     "웹 본문은 원문의 연구 질문, 방법, 근거, 결과, 한계에 맞춰 유연하게 구성하세요. 모든 보고서에 KPI/차트를 강제로 만들지 마세요.",
@@ -101,11 +102,19 @@
       else structureErrors.push(...root.SFC_RESEARCH_RICH.parse(article.body).diagnostics);
     }
     const evidence=records(raw.evidence,evidenceKeys,"evidence");
-    for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator)warnings.push("근거 "+(i+1)+": 주장 또는 원문 위치 확인 필요");if(v.review_status&&!["unverified","needs_review"].includes(v.review_status))errors.push("evidence["+i+"]: AI 결과는 검증 완료로 표시할 수 없습니다.");}
+    for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator)warnings.push("근거 "+(i+1)+": 주장 또는 원문 위치 확인 필요");if(!["unverified","needs_review"].includes(v.review_status))errors.push("evidence["+i+"]: review_status는 unverified 또는 needs_review만 허용합니다.");}
     for(const [i,v] of evidence.entries()){if(v.value&&(!v.unit||!v.period))warnings.push("근거 "+(i+1)+": 수치 단위 또는 기간 확인 필요");if(v.value&&/%$/.test(v.value.trim())&&v.unit&&!/^(%|퍼센트|percent)$/i.test(v.unit.trim()))warnings.push("근거 "+(i+1)+": 값과 단위 불일치 가능성");}
     const seen=new Map();for(const [i,v] of evidence.entries()){if(!v.claim||!v.locator||!v.period||!v.unit||!v.value)continue;const key=JSON.stringify([v.claim,v.locator,v.period,v.unit].map(x=>x.trim()));if(seen.has(key)&&seen.get(key)!==v.value.trim())warnings.push("근거 "+(i+1)+": 동일 주장·위치·기간·단위의 값이 서로 다릅니다.");else seen.set(key,v.value.trim());}
     const references=records(raw.references,referenceKeys,"references");
     for(const [i,v] of references.entries())if(!v.citation||!v.locator)warnings.push("참고자료 "+(i+1)+": 출처 또는 원문 위치 확인 필요");
+    if(realDate(source.data_date)){
+      for(const [kind,rows] of [["references",references],["evidence",evidence]]){
+        rows.forEach((row,i)=>{
+          const dates=Object.values(row).flatMap(v=>v.match(/(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)/g)||[]);
+          if(dates.some(d=>realDate(d)&&d>source.data_date))warnings.push(kind+"["+(i+1)+"] 사후 자료(retrospective) 가능성: 자료 기준일 이후 날짜를 대조하세요.");
+        });
+      }
+    }
     const issues=records(raw.issues,issueKeys,"issues");
     for(const k of ["excerpt","research_author","research_method","research_limitations"])if(!article[k]?.trim())warnings.push(k+" 확인 필요");
     if(Array.isArray(raw.evidence)&&!raw.evidence.length)warnings.push("원문 근거 목록이 없습니다.");if(Array.isArray(raw.references)&&!raw.references.length)warnings.push("참고문헌 목록이 없습니다.");
@@ -116,5 +125,65 @@
   }
   function selectFields(result,keys){if(!result?.ok)throw Error("유효한 검토 결과가 필요합니다.");return Object.fromEntries(Object.keys(limits).map(k=>[k,(k==="title"||k==="body"||keys.includes(k))?result.article[k]:""]));}
   function reviewExport(result){if(!result?.ok)throw Error("유효한 검토 결과가 필요합니다.");return {schema_version:version,kind:"research",source:result.source,article:result.article,evidence:result.evidence,references:result.references,issues:result.issues};}
-  root.SFC_RESEARCH_IMPORTER=Object.freeze({version,MAX_JSON,jsonLimit,prompt,promptFor,parse,selectFields,reviewExport});
+  // This separate, local format never enters RI 0.1 or the post payload.
+  function reviewItems(ri){
+    // IDs are scoped to the immutable RI input, independent of queue sorting.
+    return ["issues","evidence"].flatMap(kind=>(ri?.[kind]||[]).map((entry,index)=>({
+      id:kind+"-"+(index+1),group:"check",decision:"pending",owner:"",note:"",at:""
+    })));
+  }
+  const rightsKeys=["web","names","pdf","thirdParty"];
+  function reviewBlock(record){
+    const closed=v=>v.decision==="resolved"||(v.group==="info"&&v.decision==="deferred");
+    if(record.items.some(v=>!closed(v)||!v.owner.trim()||!v.note.trim()||!v.at))
+      return "미해결 차단·확인 항목이 있습니다. 담당과 근거 메모를 기록하세요. 참고만 유보할 수 있습니다.";
+    const r=record.rights;
+    if(!rightsKeys.every(k=>r[k]===true)||!["full","summary"].includes(r.scope)||!r.approver.trim()||!realDate(r.date)||!r.note.trim())
+      return "네 가지 권리 승인과 공개 범위·승인자·승인일·근거를 확인하세요.";
+    if(!record.edition.trim()||!r.original)return "원본 판본과 원문 대조 여부를 확인하세요.";
+    return "";
+  }
+  async function digest(data){
+    const bytes=typeof data==="string"?new TextEncoder().encode(data):data;
+    const hash=await crypto.subtle.digest("SHA-256",bytes);
+    return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  async function fingerprint(postId,draft,files){
+    const attachments=[];
+    for(const file of files){
+      if(file&&file.size>20*1024*1024)throw Error("첨부파일은 각 20MiB 이하만 가능합니다.");
+      attachments.push(file?[file.name,file.type,await digest(await file.arrayBuffer())]:null);
+    }
+    return digest(JSON.stringify([postId,draft,attachments]));
+  }
+  function validateRecord(record){
+    const fail=()=>{throw Error("비공개 검수 파일 형식 또는 항목이 올바르지 않습니다.");};
+    const strings=(o,keys,max)=>keys.every(k=>typeof o?.[k]==="string"&&o[k].length<=max);
+    if(!strings(record,["edition","sourceSha"],500)||record.sourceSha&&!/^[a-f\d]{64}$/i.test(record.sourceSha))fail();
+    const r=record.rights;
+    if(!strings(r,["scope","approver","date","note"],2000)||![...rightsKeys,"original"].every(k=>typeof r[k]==="boolean"))fail();
+    if(record.ri!==null&&!parse(JSON.stringify(record.ri)).ok)fail();
+    const expected=reviewItems(record.ri);
+    if(!Array.isArray(record.items)||record.items.length!==expected.length)fail();
+    record.items.forEach((v,i)=>{
+      if(!strings(v,["owner","note","at"],2000)||v.id!==expected[i].id||!["block","check","info"].includes(v.group)||
+        !["pending","resolved","deferred"].includes(v.decision)||v.at&&!Number.isFinite(Date.parse(v.at)))fail();
+    });
+  }
+  async function makeBundle(record,postId,draft,files,confirmed=false){
+    validateRecord(record);
+    const bundle={bundle_version:"1.0",postId,record,confirmed,fingerprint:await fingerprint(postId,draft,files)};
+    return {...bundle,checksum:await digest(JSON.stringify(bundle))};
+  }
+  async function readBundle(text,postId,draft,files){
+    if(text.length>4000000)throw Error("검수 파일 크기 초과");
+    let data;
+    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 확인하세요.");}
+    if(data?.bundle_version!=="1.0"||typeof data.confirmed!=="boolean"||data.postId!==postId)throw Error("검수 파일 버전이나 게시글이 다릅니다.");
+    const {checksum,...content}=data;
+    if(await digest(JSON.stringify(content))!==checksum)throw Error("검수 파일의 무결성을 확인하세요.");
+    validateRecord(data.record);
+    return {bundle:data,stale:data.fingerprint!==await fingerprint(postId,draft,files)};
+  }
+  root.SFC_RESEARCH_IMPORTER=Object.freeze({reviewItems,reviewBlock,makeBundle,readBundle,version,MAX_JSON,jsonLimit,prompt,promptFor,parse,selectFields,reviewExport});
 })(typeof window==="object"?window:globalThis);
