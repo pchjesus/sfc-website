@@ -1,5 +1,7 @@
 # SFC v3.0 — 출시 전 해결 과제 및 승인 게이트 (2026-12-19)
 
+**2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
+
 **2026-12-19 후속 출시 준비 통합:** [Boyacto 선별 통합·검수 기준](LAUNCH_READINESS_INTEGRATION_2026-12-19.md) 우선. 최신 RP-3 main `ae2db0e` 기반으로 People 공개 사진 등록/철회 UX·저장 충돌·파일 확인 기록, Studio TSV/서식/undo, 읽기 전용 공개 권한 감시 및 도메인 URL 일치 도구를 통합한다. 코드 후보와 CI/병합/배포 상태는 live HEAD에서 확인. 실제 photo_url migration/사진 공개, Auth 가입 차단·최초 관리자/MFA, DB/Storage 실권한 및 DNS 변경은 미실행·개별 승인. RP-4 원문/JSON/사용자 시안 수용 및 RP-5A/B/C·L0~L6 유지. 원본 PDF 한정 예외 외 실제 검수 자료 공개 금지.
 
 **2026-12-19 #51/#54 후속 실행 기준:** [RP-3 수정·RP-4 수용 인수인계](RP3_RP4_REVIEW_HANDOFF.md). #51 `a09b7ab` 문서 검수 및 CI SUCCESS, main `670d22c`에 병합; Antigravity의 RP-1/2 7/7 자동 검수 보고는 기록으로 수용하되 비공개 원문/JSON 전수 대조와 사용자 시각 수용은 PENDING. #54는 기준선·비강조 범용 기능 및 리뷰 보완 후보(명시적 기준선 문법, 하위 호환, 축·접근성·편집/저장 회귀); 실제 병합/배포·CI 상태는 live 확인. RP-4 4/4는 Antigravity 보고, 상세 실자료 증거/사용자 통합 시안 검수 대기. 다음 작업은 RP-4 수용 및 RP-5A/B/C 운영 준비(개별 승인), RP-6 발행 별도 승인. 이전 Antigravity 대기 지침은 이 사용자 승인 범위의 검수/수정/병합을 막지 않으며, 추가 개발·운영 변경을 자동 승인하지 않는다.
@@ -27,9 +29,9 @@
 | **L0 코드/보안 검토** | 현재 main 테스트, 전체 브라우저/모바일·키보드 회귀, 미해결 P0/P1 없음, 실제 권한/Storage 관련 독립 보안 리뷰 | **자동 CI PASS / 독립 보안검토 미확인** | [전체 CI](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) |
 | **L1 실제 배포 확인** | GitHub Pages build/deploy SHA 일치, 사용자 실제 root/7탭/Studio/Reader PDF 직접 열람·캐시·404 확인 | **Pages SUCCESS / 실기기 실제 접근 총검수 미완료** | [Pages run](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) 및 별도 현장 스모크 |
 | **L2 운영 주체·최종 주소·최소 복구** | GitHub/Supabase 운영 책임자, 관리자별 계정·MFA/회수·복구 담당, 백업/비공개 파일 정책, 현 Pages 또는 구매 도메인 결정 | **호스팅·백엔드 결정 완료 / 책임·주소·복구 계획 미완료** | [H0/H2](OWNERSHIP_AND_HANDOVER_ROADMAP.md) |
-| **L3 진짜 JWT/RLS/Storage** | 익명/비관리/관리자 토큰으로 조회·쓰기·삭제 차단, 예약·비공개 자료/파일 직접 URL, 공개 가입/세션 회수/복구·관리자 수 상한, 실제 PDF 정책 | **정책 읽기 전용 예비 확인 / 실 JWT NOT RUN** | RP-5A/C 승인 후 양성·음성 테스트 |
+| **L3 진짜 JWT/RLS/Storage** | 익명/비관리/관리자 토큰으로 조회·쓰기·삭제 차단, 예약·비공개 자료/파일 직접 URL, 공개 가입/세션 회수/복구·관리자 수 상한, 실제 PDF 정책 | **공개 가입 FAIL (#56), 실제 JWT NOT RUN** | RP-5A/C 승인 후 양성·음성 테스트 |
 | **L4 실보고서·권리 확인** | 최종 연구 PDF, 연구자/작성일/자료 기준일, 표·근거/개인정보, 웹 재게시·원본 PDF 재배포 동의 | **두 판본 비공개 수령 / 공개 권리 미확인** | 동일 연구 1건의 최종본·공개 범위 확인 |
-| **L5 AI 변환·편집 실검수** | PDF→외부 AI 프롬프트→RI 0.1 JSON→새 임시글, 숫자/단위/기간/인용/표·차트·원문 페이지 검증, Reader/모바일·수정/복구 | **#51 실제 자동 검수 보고 PASS / 최종 수용 대기** | [PDF→JSON 계획](RESEARCH_PIPELINE_NEXT_STEPS.md) |
+| **L5 AI 변환·편집 실검수** | PDF→외부 AI 프롬프트→RI 0.1 JSON→새 임시글, 숫자/단위/기간/인용/표·차트·원문 페이지 검증, Reader/모바일·수정/복구 | **#56 최신 실자료 RP-2 7/7·RP-4 4/4 PASS 보고 / 최종 수용 대기** | [PDF→JSON 계획](RESEARCH_PIPELINE_NEXT_STEPS.md) |
 | **L6 게시·공개 승인** | 학회 내용 검수 및 소유자 **별도 공식 발행 승인**, 최종 PDF만 공개 Storage 반영, 비로그인 Reader/PDF/공유/비공개취소, DEMO 표시 전환 | **NOT RUN** | 승인 기록 및 배포·실접속 결과 |
 
 > **정식 출시 정의:** L0~L6 중 필수 항목에 실제 검증 증거가 있고, 승인된 창립 전 선행 연구 사례를 원래 출처와 함께 발행해 익명 방문자가 웹아티클과 PDF를 정상 열람할 수 있는 상태. SFC 자체 연구 발행은 별도 이정표. `npm test`, 모의 브라우저 성공, Pages 빌드 성공만으로 L3~L6을 완료라 표기하지 않는다.

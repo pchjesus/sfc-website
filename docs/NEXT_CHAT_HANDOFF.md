@@ -1,5 +1,7 @@
 # SFC 홈페이지 — 다음 채팅 개발 인수인계 (2026-12-19)
 
+**2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
+
 **2026-12-19 후속 출시 준비 통합:** [Boyacto 선별 통합·검수 기준](LAUNCH_READINESS_INTEGRATION_2026-12-19.md) 우선. 최신 RP-3 main `ae2db0e` 기반으로 People 공개 사진 등록/철회 UX·저장 충돌·파일 확인 기록, Studio TSV/서식/undo, 읽기 전용 공개 권한 감시 및 도메인 URL 일치 도구를 통합한다. 코드 후보와 CI/병합/배포 상태는 live HEAD에서 확인. 실제 photo_url migration/사진 공개, Auth 가입 차단·최초 관리자/MFA, DB/Storage 실권한 및 DNS 변경은 미실행·개별 승인. RP-4 원문/JSON/사용자 시안 수용 및 RP-5A/B/C·L0~L6 유지. 원본 PDF 한정 예외 외 실제 검수 자료 공개 금지.
 
 **2026-12-19 #51/#54 후속 실행 기준:** [RP-3 수정·RP-4 수용 인수인계](RP3_RP4_REVIEW_HANDOFF.md). #51 `a09b7ab` 문서 검수 및 CI SUCCESS, main `670d22c`에 병합; Antigravity의 RP-1/2 7/7 자동 검수 보고는 기록으로 수용하되 비공개 원문/JSON 전수 대조와 사용자 시각 수용은 PENDING. #54는 기준선·비강조 범용 기능 및 리뷰 보완 후보(명시적 기준선 문법, 하위 호환, 축·접근성·편집/저장 회귀); 실제 병합/배포·CI 상태는 live 확인. RP-4 4/4는 Antigravity 보고, 상세 실자료 증거/사용자 통합 시안 검수 대기. 다음 작업은 RP-4 수용 및 RP-5A/B/C 운영 준비(개별 승인), RP-6 발행 별도 승인. 이전 Antigravity 대기 지침은 이 사용자 승인 범위의 검수/수정/병합을 막지 않으며, 추가 개발·운영 변경을 자동 승인하지 않는다.
@@ -36,8 +38,8 @@ SFC(Sangmyung Financial Club) 홈페이지 개발을 이어서 진행한다.
 
 **다음 개발 목표 — 출시 전 실제 준비 및 진단:**
 
-- **우선 A:** #51 실자료 자동 검수 보고/CI PASS; 실제 JSON 및 HTML 비공개 확보, 원문 대조·8 evidence/7 issues 처리·실제 수정/저장/재열기/undo/복구 및 사용자 검수 후 #51 별도 병합 승인. 원본 재분석/학술 평가 제외; RP-3 기준선·강조/비강조·신뢰구간 범용 후보 선택 → RP-4 통합 검수.
-- **우선 B (병행 가능):** [RP-5A/B](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md): 공개 가입 설정 확인/차단, 최초 관리자 초대·allowlist/MFA, main 보호 및 공개 파일 정책은 건별 승인. H0/PERF0 읽기 전용 전체 감사/실측은 별도 승인 후 진행.
+- **우선 A:** 사용자 추가 지시 대기. #56 감사 보고 반영 후 RP-4 비공개 시안·원문 대조 및 evidence/issues 처리 확인. #51/#54/#55 재개발 금지.
+- **우선 B (병행 가능):** 승인 후 RP-5A 공개 가입 차단·최초 관리자/MFA/보호/파일 정책, H0 잔여 확인 및 PERF0 상세 trace 확보 → PERF1 반응형 이미지 우선 → PERF2/3 제한적 조회·초기화 개선. 실제 운영 변경 별도 승인.
 - **우선 C:** RP-5C 실 JWT/RLS/Storage·파일 철회/복구 및 독립 보안 검토. 도메인 H1/H2-D는 확정/구매 승인 후 TXT 인증→Pages Custom domain→DNS→HTTPS→주소/redirect→회귀→검색 등록. 운영 쓰기·도메인·계정은 각각 별도 승인.
 - **마지막 v3.0:** 창립 전 선행 연구의 PDF 공개/웹 출판 허가 및 공식 홈페이지 콘텐츠 발행(창립 이후 SFC 자체 연구 실적과 구분), 익명 Reader·PDF 직접 접근/모바일/비공개 취소, DEMO 정리. 콘텐츠 발행 승인과 코드 merge/배포 승인은 완전히 분리. 출시 후 자료가 쌓이면 v3.1 Library, v3.2 편집 운영·파일 백업·다중 관리자, v3.3 실제 구성원 사진, v3.4 공유 링크/SEO/접근성 진행.
 - **RI 0.4:** 사이트 내부에서 바로 PDF AI 분석하는 기능은 아직 없음. 외부 AI+JSON 경로의 실제 정확도·비용·데이터 취급 결과를 본 뒤 필요할 때만 검토.
