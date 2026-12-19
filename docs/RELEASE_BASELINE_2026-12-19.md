@@ -1,5 +1,7 @@
 # SFC v3.0 출시 기준선 — 2026-12-19
 
+**2026-12-19 후속 결정:** 실제 동일 연구의 두 PDF 판본을 비공개로 수령했다. 첫 콘텐츠는 SFC 창립 전 스터디상생플러스 선행 연구 사례이며 SFC 자체 연구 실적과 구별한다. [RP-1~RP-6 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md)가 향후 변환·검수·공개 순서의 정본이다. v3.0은 L0~L6를 충족한 선행 연구 공개 및 홈페이지 정식 출시로 정의한다. 실제 자체 연구는 학회 활동 이후 별도 발행한다. 이 문서는 계획 승인만 의미하며 RP-1~RP-6 착수·운영 변경·공개 권리/발행 승인은 아직 아니다.
+
 > **이 문서와 [v3.x 로드맵](V3_ROADMAP.md)의 최신화 섹션이 현행 기준**이다. 날짜가 이전인 PR/커밋 상태, 예전의 '미착수' 표현 및 외부 호스팅 비교는 당시 의사결정 이력이며 최신 운영 상태를 대체하지 않는다.
 
 ## 1. 확정 운영 아키텍처 (사용자 결정, 2026-12-19)
@@ -24,10 +26,10 @@
 - `main` 확인 기준(이 문서 작업 전): **`f86b2ac3f913b7cccb95a7cac0e31d674bd5f94c`**, [병합 후 전체 QA](https://github.com/pchjesus/sfc-website/actions/runs/50438400077) SUCCESS 및 [GitHub Pages 빌드/배포](https://github.com/pchjesus/sfc-website/actions/runs/50438398969) SUCCESS, 동일 SHA. **문서만 변경하는 이번 PR의 새 SHA는 별도 확인**.
 - R0–R8 / Preflight 기반, Research Harness RH-A–RH-F 코드, NAV-0–NAV-10(내부 탭 580ms 매 재진입 페이드), [Studio B++ PR #45](https://github.com/pchjesus/sfc-website/pull/45) (표/그래프 방향, 분할 Reader, JSON 가져오기, 편집 보호), [People PR #47](https://github.com/pchjesus/sfc-website/pull/47)(약력/이미지 표시 보조 억제)까지 `main` 구현·모의 QA·Pages 배포 완료.
 - 해당 기능은 **v3.0 첫 공식 보고서 게시를 의미하지 않는다**. 실제 관리자 Auth/JWT/RLS/Storage CRUD, 비공개 파일 직접 접근, 저자·공개 허가, 원본 보고서 내용 대조, 실기기 사용성, 독립 보안 검토 및 첫 공식 콘텐츠 공개는 완료 증거가 없다.
-- 실제 GS건설 PDF를 **검수 후보로 언급한 이력**은 있으나, 파일 수령/가용성과 저작권·수치 대조 및 정식 발행 승인을 **현재 완료로 인정하지 않는다**. 원본이 다음 대화에서 제공되면 비공개로 확인한다.
+- 동일 선행 연구의 두 PDF 판본을 비공개로 수령하고 예비 구조 검토를 완료했다. 원문 재게시 권리, 정확한 변환·대조, 실제 Studio 검수 및 정식 발행 승인은 미완료. 다음 작업자는 원본을 비공개로 별도 제공받아야 할 수 있다.
 - 원형 [PR #44](https://github.com/pchjesus/sfc-website/pull/44)와 [Issue #35](https://github.com/pchjesus/sfc-website/issues/35)는 Studio B++로 통합되어 **중복 후속 정리 대상**. 원형 [PR #46](https://github.com/pchjesus/sfc-website/pull/46)은 #47로 대체·미병합 종료. 이력 변경은 배포 동작을 바꾸지 않는다.
 
-## 3. 첫 공식 보고서 출시 차단 기준 (v3.0 / L0–L6)
+## 3. 선행 연구 공개 및 정식 홈페이지 출시 차단 기준 (v3.0 / L0–L6)
 
 | 게이트 | 반드시 해야 하는 일 | 현재 판단 |
 |---|---|---|
@@ -44,10 +46,10 @@
 ## 4. 출시 전 최소 작업 순서 (다음 채팅 시작점)
 
 1. **R-Baseline 문서/중복 이슈 정리** — 이번 PR에서 문서만 최신화, 자동 QA·Pages 확인, #35/#44 중복 정리. 운영 DB/계정/호스팅 변경 없음.
-2. **RH-E 실자료 1건 + RI I-08** — 승인된 실제 보고서 PDF를 GitHub에 올리지 않고 외부 AI 프롬프트→RI JSON→신규 임시글로 변환. 수치·출처·표/그래프 원문 대조를 남긴다. 다른 유형 1건은 첫 자료의 정확도 검수 후 범용성 확인.
+2. **RP-1~RP-4 / RH-E + RI I-08** — 승인된 비공개 환경에서 동일 선행 연구의 원본→RI JSON→격리 Studio 신규 임시글→Reader 검수. 원문 충실도와 범용 표현 격차를 확인하고 필요한 코드만 별도 승인 후 개선. 다른 실제 유형은 첫 사례 이후 선택 검증.
 3. **H0 최소 소유권·환경 의존 감사 + PERF0 읽기 전용 실제 GitHub Pages 성능 측정** — 보고서 검수와 병렬 가능. Pages/Supabase 운영 고정; 재호스팅 불필요. 성능 수치가 실제로 나쁠 때만 PERF1 개선.
 4. **H2 최소 운영 정책 + L3 실환경 보안 게이트** — 승인된 관리자 개별 계정, RLS/Storage JWT 및 세션·복구, 비공개 미디어 수명·백업 최소 절차. 새 SQL/Storage/도메인 설정은 변경 내용별 별도 승인.
-5. **v3.0 First Publication** — 실제 보고서 콘텐츠 승인 후 PDF/Reader 익명 접근, 링크·모바일·예약/비공개 상태 및 DEMO 정리. 출시 뒤 v3.1~v3.4 증분 개발.
+5. **RP-6 / v3.0 Official Website Launch** — 선행 연구 콘텐츠 별도 승인 후 PDF/Reader 익명 접근, 링크·모바일·비공개 상태 및 DEMO 정리. SFC 자체 연구는 학회 활동 시작 이후 별도 발행; 출시 뒤 v3.1~v3.4 증분 개발.
 
 ## 5. 정식 출시 후 증분 로드맵
 
