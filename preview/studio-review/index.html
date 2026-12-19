@@ -906,10 +906,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <input type="hidden" id="personId"><label>성명<input id="personName" maxlength="100" required></label>
 <label>역할 / 직책<input id="personPosition" maxlength="130" placeholder="회장 / 리서치장 등"></label>
 <label>활동 기수 또는 임기<input id="personTerm" maxlength="80" placeholder="예: 2027 SPRING"></label>
-<label>소개<textarea id="personBio" rows="5" maxlength="2000"></textarea></label>
+<label>소개 및 약력<textarea id="personBio" rows="5" maxlength="2000" placeholder="역할 또는 자기소개 한 줄&#10;- 주요 연구 분야&#10;- 프로젝트 및 활동 이력"></textarea><span class="form-help">줄 시작에 '- ' 또는 '* '를 붙이면 People 카드에서 약력 목록으로 표시됩니다.</span></label>
 <label>표시 순서<input id="personOrder" type="number" value="0" min="0" max="9999"></label>
 <label class="studio-checkbox"><input id="personVisible" type="checkbox" checked> 홈페이지에 공개</label>
-<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·소개는 공개 동의를 받은 정보만 사용합니다. 사진과 회장 인사말은 별도 승인·필드 설계 후 추가합니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
+<details class="studio-inline-preview"><summary>공개 프로필 확인</summary><div id="personPreview" class="studio-preview-copy" aria-live="polite"></div></details><p class="editor-hint">실명·직책·약력은 당사자의 공개 동의를 받은 정보만 사용합니다. 사진은 별도 승인된 공개용 이미지 URL이 있을 때만 표시합니다. 일반 복사 동작을 줄일 수 있지만 원본 저장이나 캡처를 원천 차단할 수는 없습니다. 사진 컬럼·업로드 기능은 아직 활성화하지 않았습니다.</p><button type="submit" class="primary">인물 정보 저장 →</button></form>
 <div><span class="eyebrow">등록된 인물</span><p id="peopleSummary" class="studio-filter-summary" aria-live="polite">조회 전</p><div class="studio-list-filters"><label>이름 · 직책 · 기수 검색<input id="peopleSearch" type="search" placeholder="검색"></label><label>공개 상태<select id="peopleVisibility"><option value="">전체</option><option value="public">공개</option><option value="private">비공개</option></select></label></div><div id="peopleList" class="studio-manage-list"></div></div></div>
 </section>
 <section data-pane-view="sessions" class="studio-pane" hidden>
@@ -978,7 +978,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 (() => {
  const clone=v=>JSON.parse(JSON.stringify(v));
  const row=(id,title,status='draft')=>({id,title,status,kind:'notice',body:'Original body',excerpt:'',updated_at:'2026-01-01T00:00:00Z',deleted_at:null,scheduled_at:null});
- window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
+ window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
@@ -1040,6 +1040,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }
     if(m.readDelay&&table==='cms_site_settings')await new Promise(r=>setTimeout(r,m.readDelay));
     if(m.readFailTable===table)return {data:null,error:{message:'synthetic read failure'},count:null};
+    if(table==='cms_people'&&q.columns?.split(',').includes('photo_url')){
+      m.peoplePhotoReads++;
+      if(!m.peoplePhotoColumn)return {data:null,error:{code:'42703',message:'column cms_people.photo_url does not exist'},count:null};
+    }
     let data=table==='cms_admins'?(['admin','developer'].includes(m.mode)?m.admins:[]):table==='cms_developers'?(m.mode==='developer'?m.developers:[]):table==='cms_posts'?m.rows:table==='cms_site_settings'?m.settings:table==='cms_post_revisions'?m.history:table==='cms_sessions'?m.sessions:table==='cms_people'?m.people:[];
     data=data.filter(r=>q.filters.every(([k,v])=>{
       if(v&&typeof v==="object"&&Array.isArray(v.values))return v.values.includes(r[k]);
