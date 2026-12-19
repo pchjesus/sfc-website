@@ -270,6 +270,7 @@ try:
    page.keyboard.press('Shift+Tab')
   expect(opener).to_be_focused();page.keyboard.press('Enter');expect(dialog).to_be_visible()
   page.keyboard.press('Tab');expect(page.locator('#richType')).to_be_focused()
+  page.keyboard.press('Tab');expect(page.locator('#richLayout')).to_be_focused()
   for _ in range(5):page.keyboard.press('Tab')
   expect(page.locator('#richAddCol')).to_be_focused();page.keyboard.press('Enter');page.keyboard.press('Space');expect(heads).to_have_count(4)
   page.keyboard.press('Tab');expect(page.locator('#richRemoveCol')).to_be_focused()
@@ -298,6 +299,7 @@ try:
   page.keyboard.press('Enter');expect(dialog).to_be_visible();page.keyboard.press('Tab');expect(page.locator('#richType')).to_be_focused()
   page.locator('#richType').select_option('bars')
   page.keyboard.press('Tab');expect(page.locator('#richTitle')).to_be_focused();page.keyboard.type(CHART_TITLE)
+  page.keyboard.press('Tab');expect(page.locator('#richLayout')).to_be_focused()
   for _ in range(6):page.keyboard.press('Tab')
   expect(cell(0,0)).to_be_focused()
   for r,line in enumerate(SERIES):
