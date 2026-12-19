@@ -192,13 +192,16 @@
     const rows=[];let row=[],i=0,quoted=false;
     for(;;){
       let cell,next;
-      if(text[i]==='"'){
-        let j=i+1,value="",closed=false;
+      // A standalone ditto mark is a literal TSV cell, not an opener.
+      const ditto=delimiter==="\t"&&text[i]==='"'&&(i+1===text.length||text[i+1]==="\t"||text[i+1]==="\n");
+      if(text[i]==='"'&&!ditto){
+        let j=i+1,value="",closed=false,escaped=false;
         while(j<text.length){
-          if(text[j]==='"'){if(text[j+1]==='"'){value+='"';j+=2;continue;}closed=true;j++;break;}
+          if(text[j]==='"'){if(text[j+1]==='"'){value+='"';escaped=true;j+=2;continue;}closed=true;j++;break;}
           value+=text[j++];
         }
-        if(closed&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;quoted=true;}
+        const spreadsheetQuote=delimiter!=="\t"||escaped||value.includes("\n")||value.includes("\t");
+        if(closed&&spreadsheetQuote&&(j===text.length||text[j]==="\n"||text[j]===delimiter)){cell=value;next=j;quoted=true;}
       }
       if(cell===undefined){next=i;while(next<text.length&&text[next]!=="\n"&&text[next]!==delimiter)next++;cell=text.slice(i,next);}
       row.push(cell);
@@ -214,7 +217,14 @@
     let value=typeof text==="string"?text.replace(/\r\n?/g,"\n"):"";
     if(value.endsWith("\n"))value=value.slice(0,-1);
     if(!/[\t\n]/.test(value))return {format:"text",rows:[[value]]};
-    const tab=value.includes("\t"),rows=split(value,tab?"\t":"").rows,width=widest(rows);
+    const tab=value.includes("\t");
+    // Ambiguous standalone quote plus ragged physical rows could be a
+    // multiline spreadsheet cell. Reject rather than silently merge/flatten.
+    if(tab&&/(?:^|[\t\n])"(?=[\t\n]|$)/.test(value)){
+      const widths=value.split("\n").filter(line=>line.length).map(line=>line.split("\t").length);
+      if(widths.some(w=>w!==widths[0]))throw Error("따옴표와 줄바꿈이 섞여 표의 행을 안전하게 구분할 수 없습니다. 원본 범위를 확인하세요.");
+    }
+    const rows=split(value,tab?"\t":"").rows,width=widest(rows);
     for(const line of rows)while(line.length<width)line.push("");
     if(rows.length===1&&width===1&&!rows[0][0].includes("\n"))return {format:"text",rows};
     if(tab)return {format:"tsv",rows};
@@ -616,7 +626,8 @@
       const last=history[history.length-1];
       if(!last||typed&&!root.confirm("'"+last.label+"' 뒤에 입력한 내용도 함께 되돌아갑니다. 계속할까요?"))return;
       history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();propose(null);
-      if(model.type==="bars"){refValue.value=String(model.reference?.rawValue??model.reference?.value??"");refLabel.value=String(model.reference?.label??"");}
+      if(model.type==="table")layout.value=model.layout||"row";
+      else if(model.type==="bars"){layout.value=model.orientation||"horizontal";refValue.value=String(model.reference?.rawValue??model.reference?.value??"");refLabel.value=String(model.reference?.label??"");}
       drawGrid();describe();review();refocus();say("'"+last.label+"' 전으로 되돌렸습니다.");
     }
     function focusCell(row,col,edge){
@@ -666,7 +677,7 @@
       if(!input||!/[\t\r\n]/.test(raw))return;
       event.preventDefault();
       const row=Number(input.dataset.row),col=Number(input.dataset.col);let data;
-      try{data=parseClipboard(raw);}catch(error){say("붙여넣은 내용을 읽지 못해 아무것도 붙여넣지 않았습니다."+kept,true);return;}
+      try{data=parseClipboard(raw);}catch(error){say((error.message||"붙여넣은 내용을 읽지 못했습니다.")+" 아무것도 붙여넣지 않았습니다."+kept,true);return;}
       if(data.format==="text"){
         input.setRangeText(data.rows[0][0],input.selectionStart,input.selectionEnd,"end");
         input.dispatchEvent(new root.Event("input",{bubbles:true}));return;

@@ -46,6 +46,11 @@ same(editor.parseClipboard('A\tB\tC\n1\n\n'),{format:'tsv',rows:[['A','B','C'],[
 same(editor.parseClipboard('"TEST" unbalanced\nnext'),{format:'lines',rows:[['"TEST" unbalanced'],['next']]},'literal quote characters survive');
 same(editor.parseClipboard(null),{format:'text',rows:[['']]},'non-text clipboard');
 
+same(editor.parseClipboard('A\t"\tC\nB\t"\tD'),{format:'tsv',rows:[['A','"','C'],['B','"','D']]},'cross-row ditto marks cannot merge rows');
+same(editor.parseClipboard('A\t"\nB\t"'),{format:'tsv',rows:[['A','"'],['B','"']]},'last-column ditto marks remain literal');
+same(editor.parseClipboard('A\tB\n"TEST"\t1'),{format:'tsv',rows:[['A','B'],['"TEST"','1']]},'literal word quotes preserved');
+same(editor.parseClipboard('A\tB\n"said ""hi"""\t1'),{format:'tsv',rows:[['A','B'],['said "hi"','1']]},'spreadsheet escaped quotes still decode');
+assert.throws(()=>editor.parseClipboard('A\t"\nline\nB\t"'),/안전하게/,'ambiguous ragged quote input fails closed');
 const sheet=editor.parseClipboard('TEST\t2022\t2023\t2024\nA\t4.2\t5.1\t6.3\nB\t-1.5\t0.8\t2.4\nC\t3.0\t2.2\t-0.6').rows;
 const pasted=editor.paste(blankTable(),0,0,sheet);
 same([pasted.cols,pasted.rows,pasted.replaced,pasted.width,pasted.height],[2,2,0,4,4],'growth report');

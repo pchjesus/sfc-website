@@ -2,11 +2,11 @@
 (() => {
  const clone=v=>JSON.parse(JSON.stringify(v));
  const row=(id,title,status='draft')=>({id,title,status,kind:'notice',body:'Original body',excerpt:'',updated_at:'2026-01-01T00:00:00Z',deleted_at:null,scheduled_at:null});
- window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
+ window.mock={mode:'admin',delay:0,readDelay:0,conflict:false,fail:false,calls:[],uploads:[],uploadBlobs:[],removed:[],clients:[],loseInsertAck:false,rows:[row('a','Article A'),row('b','Article B')],settings:[],sessions:[],people:[],peoplePhotoColumn:true,peoplePhotoReads:0,history:[],admins:[{user_id:'test-user',email:'test@example.invalid',created_at:'2026-01-01T00:00:00Z'}],developers:[{user_id:'developer-test'}]};
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
-  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:"https://example.invalid/"+path}})})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
+  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:path.startsWith("people/")?(window.SFC_CMS_CONFIG?.url||url)+"/storage/v1/object/public/"+bucket+"/"+path:"https://example.invalid/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:m.removeFail?null:paths.map(name=>({name})),error:m.removeFail?{message:"simulated removal failure"}:null};}})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
    if(m.throwConnection)throw Error("synthetic connection failure");
    const q={table,op:'select',filters:[],payload:null,one:false};
    q.sorts=[];q.maxRows=null;q.rangeRows=null;q.orFilters=[];
@@ -36,16 +36,18 @@
      // version filters; the old mock incorrectly wrote everything to posts.
      if(['cms_site_settings','cms_people','cms_sessions'].includes(table)){
        const dest=table==='cms_site_settings'?m.settings:table==='cms_people'?m.people:m.sessions;
+       if(table==='cms_people'&&!m.peoplePhotoColumn&&q.payload&&'photo_url' in q.payload)return {data:null,error:{code:'PGRST204',message:"Could not find photo_url column"}};
        let saved;
        if(q.op==='insert'){
-         saved={id:'new-'+m.calls.length,...q.payload};dest.push(saved);
+         saved={id:'new-'+m.calls.length,...q.payload};if(table==='cms_people'&&m.peoplePhotoColumn&&!('photo_url' in saved))saved.photo_url=null;dest.push(saved);
        }else if(q.op==='upsert'){
          saved=dest.find(r=>r.key===q.payload.key);
          if(!saved){saved={...q.payload};dest.push(saved);}
-       }else saved=dest.find(r=>q.filters.every(([k,v])=>r[k]===v));
+       }else saved=dest.find(r=>q.filters.every(([k,v])=>r[k]===v||(table==='cms_people'&&k==='photo_url'&&v===null&&r[k]==null)));
        if(!saved)return {data:null,error:null};
        if(q.op==='delete'){dest.splice(dest.indexOf(saved),1);return {data:clone(saved),error:null};}
        Object.assign(saved,q.payload);
+       if(table==='cms_people'&&m.losePeopleAck){m.losePeopleAck=false;return {data:null,error:{message:'simulated uncertain acknowledgement'}};}
        return {data:clone(saved),error:null};
      }
      let saved;
