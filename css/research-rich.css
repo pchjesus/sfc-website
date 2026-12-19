@@ -101,3 +101,16 @@
  .sfc-rich-vertical-grid{grid-template-columns:repeat(var(--sfc-series-count),minmax(84px,1fr));min-width:max(100%,calc(var(--sfc-series-count) * 88px))}
  .sfc-rich-vertical-track{height:154px}
 }
+
+/* RP-3 optional chart cues: comparison reference line and muted non-significant/reference bars */
+.sfc-rich-ref-legend{margin:-12px 0 14px!important;font-size:11px!important;color:#526977!important;line-height:1.5!important;display:flex;align-items:center;gap:8px}
+.sfc-rich-ref-legend::before{content:"";display:inline-block;width:18px;border-top:2px dashed #9d5e49;flex:none}
+.sfc-rich-bar-ref{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-vertical-ref{position:absolute;left:0;right:0;height:0;border-top:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-bar.is-muted,.sfc-rich-vertical-bar.is-muted{background:#697b88}
+/* Keep numeric labels legible and align each track to a common comparison axis even when values wrap. */
+.sfc-rich-bars.has-reference .sfc-rich-vertical-grid{grid-template-rows:auto 184px auto auto}
+.sfc-rich-bars.has-reference .sfc-rich-vertical-item{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+.sfc-rich-bars.has-reference .sfc-rich-vertical-detail{grid-row:4}
+@media(max-width:600px){.sfc-rich-bars.has-reference .sfc-rich-vertical-grid{grid-template-rows:auto 154px auto auto}}
+

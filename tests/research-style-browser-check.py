@@ -4,7 +4,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
-import shutil
+import shutil, re
 
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
@@ -73,13 +73,59 @@ try:
    expect(page.locator('#previewBody .sfc-rich-vertical-scroll')).to_be_visible()
   page.locator('#previewBody .sfc-rich-vertical-label').first.click()
   expect(page.locator('#richLayout')).to_have_value('vertical')
+  page.locator('#richRefField summary').click()
+  page.locator('#richRefValue').fill('10.50')
+  page.locator('#richRefLabel').fill('가상 기준선')
+  page.locator('#richMutedList .component-muted-btn').first.click()
+  page.locator('#richGrid tbody input').first.fill('이름 변경')
+  page.locator('#richGrid tbody tr').nth(1).locator('input').nth(1).fill('00000000000000000000000000000000000000005.50')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_contain_text('이름 변경')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_have_attribute('aria-pressed','true')
+  expect(page.locator('#richPreview .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (10.50)')
+  expect(page.locator('#richPreview .sfc-rich-chart-note')).to_contain_text('비교 기준선 중')
+  expect(page.locator('#richPreview .sfc-rich-vertical-detail').first).to_contain_text('[비강조]')
+  assert page.locator('#richPreview .sfc-rich-vertical-ref').first.evaluate('(e)=>parseFloat(e.style.bottom)')==99.5
+  for width in [360,390,768,1440]:
+   page.set_viewport_size({'width':width,'height':900})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+   expect(page.locator('#richPreview .sfc-rich-ref-legend')).to_be_visible()
+   tracks=page.locator('#richPreview .sfc-rich-vertical-track').evaluate_all('(es)=>es.map(e=>e.getBoundingClientRect().top)')
+   assert max(tracks)-min(tracks)<1,(width,tracks)
+  label_colors=page.locator('#richPreview .sfc-rich-vertical-value').evaluate_all('(es)=>es.map(e=>getComputedStyle(e).color)')
+  assert len(set(label_colors))==1,label_colors
+  expect(page.locator('#richPreview .sfc-rich-vertical-ref')).to_have_count(2)
+  expect(page.locator('#richPreview .sfc-rich-vertical-bar.is-muted')).to_have_count(1)
   page.locator('#richLayout').select_option('horizontal')
+  expect(page.locator('#richPreview .sfc-rich-bar-ref')).to_have_count(2)
+  expect(page.locator('#richPreview .sfc-rich-bar.is-muted')).to_have_count(1)
   page.locator('#richApply').click()
   assert ':::bars-vertical' not in body.input_value(),'horizontal bars serialize in legacy syntax'
   assert ':::bars TEST · % · 2025' in body.input_value()
+  assert '::ref | 10.50 | 가상 기준선 | reference' in body.input_value()
+  assert '| muted' in body.input_value()
+  expect(page.locator('#previewBody .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (10.50)')
+  expect(page.locator('#previewBody .sfc-rich-bar.is-muted')).to_have_count(1)
+  # Reopen from the common Reader and confirm persisted optional cues.
+  page.locator('#previewBody .sfc-rich-bar-label').first.click()
+  expect(page.locator('#richRefValue')).to_have_value('10.50')
+  expect(page.locator('#richRefLabel')).to_have_value('가상 기준선')
+  expect(page.locator('#richMutedList .component-muted-btn').first).to_have_attribute('aria-pressed','true')
+  page.locator('#richApply').click()
+  assert '::ref | 10.50 | 가상 기준선 | reference' in body.input_value()
+  page.locator('#closePreview').click()
+  saved=body.input_value()
+  page.locator('#saveDraft').click()
+  expect(page.locator('#editorSavedAt')).to_have_text(re.compile('서버에 저장됨|자동 임시저장 완료'),timeout=10000)
+  assert page.evaluate('body=>mock.rows.some(r=>r.body===body)',saved)
+  page.locator('#newPost').click()
+  page.locator('.admin-post-item',has_text='TEST ONLY optional style').click()
+  expect(body).to_have_value(saved)
+  page.locator('#previewButton').click()
+  expect(page.locator('#previewBody .sfc-rich-ref-legend')).to_contain_text('가상 기준선 (10.50)')
+  expect(page.locator('#previewBody .sfc-rich-bar.is-muted')).to_have_count(1)
   assert not errors,errors
   assert not page.evaluate("mock.calls.some(c=>c.payload?.status==='published')")
   context.close();browser.close()
 finally:
  server.shutdown();server.server_close()
-print('PASS RH-C styles: reversible table/graph axes, exact values, Reader parity and 4 mobile/desktop widths')
+print('PASS RH-C styles + RP-3: reversible table/graph axes, ::ref line, muted bars, Reader parity and 4 widths')

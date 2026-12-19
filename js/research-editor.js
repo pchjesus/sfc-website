@@ -37,9 +37,16 @@
       wanted.forEach((line,row)=>line.forEach((value,col)=>{if(read[row][col]!==value.trim())throw cell(row,col,value,read[row][col]);}));
     }else if(series(type)){
       if(got.values.length!==block.values.length||got.title!==title.trim()||(type==="bars"&&(got.orientation||"horizontal")!==(block.orientation||"horizontal")))throw shape();
+      if(type==="bars"){
+        const wantRef=block.reference&&((block.reference.rawValue??block.reference.value)!==undefined||block.reference.label)?block.reference:null;
+        const gotRef=got.reference||null;
+        if(Boolean(wantRef)!==Boolean(gotRef))throw shape();
+        if(wantRef&&(gotRef.rawValue!==String(wantRef.rawValue??wantRef.value).trim()||gotRef.label!==String(wantRef.label||"").trim()))throw shape();
+      }
       block.values.forEach((entry,row)=>{
         const read=[got.values[row].label,type==="bars"?got.values[row].rawValue:got.values[row].value,got.values[row].detail];
         [entry.label,entry.rawValue??entry.value,entry.detail||""].forEach((value,col)=>{if(read[col]!==value.trim())throw cell(row,col,value,read[col]);});
+        if(type==="bars"&&Boolean(got.values[row].muted)!==Boolean(entry.muted))throw shape();
       });
     }else if(got.text!==block.text||title.trim()&&got.title!==title.trim())throw shape();
   }
@@ -58,10 +65,21 @@
       if(block.layout==="column")text=":::table-column\n"+text+"\n:::end";
     }else if(series(type)){
       if(!Array.isArray(block.values))throw Error("항목과 값이 필요합니다.");
-      const lines=block.values.map((v,row)=>{
+      const lines=[];
+      if(type==="bars"&&block.reference){
+        const rv=scalar(String(block.reference.rawValue??block.reference.value??""),"기준선 값").trim();
+        const rl=scalar(String(block.reference.label??""),"기준선 설명").trim();
+        if(rv||rl){
+          if(!rv||!rl)throw Error("기준선을 쓰려면 기준선 값(숫자)과 설명을 모두 입력하세요."+kept);
+          lines.push("::ref | "+escape(rv)+" | "+escape(rl)+" | reference");
+        }
+      }
+      block.values.forEach((v,row)=>{
         const cells=[v.label,v.rawValue??v.value,v.detail||""];
         cells.forEach((value,col)=>scalar(value,cellName(type,row,col)));
-        return cells.map(escape).join(" | ")+(cells[2].trim().endsWith("|")?" |":"");
+        const baseLine=cells.map(escape).join(" | ");
+        if(type==="bars"&&v.muted)lines.push(baseLine+" | muted");
+        else lines.push(baseLine+(cells[2].trim().endsWith("|")?" |":""));
       });
       if(type==="bars"&&![undefined,"horizontal","vertical"].includes(block.orientation))throw Error("그래프 방향이 올바르지 않습니다.");
       text=[":::"+(type==="bars"&&block.orientation==="vertical"?"bars-vertical":type)+(title?" "+title:""),...lines,":::end"].join("\n");
@@ -125,21 +143,40 @@
     :block.values.map(v=>[v.label||"",String(v.rawValue??v.value??""),v.detail||""]);
   const withMatrix=(block,matrix)=>block.type==="table"
     ?{...block,head:matrix[0],rows:matrix.slice(1)}
-    :{...block,values:matrix.map(([label,value,detail])=>({label,value,detail}))};
+    :{...block,values:matrix.map(([label,value,detail],i)=>{
+      const item={label,value,detail};
+      if(block.type==="bars"&&block.values?.[i]?.muted)item.muted=true;
+      return item;
+    })};
   function insertRow(block,at){
     const matrix=matrixOf(block),head=block.type==="table"?1:0,limit=rowLimit(block.type);
     if(matrix.length-head>=limit)throw Error(names[block.type]+"는 최대 "+limit+(head?"행":"개 항목")+"입니다. 더 늘리지 않았고"+kept);
-    matrix.splice(at+head,0,Array(matrix[0].length).fill(""));return withMatrix(block,matrix);
+    matrix.splice(at+head,0,Array(matrix[0].length).fill(""));
+    if(block.type==="bars"){
+      const nextValues=(block.values||[]).slice();nextValues.splice(at,0,{label:"",value:"",detail:""});
+      return withMatrix({...block,values:nextValues},matrix);
+    }
+    return withMatrix(block,matrix);
   }
   function removeRow(block,at){
     const matrix=matrixOf(block),head=block.type==="table"?1:0;
     if(matrix.length-head<=1)throw Error((head?"행":"항목")+"은 1개 이상 있어야 합니다."+kept);
-    matrix.splice(at+head,1);return withMatrix(block,matrix);
+    matrix.splice(at+head,1);
+    if(block.type==="bars"){
+      const nextValues=(block.values||[]).slice();nextValues.splice(at,1);
+      return withMatrix({...block,values:nextValues},matrix);
+    }
+    return withMatrix(block,matrix);
   }
   function moveRow(block,at,delta){
     const matrix=matrixOf(block),head=block.type==="table"?1:0,from=at+head,to=from+delta;
     if(to<head||to>=matrix.length)throw Error("더 옮길 자리가 없습니다."+kept);
-    [matrix[from],matrix[to]]=[matrix[to],matrix[from]];return withMatrix(block,matrix);
+    [matrix[from],matrix[to]]=[matrix[to],matrix[from]];
+    if(block.type==="bars"){
+      const nextValues=(block.values||[]).slice();[nextValues[at],nextValues[at+delta]]=[nextValues[at+delta],nextValues[at]];
+      return withMatrix({...block,values:nextValues},matrix);
+    }
+    return withMatrix(block,matrix);
   }
   function insertColumn(block,at){
     if(block.type!=="table")throw Error("열은 표에서만 늘릴 수 있습니다.");
@@ -296,6 +333,12 @@
     const [titleField,titleNote]=noted("제목 · 단위 · 기간",title,"richTitleNote");
     const layout=n("select");layout.id="richLayout";
     const layoutLabel=labelled("표시 방식",layout);layoutLabel.id="richLayoutField";
+    const refValue=n("input");refValue.id="richRefValue";refValue.placeholder="예: 100 (선택 · 숫자만)";refValue.autocomplete="off";
+    const refLabel=n("input");refLabel.id="richRefLabel";refLabel.maxLength=80;refLabel.placeholder="예: 기준치 또는 업계 평균 (선택)";refLabel.autocomplete="off";
+    const mutedList=n("div","component-muted-list");mutedList.id="richMutedList";
+    const refGrid=n("div","component-ref-field");refGrid.append(labelled("비교 기준선 값 (선택)",refValue),labelled("기준선 설명 (선택)",refLabel));
+    const refField=n("details","component-ref-details");refField.id="richRefField";refField.hidden=true;
+    refField.append(n("summary","","기준선 · 비유의(회색) 막대 옵션"),refGrid,mutedList);
     const text=n("textarea");text.id="richText";text.rows=6;
     const [textField,textNote]=noted("내용",text,"richTextNote");
     const rowAbove=action("richRowAbove","위에 추가",()=>addRow(false),"");
@@ -334,7 +377,7 @@
     const foot=n("div","component-editor-foot");foot.append(message,actions);
     const pick=n("div","component-editor-pick");pick.append(labelled("고칠 요소 또는 새 요소",existing),labelled("종류",type));
     const body=n("div","component-editor-body");
-    body.append(pick,titleField,layoutLabel,gridSection,textField,previewSection,
+    body.append(pick,titleField,layoutLabel,gridSection,refField,textField,previewSection,
       n("p","editor-hint","단위·기간·원문 위치는 제목이나 항목 설명에 적고 원문과 대조하세요. 결측값을 0으로 바꾸지 마세요. '본문에 적용'을 누르기 전에는 본문이 바뀌지 않고, 적용 전 입력은 저장되지 않습니다."));
     form.append(body,foot);
     const head=n("header","component-editor-head");head.append(heading,where);
@@ -350,10 +393,28 @@
     const clip=value=>{const v=value.trim();return v.length>22?v.slice(0,22)+"…":v;};
     function read(){
       const result={...model,title:title.value,text:text.value};
+      if(model.type==="bars"){
+        const rv=refValue.value.trim(),rl=refLabel.value.trim();
+        if(rv||rl)result.reference={rawValue:rv,value:rv,label:rl};
+        else delete result.reference;
+      }
       if(!gridded(model.type))return result;
-      return withMatrix(result,[...grid.querySelectorAll("tr")].map(row=>[...row.querySelectorAll("input")].map(e=>e.value)).filter(row=>row.length));
+      const rows=[...grid.querySelectorAll("tr")].filter(row=>row.querySelector("input"));
+      const next=withMatrix(result,rows.map(row=>[...row.querySelectorAll("input")].map(e=>e.value)));
+      if(model.type==="bars"){
+        const buttons=[...mutedList.querySelectorAll(".component-muted-btn")];
+        buttons.forEach((btn,i)=>{
+          if(!next.values[i])return;
+          if(btn.getAttribute("aria-pressed")==="true")next.values[i].muted=true;
+          else delete next.values[i].muted;
+        });
+      }
+      return next;
     }
-    const sign=block=>JSON.stringify([block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text,block.type==="table"?(block.layout||"row"):block.type==="bars"?(block.orientation||"horizontal"):""]);
+    const sign=block=>JSON.stringify([
+      block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text,
+      block.type==="table"?(block.layout||"row"):block.type==="bars"?[block.orientation||"horizontal",block.reference?.rawValue??"",block.reference?.label??"",block.values.map(v=>Boolean(v.muted))]:""
+    ]);
     const signature=()=>sign(read());
     const unapplied=()=>Boolean(model)&&signature()!==pristine;
     function say(value,warn=false){gridStatus.textContent=value;gridStatus.classList.toggle("is-warning",warn);}
@@ -362,11 +423,38 @@
       input.value=value;input.dataset.row=String(row);input.dataset.col=String(col);input.autocomplete="off";input.setAttribute("aria-label",caption);
       note.id="richNote-"+row+"-"+col;note.hidden=true;return [input,note];
     }
+    const mutedCaption=(label,index,muted)=>(index+1)+"번 "+(label?.trim()||"항목")+" · "+(muted?"회색":"기본");
+    function syncMutedLabels(block){
+      if(block.type!=="bars")return;
+      [...mutedList.querySelectorAll(".component-muted-btn")].forEach((btn,i)=>{
+        const entry=block.values[i];
+        if(entry)btn.textContent=mutedCaption(entry.label,i,Boolean(entry.muted));
+      });
+    }
+    function drawMutedList(){
+      mutedList.replaceChildren();
+      if(model?.type!=="bars")return;
+      mutedList.append(n("span","component-muted-heading","비유의·참고(회색) 막대 표시:"));
+      (model.values||[]).forEach((entry,index)=>{
+        const muted=Boolean(entry.muted);
+        const caption=mutedCaption(entry.label,index,muted);
+        const btn=n("button","component-muted-btn",caption);
+        btn.type="button";btn.setAttribute("aria-pressed",String(muted));
+        btn.addEventListener("click",()=>{
+          const next=btn.getAttribute("aria-pressed")!=="true";
+          btn.setAttribute("aria-pressed",String(next));
+          btn.textContent=mutedCaption(read().values[index]?.label,index,next);
+          if(model.values?.[index]){if(next)model.values[index].muted=true;else delete model.values[index].muted;}
+          typed=true;review();
+        });
+        mutedList.append(btn);
+      });
+    }
     function drawGrid(){
       drawing=true;grid.replaceChildren();drawing=false;
-      if(!gridded(model.type))return;
-      const tab=model.type==="table",matrix=matrixOf(model),table=n("table"),thead=n("thead"),tbody=n("tbody"),top=n("tr");
-      const captions=["항목",model.type==="bars"?"값 (숫자만 · 음수·소수 가능)":"값 (단위 포함 가능)","설명 · 단위 · 기간 · 원문 위치"];
+      if(!gridded(model.type)){mutedList.replaceChildren();return;}
+      const tab=model.type==="table",isBars=model.type==="bars",matrix=matrixOf(model),table=n("table"),thead=n("thead"),tbody=n("tbody"),top=n("tr");
+      const captions=["항목",isBars?"값 (숫자만 · 음수·소수 가능)":"값 (단위 포함 가능)","설명 · 단위 · 기간 · 원문 위치"];
       top.append(n("th","component-grid-corner",tab?"제목":"번호"));
       (tab?matrix[0]:captions).forEach((value,col)=>{
         const cell=n("th");cell.scope="col";
@@ -384,6 +472,7 @@
         tbody.append(row);
       });
       table.append(thead,tbody);grid.append(table);
+      drawMutedList();
     }
     function whereText(){
       if(range)return "본문 "+span(range)+"에 있는 "+(model.type===range.block.type
@@ -449,7 +538,7 @@
       if(failure)list.append(n("li","",failure));
       previewEmpty.append(n("p","",found.length?"아래 "+found.length+"곳을 채우거나 고치면 여기에 실제 모습이 보입니다.":"아직 그릴 수 없습니다."),list);
     }
-    function review(){const block=read(),found=problems(block);annotate(block,found);draw(block,found);}
+    function review(){const block=read(),found=problems(block);syncMutedLabels(block);annotate(block,found);draw(block,found);}
     function propose(value){offer=value;splitButton.hidden=!value;}
     function refocus(){
       const active=doc.activeElement;
@@ -461,6 +550,9 @@
       type.value=kind;title.value=model.title||"";text.value=model.text||"";message.textContent="";say("");
       titleField.hidden=tab||kind==="quote";textField.hidden=gridded(kind);gridSection.hidden=!gridded(kind);dialog.classList.toggle("is-split",!tab);
       layoutLabel.hidden=kind!=="table"&&kind!=="bars";
+      refField.hidden=kind!=="bars";
+      refValue.value=kind==="bars"?String(model.reference?.rawValue??model.reference?.value??""):"";
+      refLabel.value=kind==="bars"?String(model.reference?.label??""):"";
       layoutLabel.firstChild.textContent=kind==="table"?"표 강조 방향":"막대그래프 방향";
       layout.replaceChildren();
       if(kind==="table"||kind==="bars"){
@@ -524,6 +616,7 @@
       const last=history[history.length-1];
       if(!last||typed&&!root.confirm("'"+last.label+"' 뒤에 입력한 내용도 함께 되돌아갑니다. 계속할까요?"))return;
       history.pop();model={...last.block,title:title.value,text:text.value};cursor=last.cursor;typed=false;touched.clear();propose(null);
+      if(model.type==="bars"){refValue.value=String(model.reference?.rawValue??model.reference?.value??"");refLabel.value=String(model.reference?.label??"");}
       drawGrid();describe();review();refocus();say("'"+last.label+"' 전으로 되돌렸습니다.");
     }
     function focusCell(row,col,edge){
@@ -612,7 +705,7 @@
       if(reset){seen=null;known=[];}
       if(dialog.open)dialog.close();
       grid.replaceChildren();preview.replaceChildren();previewEmpty.replaceChildren();existing.replaceChildren();
-      text.value="";title.value="";message.textContent="";where.textContent="";say("");
+      text.value="";title.value="";refValue.value="";refLabel.value="";message.textContent="";where.textContent="";say("");
       if(!reset){if(restore)restore();else button.focus();onClose?.();}
     }
     function requestClose(){
@@ -693,6 +786,8 @@
         :titled(before.type)&&!titled(next.type)&&before.title.trim()
           ?names[next.type]+"에는 제목 칸이 없어 입력한 제목 「"+clip(before.title)+"」은 적용할 때 들어가지 않습니다. "+toward(names[next.type])+" 바꿀까요?"
           :"";
+      const losesCues=before.type==="bars"&&next.type!=="bars"&&(before.reference||before.values.some(v=>v.muted));
+      if(losesCues&&!root.confirm("다른 요소로 바꾸면 비교 기준선과 비강조 속성이 없어집니다. 계속할까요?")){type.value=model.type;return;}
       if(dirty&&question&&!root.confirm(question)){type.value=model.type;return;}
       if(range&&!carried&&next.type===range.block.type){load(range);return;}
       model=next;paint();

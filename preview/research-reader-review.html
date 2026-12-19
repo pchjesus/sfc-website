@@ -860,6 +860,19 @@ html{scroll-behavior:auto}
  .sfc-rich-vertical-track{height:154px}
 }
 
+/* RP-3 optional chart cues: comparison reference line and muted non-significant/reference bars */
+.sfc-rich-ref-legend{margin:-12px 0 14px!important;font-size:11px!important;color:#526977!important;line-height:1.5!important;display:flex;align-items:center;gap:8px}
+.sfc-rich-ref-legend::before{content:"";display:inline-block;width:18px;border-top:2px dashed #9d5e49;flex:none}
+.sfc-rich-bar-ref{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-vertical-ref{position:absolute;left:0;right:0;height:0;border-top:2px dashed #9d5e49;z-index:2;pointer-events:none}
+.sfc-rich-bar.is-muted,.sfc-rich-vertical-bar.is-muted{background:#697b88}
+/* Keep numeric labels legible and align each track to a common comparison axis even when values wrap. */
+.sfc-rich-bars.has-reference .sfc-rich-vertical-grid{grid-template-rows:auto 184px auto auto}
+.sfc-rich-bars.has-reference .sfc-rich-vertical-item{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+.sfc-rich-bars.has-reference .sfc-rich-vertical-detail{grid-row:4}
+@media(max-width:600px){.sfc-rich-bars.has-reference .sfc-rich-vertical-grid{grid-template-rows:auto 154px auto auto}}
+
+
 </style>
 <style>
 /* SFC v2.4 branch preview — editorial value story + stable curriculum filters.
@@ -1598,11 +1611,32 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
         }
         if(type==="metrics"||type==="bars"||type==="bars-vertical"){
           const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
-          const entries=rows.map(cells);
+          let reference=null,refError="";
+          const dataRows=[];
+          for(const row of rows){
+            const parts=cells(row);
+            // Four-column explicit marker cannot collide with any pre-RP-3 valid row.
+            const explicit=parts[0]==="::ref"&&parts.length===4&&parts[3]==="reference";
+            const legacy=parts.length>=2&&parts.length<=3&&parts[0]&&parts[1]&&(type==="metrics"||numeric(parts[1]));
+            const mutedRow=type!=="metrics"&&parts.length===4&&parts[0]&&numeric(parts[1])&&(parts[3]==="muted"||parts[3]==="");
+            const draftAlias=type!=="metrics"&&!legacy&&!mutedRow&&/^::ref(?:\s|$)/.test(row.trim());
+            if(explicit||draftAlias){
+              if(type==="metrics"){refError="기준선(::ref)은 막대그래프에서만 사용할 수 있습니다.";break;}
+              if(reference){refError="기준선(::ref)은 그래프당 1개만 지정할 수 있습니다.";break;}
+              const refParts=explicit?parts.slice(1,3):cells(row.trim().slice(5));
+              if(refParts.length!==2||!numeric(refParts[0])||!refParts[1]||refParts[1].length>80){
+                refError="기준선은 '::ref | 숫자 | 설명(80자 이하) | reference' 형식이어야 합니다.";break;
+              }
+              reference={value:Number(refParts[0]),rawValue:refParts[0],label:refParts[1]};
+            }else dataRows.push(row);
+          }
+          if(refError){invalid(original,refError);continue;}
+          const entries=dataRows.map(cells);
           if(entries.length===0||entries.length>limit){
             invalid(original,(type==="metrics"?"핵심 수치":"막대그래프")+"는 1~"+limit+"개 항목이 필요합니다. 원본 항목은 생략하지 않았습니다.");continue;
           }
-          if(entries.some(x=>x.length<2||x.length>3||!x[0]||!x[1])){
+          const maxCols=type==="metrics"?3:4;
+          if(entries.some(x=>x.length<2||x.length>maxCols||!x[0]||!x[1])){
             invalid(original,"수치/그래프 항목의 형식이 올바르지 않습니다. '항목 | 값 | 설명' 형식을 확인해 주세요.");continue;
           }
           if(type==="metrics"){
@@ -1612,9 +1646,17 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
             if(entries.some(x=>!numeric(x[1]))){
               invalid(original,"막대그래프 값은 단위가 없는 유한 숫자여야 합니다. 단위·기간·유의성은 제목이나 설명에 기록해 주세요.");continue;
             }
+            if(entries.some(x=>x.length===4&&x[3]!==""&&x[3]!=="muted")){
+              invalid(original,"막대그래프 4번째 항목은 비유의/참고 구분용 'muted'만 허용합니다.");continue;
+            }
             flush();
-            const graph={type:"bars",title,values:entries.map(x=>({label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""}))};
+            const graph={type:"bars",title,values:entries.map(x=>{
+              const item={label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""};
+              if(x[3]==="muted")item.muted=true;
+              return item;
+            })};
             if(type==="bars-vertical")graph.orientation="vertical";
+            if(reference)graph.reference=reference;
             blocks.push(graph);
           }
         }else{
@@ -1711,41 +1753,50 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
         }
       }else if(block.type==="bars"){
         const vertical=block.orientation==="vertical";
-        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":""));
+        const ref=block.reference||null;
+        const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":"")+(ref?" has-reference":""));
         if(block.title)add(figure,"figcaption","",block.title);
-        const max=Math.max(...block.values.map(x=>Math.abs(x.value)))||1;
+        if(ref)add(figure,"p","sfc-rich-ref-legend","점선 기준선: "+ref.label+" ("+ref.rawValue+")");
+        const max=Math.max(...block.values.map(x=>Math.abs(x.value)),ref?Math.abs(ref.value):0)||1;
+        const refPos=ref?(50+(ref.value/max)*49.5).toFixed(2)+"%":null;
         if(vertical){
           const scroller=add(figure,"div","sfc-rich-vertical-scroll");
           scroller.setAttribute("role","region");scroller.setAttribute("aria-label","세로 막대그래프");scroller.tabIndex=0;
           const columns=add(scroller,"div","sfc-rich-vertical-grid");
           columns.style.setProperty("--sfc-series-count",String(block.values.length));
           for(const item of block.values){
-            const col=add(columns,"div","sfc-rich-vertical-item");
+            const col=add(columns,"div","sfc-rich-vertical-item"+(item.muted?" is-muted":""));
+            if(item.muted)col.dataset.muted="true";
             add(col,"strong","sfc-rich-vertical-value",item.rawValue);
             const track=add(col,"div","sfc-rich-vertical-track");
             track.setAttribute("aria-hidden","true");
             add(track,"span","sfc-rich-vertical-zero");
-            const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive"));
+            if(refPos){const line=add(track,"span","sfc-rich-vertical-ref");line.style.bottom=refPos;}
+            const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
             bar.style.height=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
             add(col,"span","sfc-rich-vertical-label",item.label);
-            if(item.detail)add(col,"small","sfc-rich-vertical-detail",item.detail);
+            if(item.detail||item.muted)add(col,"small","sfc-rich-vertical-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
         }else{
           for(const item of block.values){
-            const row=add(figure,"div","sfc-rich-bar-row");
+            const row=add(figure,"div","sfc-rich-bar-row"+(item.muted?" is-muted":""));
+            if(item.muted)row.dataset.muted="true";
             add(row,"span","sfc-rich-bar-label",item.label);
             const track=add(row,"div","sfc-rich-bar-track");
             track.setAttribute("aria-hidden","true");
             add(track,"span","sfc-rich-bar-mid");
-            const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive"));
+            if(refPos){const line=add(track,"span","sfc-rich-bar-ref");line.style.left=refPos;}
+            const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
             bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
             add(row,"span","sfc-rich-bar-value",item.rawValue);
-            if(item.detail)add(row,"small","sfc-rich-bar-detail",item.detail);
+            if(item.detail||item.muted)add(row,"small","sfc-rich-bar-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
         }
-        add(figure,"p","sfc-rich-chart-note",vertical
-          ?"막대 높이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요."
-          :"막대 길이는 표시된 항목 중 절댓값이 가장 큰 값을 기준으로 비교합니다. 정확한 값은 각 행 오른쪽 숫자를 참조하세요.");
+        const hasMuted=block.values.some(x=>x.muted);
+        const scaleNote=ref?"표시된 항목과 비교 기준선 중 절댓값이 가장 큰 값":"표시된 항목 중 절댓값이 가장 큰 값";
+        add(figure,"p","sfc-rich-chart-note",(vertical?"막대 높이는 ":"막대 길이는 ")+scaleNote+"을 기준으로 비교합니다. "
+          +(vertical?"가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요.":"정확한 값은 각 행 오른쪽 숫자를 참조하세요.")
+          +(hasMuted?" 회색 막대는 작성자가 비강조한 항목입니다. 구체적인 의미는 항목 설명을 참조하세요.":""));
       }
     }
     return result;

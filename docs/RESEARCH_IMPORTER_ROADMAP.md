@@ -1,5 +1,7 @@
 # SFC Research Importer — AI 문서 분석·게시 초안 하네스
 
+**2026-12-19 #51/#54 후속 실행 기준:** [RP-3 수정·RP-4 수용 인수인계](RP3_RP4_REVIEW_HANDOFF.md). #51 `a09b7ab` 문서 검수 및 CI SUCCESS, main `670d22c`에 병합; Antigravity의 RP-1/2 7/7 자동 검수 보고는 기록으로 수용하되 비공개 원문/JSON 전수 대조와 사용자 시각 수용은 PENDING. #54는 기준선·비강조 범용 기능 및 리뷰 보완 후보(명시적 기준선 문법, 하위 호환, 축·접근성·편집/저장 회귀); 실제 병합/배포·CI 상태는 live 확인. RP-4 4/4는 Antigravity 보고, 상세 실자료 증거/사용자 통합 시안 검수 대기. 다음 작업은 RP-4 수용 및 RP-5A/B/C 운영 준비(개별 승인), RP-6 발행 별도 승인. 이전 Antigravity 대기 지침은 이 사용자 승인 범위의 검수/수정/병합을 막지 않으며, 추가 개발·운영 변경을 자동 승인하지 않는다.
+
 **2026-12-19 후속 RI 상태:** I-08은 Draft [#51](https://github.com/pchjesus/sfc-website/pull/51)에서 실제 PDF→RI 0.1→격리 Studio/Reader 자동 검수 통과 보고, 최종 원문 대조 및 저장·재열기·복구/사용자 검수 대기. 이전 NOT RUN은 당시 기록; I-09/RI 0.4는 미구현·별도 승인, 현재 출시 필수 아님. 17표/2막대/26 리치 요소 round-trip은 보고된 결과이며 원문 내용 정확성의 독립 증명 아님. [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md).
 
 **2026-12-19 최신 구현:** RI 0.1~0.3 외부 AI 프롬프트/JSON 파일·붙여넣기/검증/새 임시글 적용 및 Studio B++(PR #45) JSON 코드펜스 언래핑·표/막대 선택형 시각 표시까지 main 배포·모의 검증 완료. **I-08 실제 자동 검수 보고 PASS / 최종 원문 대조 및 수용 대기**, 직접 PDF API 연계 및 보안/비용 I-09는 RI 0.4 후보로 **미구현·미승인**. `schema_version=0.1`은 그대로 유지하며 `evidence/references/issues`의 **서버 영구 보존은 아직 보장하지 않는다**. 수치·원문 검증 없이 바로 공개 금지.

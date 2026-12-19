@@ -130,3 +130,32 @@ for(const wrong of [":::table-column\n| A | B |\n| --- | --- |\n| 1 | 2 | 3 |\n:
  assert.equal(out.blocks[0].text,wrong,"raw source is not lost");
 }
 console.log("PASS Research presentation: opt-in row/column table emphasis and signed vertical bars; legacy unchanged");
+
+const refMuted=":::bars-vertical TEST · KRW\n::ref 100 | 기준선 예시\n시나리오 A | 220 | 유의\n시나리오 B | -45 | 비유의 | muted\n:::end";
+const refParsed=rich.parse(refMuted);
+assert.equal(refParsed.ok,true,"reference line and muted bar parse");
+assert.equal(refParsed.blocks[0].reference.value,100);
+assert.equal(refParsed.blocks[0].reference.rawValue,"100");
+assert.equal(refParsed.blocks[0].reference.label,"기준선 예시");
+assert.equal(refParsed.blocks[0].values[0].muted,undefined);
+assert.equal(refParsed.blocks[0].values[1].muted,true);
+for(const badRef of [
+ ":::bars TEST\n::ref NaN | 오류\nA | 1\n:::end",
+ ":::bars TEST\n::ref 10 | 첫번째\n::ref 20 | 중복\nA | 1\n:::end",
+ ":::metrics TEST\n::ref | 10 | 메트릭불가 | reference\nA | 1\n:::end",
+ ":::bars TEST\nA | 1 | 설명 | unknown\n:::end"
+]){
+ const out=rich.parse(badRef);
+ assert.equal(out.ok,false,"invalid ::ref or 4th column fails closed");
+ assert.equal(out.blocks[0].text,badRef,"raw source preserved on error");
+}
+console.log("PASS RP-3: optional ::ref reference line and muted bar parsing with fail-closed validation");
+
+// Explicit marker is disjoint from every legacy-valid two/three-column row.
+for(const legacy of [":::bars TEST\n::ref | 10 | 설명\n:::end",":::bars TEST\n::ref 10 | 20\n:::end",":::metrics TEST\n::ref 10 | 기존 값\n:::end"]){
+ const out=rich.parse(legacy);assert.equal(out.ok,true);assert.equal(out.blocks[0].reference,undefined);assert.ok(out.blocks[0].values[0].label.startsWith("::ref"));
+}
+const explicit=rich.parse(":::bars TEST\n::ref | -200 | 123 | reference\n::ref | 10 | 설명 | muted\n:::end");
+assert.equal(explicit.ok,true);assert.equal(explicit.blocks[0].reference.value,-200);assert.equal(explicit.blocks[0].reference.label,"123");assert.equal(explicit.blocks[0].values[0].label,"::ref");assert.equal(explicit.blocks[0].values[0].muted,true);
+assert.equal(rich.parse(":::bars TEST\n::ref | 1 | A | reference\n::ref 2 | B\nX | 1\n:::end").ok,false);
+console.log("PASS RP-3 legacy reserved labels, explicit disambiguation and signed reference");
