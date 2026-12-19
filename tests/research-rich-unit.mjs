@@ -122,7 +122,7 @@ const verticalParsed=rich.parse(verticalChart);
 assert.equal(verticalParsed.ok,true);
 assert.equal(verticalParsed.blocks[0].type,"bars");
 assert.equal(verticalParsed.blocks[0].orientation,"vertical");
-assert.deepEqual(verticalParsed.blocks[0].values.map(x=>x.rawValue),["+4.20","-3.500"]);
+assert.deepEqual(JSON.parse(JSON.stringify(verticalParsed.blocks[0].values.map(x=>x.rawValue))),["+4.20","-3.500"]);
 assert.equal(rich.parse(":::bars TEST\nA | 1\n:::end").blocks[0].orientation,undefined,"legacy bars orientation unchanged");
 for(const wrong of [":::table-column\n| A | B |\n| --- | --- |\n| 1 | 2 | 3 |\n:::end",":::table-column\nnot a table\n:::end",":::bars-vertical TEST\nA | NaN\n:::end"]){
  const out=rich.parse(wrong);assert.equal(out.ok,false,"invalid style block fails closed");
