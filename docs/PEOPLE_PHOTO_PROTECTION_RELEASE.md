@@ -1,5 +1,7 @@
 # People 프로필·이미지 보호 (2026-12-19)
 
+**2026-12-19 후속 읽기 전용 확인:** 운영 cms_people의 photo_url 컬럼 없음, 인물 및 sfc-media 파일 0건. Public 버킷에 올린 사진의 직접 URL은 게시물 표시를 꺼도 자동 철회되지 않는다. [RP-5A/C](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 파일 정책·실제 권한 시험과 초상권 동의 후 별도 승인으로 업로드/마이그레이션. #47은 표시/복사 억제 UI만 완료이며 실제 사진 공개·DRM은 아님.
+
 ## 범위와 실제 의미
 - **2026-12-19 배포 완료:** Antigravity의 원형 [PR #46](https://github.com/pchjesus/sfc-website/pull/46) (`015bd77`)을 최신 Studio B++ 운영 코드에 맞춰 [후속 PR #47](https://github.com/pchjesus/sfc-website/pull/47)로 수정·main 병합·QA·Pages 배포. 원형 #46은 중복 병합 없이 종료. 실사진 SQL/Storage 데이터/업로드 UI는 **미활성**.
 - 공개 People 카드: 사진이 없으면 기존 깔끔한 **텍스트 프로필**. 소개는 본문 문단, `- ` / `* ` / `• `로 시작하는 줄은 읽기 쉬운 별도 **약력 목록**으로 렌더링.

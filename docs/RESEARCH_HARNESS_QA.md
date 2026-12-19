@@ -1,5 +1,7 @@
 # Research Publishing Harness — execution and QA
 
+**2026-12-19 current handoff:** historical RH-A–F execution log; deployed code plus Studio B++ #45 is complete. Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) records actual-report isolated RP-1/2 tests and both synthetic CI workflows PASS; independent original/JSON comparison, edit/reopen/undo/recovery and owner visual acceptance remain pending. See [RP-1–6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) and [RP-5](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md). Do not rerun the completed harness development; no live authorization or publication claimed.
+
 2026-12-03 KST. Feature-only development; no main merge, Pages deployment,
 production database/account/Storage changes or real-report publication authorized.
 User supplied an RH-A–RH-F execution instruction. This supersedes historical

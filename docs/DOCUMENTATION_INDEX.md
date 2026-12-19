@@ -1,0 +1,36 @@
+# SFC 문서 탐색 지도 — 2026-12-19
+
+**정본 우선순위:** 실제 main/PR HEAD·Actions → 최신 출시 기준선과 실행 명세 → 분야별 가이드 → 당시 설계/QA 이력. 날짜가 오래된 "미착수"/"다음 작업"/"NOT RUN"은 당시 기록이며 현재 상태를 대체하지 않는다. 현재 작업은 문서 동기화만. 사용자는 Antigravity에서 #51과 후속 개발을 진행하고, 다른 작업자는 새 요청 전 임의 구현·#51 병합·운영 변경을 하지 않는다.
+
+## 1. 새 작업자가 먼저 읽을 문서
+
+| 문서 | 용도 |
+|---|---|
+| [AGENTS.md](../AGENTS.md) | 에이전트 작업 규칙·승인 경계 |
+| [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md) | 최신 작업 조정·인수인계 |
+| [RELEASE_BASELINE_2026-12-19.md](RELEASE_BASELINE_2026-12-19.md) | 운영 구조 및 출시 기준선 |
+| [CURRENT_BASELINE.md](CURRENT_BASELINE.md) | 구현·검증 증거 |
+| [V3_ROADMAP.md](V3_ROADMAP.md) | v3.0~3.4 통합 방향 |
+| [PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) | RP-1~6 실행/수용 기준, 승인 원본 고정 링크 |
+| [RP5_SECURITY_AND_DOMAIN_RUNBOOK.md](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) | RP-5A/B/C, 도메인 D0~D7, 실환경 검증 |
+| [V3_RELEASE_PREPARATION.md](V3_RELEASE_PREPARATION.md) | L0~L6 출시 차단 게이트 |
+| [CODEX_QA.md](CODEX_QA.md) | 검증·독립 리뷰 규칙 및 이력 |
+
+## 2. 분야별 참고
+
+| 분야 | 문서 |
+|---|---|
+| 연구/Importer | [파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md), [RI](RESEARCH_IMPORTER_ROADMAP.md), [RH 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md), [RH 세부 설계](RESEARCH_HARNESS_V3_PLAN.md), [RH QA](RESEARCH_HARNESS_QA.md) |
+| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [B+ QA](RH_C_BPLUS_QA.md) |
+| 운영 보안 | [계정 생명주기](ADMIN_ACCOUNT_LIFECYCLE.md), [개발자 접근](DEVELOPER_ACCESS_AND_STUDIO_GUIDE.md), [D0~4 QA](DEVELOPER_D0_D4_QA.md), [R4 운영 설계](R4_OPERATIONS_DESIGN.md), [독립 감사](V3_FULL_AUDIT.md) |
+| 인수인계/성능 | [H0~4](OWNERSHIP_AND_HANDOVER_ROADMAP.md), [PERF0~4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) |
+| 공개 UI | [NAV](NAV_DISCOVERY_ROADMAP.md), [People 사진](PEOPLE_PHOTO_PROTECTION_RELEASE.md) |
+| 선행 개발 이력 | [R0~8](V3_READINESS_PLAN.md), [P0~4](V3.0_PREPARATION_PLAN.md), [P1 QA](V3.0_P1_QA.md), [Preflight](V3.0_PREFLIGHT.md) |
+
+## 3. 현재 상태 요약 (문서 정리 시작 시점)
+
+- main `c131e9401c3d7b4cbfce4bd87601f7cf429a4672`, PR #52 병합, Pages SUCCESS; main QA는 확인 시 진행 중. 전 기준 `bb4a7ae` CI/Pages SUCCESS.
+- [Draft PR #51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc`, 두 CI SUCCESS. 실제 RI JSON/HTML과 원문 전수 대조·저장/재열기/undo/복구 및 사용자 검수는 최종 수용 대기. #51의 새 변경은 다음 작업자가 실제 HEAD로 확인.
+- GitHub Pages + Supabase 확정, Cloudflare 이전 제외. 운영 정책 읽기 전용 예비 관측과 실제 JWT/권한/복구 검증은 구별. RP-3~6 본 실행, 도메인 설정, 공개 발행 미완료.
+- 예전 디자인 시안·모션·Readiness A~G QA·v2.x 보고서 등의 날짜와 당시 증거는 수정하지 않는다. 역사적 기록은 새 기준으로 소급 PASS 처리하지 않는다.
+- 승인된 첫 PDF만 별도 공개 reference 브랜치 예외, 변환 JSON/비공개 검수 자료는 계속 비공개. 원본 공개 참고와 홈페이지 공식 발행은 별개.

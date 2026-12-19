@@ -1,6 +1,8 @@
 # SFC Research Importer — AI 문서 분석·게시 초안 하네스
 
-**2026-12-19 최신 구현:** RI 0.1~0.3 외부 AI 프롬프트/JSON 파일·붙여넣기/검증/새 임시글 적용 및 Studio B++(PR #45) JSON 코드펜스 언래핑·표/막대 선택형 시각 표시까지 main 배포·모의 검증 완료. **실제 PDF 수치/인용/페이지·저자 해석 대조 I-08은 NOT RUN**, 직접 PDF API 연계 및 보안/비용 I-09는 RI 0.4 후보로 **미구현·미승인**. `schema_version=0.1`은 그대로 유지하며 `evidence/references/issues`의 **서버 영구 보존은 아직 보장하지 않는다**. 수치·원문 검증 없이 바로 공개 금지.
+**2026-12-19 후속 RI 상태:** I-08은 Draft [#51](https://github.com/pchjesus/sfc-website/pull/51)에서 실제 PDF→RI 0.1→격리 Studio/Reader 자동 검수 통과 보고, 최종 원문 대조 및 저장·재열기·복구/사용자 검수 대기. 이전 NOT RUN은 당시 기록; I-09/RI 0.4는 미구현·별도 승인, 현재 출시 필수 아님. 17표/2막대/26 리치 요소 round-trip은 보고된 결과이며 원문 내용 정확성의 독립 증명 아님. [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md).
+
+**2026-12-19 최신 구현:** RI 0.1~0.3 외부 AI 프롬프트/JSON 파일·붙여넣기/검증/새 임시글 적용 및 Studio B++(PR #45) JSON 코드펜스 언래핑·표/막대 선택형 시각 표시까지 main 배포·모의 검증 완료. **I-08 실제 자동 검수 보고 PASS / 최종 원문 대조 및 수용 대기**, 직접 PDF API 연계 및 보안/비용 I-09는 RI 0.4 후보로 **미구현·미승인**. `schema_version=0.1`은 그대로 유지하며 `evidence/references/issues`의 **서버 영구 보존은 아직 보장하지 않는다**. 수치·원문 검증 없이 바로 공개 금지.
 
 **고정 아키텍처:** GitHub Pages는 작성·읽기 프런트엔드, Supabase PostgreSQL은 원고·메타데이터, Storage는 승인된 공개 PDF/사진, Auth는 운영자 계정. AI 분석 과정은 현재 웹사이트 밖에서 사용자가 직접 수행하므로 AI API 키를 GitHub Pages에 넣지 않는다. [운영 기준선](RELEASE_BASELINE_2026-12-19.md) · [실제 보고서 검수 계획](RESEARCH_PIPELINE_NEXT_STEPS.md).
 

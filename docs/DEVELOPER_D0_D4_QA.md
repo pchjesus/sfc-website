@@ -1,5 +1,7 @@
 # D0–D4 — Developer Access candidate
 
+**2026-12-19 status note:** this is historical D0–D3.1 evidence, not current live role activation. [RP-5A/C](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) records zero Auth/admin accounts at the read-only observation, signup setting unverified independently, and live JWT/revocation tests NOT RUN. D4 remains deferred; no candidate migration or account change authorized.
+
 Status (2026-11-27): D0–D3.1 source merged as PR #13, a50a0f38; SQL candidate is NOT applied. D4 actual activation deferred by owner. 82 mock browser scenarios PASS; no real account created. See CURRENT_BASELINE.md for exact runs.
 
 ## Architecture
