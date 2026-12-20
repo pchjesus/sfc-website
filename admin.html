@@ -284,6 +284,15 @@
   <small>첨부파일 자체와 Auth 계정은 백업에 포함되지 않습니다. SHA-256은 변경 감지용이며 전자서명이 아닙니다.</small>
   <details class="studio-inline-preview"><summary>백업 파일 검사 (이 기기에서만)</summary><p>운영 데이터 복원·업로드 기능이 아닙니다. 파일은 서버로 전송되지 않습니다.</p><label>백업 JSON 선택<input id="inspectBackupFile" type="file" accept=".json,application/json"></label><button id="inspectBackup" type="button" class="secondary">구조·체크섬 검사</button><div id="backupInspection" class="cms-richtext" role="status"></div></details>
 </div>
+<section class="studio-backup" id="capacityGuide" aria-labelledby="capacityGuideTitle"><span class="eyebrow">DATA / CAPACITY</span>
+  <h3 id="capacityGuideTitle">Storage &amp; database.</h3>
+  <p>무료 플랜 기준 DB 500 MB(프로젝트당), 파일 Storage 1 GB(조직 사용량 기준)는 별도입니다. 보고서 PDF·사진은 파일 Storage, 웹 원고·수정 이력은 DB를 사용합니다.</p>
+  <p><strong>매 학기 말 또는 분기마다 사용량을 점검하세요.</strong> 내부 권고 기준은 70%에서 확인, 85%에서 백업·정리 계획 수립, 95%에서 긴급 점검입니다. 공식 제한이나 자동 삭제 기준이 아닙니다.</p>
+  <p>오래된 공개 연구는 학회 기록이므로 우선 보존하세요. 사용하지 않는 초안·중복 수정 이력·휴지통·참조 없는 파일부터 검토하고, 필요 시 원본과 검수 기록을 보호된 곳에 백업한 뒤 담당자의 승인으로 정리합니다.</p>
+  <p>글을 휴지통에 넣거나 비공개로 전환해도 DB 공간이 바로 줄거나 공개 PDF URL이 철회되는 것은 아닙니다. 영구 삭제 및 파일 삭제 전 백업·참조·공개 링크를 확인하세요.</p>
+  <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer">Supabase 실제 사용량 확인 ↗</a>
+  <small>현재 Studio는 실시간 용량을 자동 조회하지 않습니다. 위 대시보드에는 프로젝트 관리 권한이 필요하며, 요금제·조직 합계·기간 평균 및 디스크 사용량도 함께 확인해야 합니다. 자동 삭제나 요금제 변경은 하지 않습니다.</small>
+</section>
 </section>
 <section data-pane-view="developer" class="studio-pane" hidden>
 <div class="studio-section-bar"><div><span class="eyebrow">DEVELOPMENT / MAINTENANCE</span><h2>Developer desk.</h2></div><button type="button" id="devRefresh" class="secondary">진단 새로고침 ↻</button></div>

@@ -53,6 +53,34 @@ with sync_playwright() as p:
         expect(page.locator("#activities")).to_be_visible()
         expect(page.locator('#navLinks button[data-page="activities"]')).to_have_attribute("aria-current","page")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), width
+        # Every public route, including short pages and the Reader, uses
+        # document scroll position, not a route-specific allowlist.
+        progress_ok = """() => {
+          const root=document.scrollingElement, bar=document.getElementById('readingProgress');
+          const max=Math.max(0,root.scrollHeight-root.clientHeight);
+          const expected=max>1?Math.max(0,Math.min(1,root.scrollTop/max)):0;
+          const actual=new DOMMatrix(getComputedStyle(bar).transform).a;
+          return bar.hidden===(max<=1)&&Math.abs(actual-expected)<0.012;
+        }"""
+        for route in ["home","about","research","activities","people","recruitment","updates","reader-demo-0"]:
+            page.evaluate("(route)=>navigate(route)",route)
+            page.wait_for_function("route=>document.querySelector('.view.active')?.id===(route==='reader-demo-0'?'post':route)",arg=route)
+            page.wait_for_function(progress_ok)
+            # Scroll the real document; if it fits, the progress line stays hidden.
+            for fraction in [0,0.5,1]:
+                page.evaluate("f=>window.scrollTo({top:(document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight)*f,behavior:'instant'})",fraction)
+                page.wait_for_function(progress_ok)
+            page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+            page.wait_for_function(progress_ok)
+        # Changing content height without scroll must refresh the fraction.
+        page.evaluate("navigate('home')")
+        page.wait_for_function("document.querySelector('#home').classList.contains('active')")
+        page.evaluate("window.scrollTo({top:document.scrollingElement.scrollHeight/2,behavior:'instant'})")
+        page.wait_for_function(progress_ok)
+        page.evaluate("()=>{const e=document.createElement('div');e.id='progressTestSpacer';e.style.height='1600px';document.querySelector('#home').append(e)}")
+        page.wait_for_function(progress_ok)
+        page.evaluate("document.getElementById('progressTestSpacer').remove()")
+        page.wait_for_function(progress_ok)
         assert not errors, (width, errors)
         print(f"PASS NAV: links, bilingual navigation, mobile drawer, viewport {width}px")
         context.close()

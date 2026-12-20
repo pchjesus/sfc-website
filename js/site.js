@@ -116,6 +116,7 @@ function renderRoute(){
   // Returning to a list retains its search/filter state and reading position.
   const saved=scrollMemory.get(route)||0;
   window.scrollTo({top:saved,left:0,behavior:"instant"});
+  updateReadingProgress();
   requestAnimationFrame(()=>{
     if(sequence!==routeRevision)return;
     window.scrollTo({top:saved,left:0,behavior:"instant"});
@@ -138,14 +139,25 @@ document.addEventListener("click",event=>{
 });
 function updateReadingProgress(){
   const el=$("readingProgress");if(!el)return;
-  const show=["research","activities","detail","post","updates"].some(x=>document.getElementById(x)?.classList.contains("active"));
-  const max=document.documentElement.scrollHeight-innerHeight;
-  el.hidden=!show||max<100;
-  el.style.transform="scaleX("+Math.max(0,Math.min(1,max>0?scrollY/max:0))+")";
+  // All public views share the same document scroller, including Reader.
+  const root=document.scrollingElement||document.documentElement;
+  const max=Math.max(0,root.scrollHeight-root.clientHeight);
+  el.hidden=max<=1;
+  el.style.transform="scaleX("+Math.max(0,Math.min(1,max>1?root.scrollTop/max:0))+")";
 }
 let readingFrame=0;
-window.addEventListener("scroll",()=>{if(!readingFrame)readingFrame=requestAnimationFrame(()=>{readingFrame=0;updateReadingProgress();});},{passive:true});
-window.addEventListener("resize",updateReadingProgress,{passive:true});
+function queueReadingProgress(){
+  if(!readingFrame)readingFrame=requestAnimationFrame(()=>{readingFrame=0;updateReadingProgress();});
+}
+window.addEventListener("scroll",queueReadingProgress,{passive:true});
+window.addEventListener("resize",queueReadingProgress,{passive:true});
+// Async CMS data, accordion/filter changes, image/font loading and Reader
+// content may change document length without emitting a scroll event.
+if(typeof ResizeObserver==="function"){
+  const readingResize=new ResizeObserver(queueReadingProgress);
+  readingResize.observe($("main-content"));
+  readingResize.observe(document.body);
+}
 $("menuToggle").addEventListener("click",toggleMenu);
 $("scrim").addEventListener("click",closeMenu);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&nav.classList.contains("open")){closeMenu();$("menuToggle").focus({preventScroll:true});}});
