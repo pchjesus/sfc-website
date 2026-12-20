@@ -439,17 +439,61 @@ with sync_playwright() as p:
  expect(x.locator('#postTitle')).to_have_value('')
  assert x.evaluate('document.querySelector("#adminPostList").childElementCount===0')
  ok('P1 stale save response does not repopulate editor after sign-out');x.context.close()
+ header_heights={}
  # Header dimensions are matched to public homepage at standard widths.
  for width in [1440,768,390,360]:
   x=page('anonymous',width);x.goto(base)
   public_header=x.locator('.site-header').evaluate('el=>({height:el.getBoundingClientRect().height,font:getComputedStyle(el.querySelector(".brand-mark")).fontSize})')
   x.goto(base+'/admin.html');expect(x.locator('#studioLogin')).to_be_visible()
   studio_header=x.locator('.studio-header').evaluate('el=>({height:el.getBoundingClientRect().height,font:getComputedStyle(el.querySelector(".studio-brand-mark")).fontSize})')
+  expect(x.locator("#openStudioGuide")).to_be_hidden()
+  header_heights[width]=public_header["height"]
   assert public_header==studio_header,(width,public_header,studio_header)
   expect(x.locator('#studioLogin')).to_contain_text('로그인 없이')
   assert x.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
   x.context.close()
  ok('P2 public and login header dimensions and login guidance at 4 widths')
+ # In-editor help is modal and does not replace the current form.
+ for width in [360,390,768,1440]:
+  x=page(width=width);x.goto(base+'/admin.html')
+  opener=x.locator('#openStudioGuide');expect(opener).to_be_visible()
+  assert x.locator('.studio-header').evaluate('el=>el.offsetHeight')==header_heights[width]
+  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  x.fill('#postBody','Synthetic draft line\n'*45)
+  x.set_input_files('#postPdfFile',dict(name='fixture.pdf',mimeType='application/pdf',buffer=b'%PDF-TEST'))
+  expect(x.locator('#recoveryControls')).to_be_visible()
+  x.evaluate("""()=>{
+   const body=document.getElementById('postBody');
+   body.focus({preventScroll:true});body.setSelectionRange(5,10);body.scrollTop=40;body.scrollIntoView({block:'center',behavior:'instant'});
+  }""")
+  snapshot="""()=>{const b=document.getElementById('postBody');
+   return [scrollY,b.value,b.selectionStart,b.selectionEnd,b.scrollTop,document.getElementById('postPdfFile').files[0].name]}"""
+  before=x.evaluate(snapshot)
+  assert before[0]>0
+  opener.click()
+  guide=x.locator('#studioGuideDialog');expect(guide).to_be_visible()
+  tabs=guide.get_by_role('tab');expect(tabs).to_have_count(4)
+  assert opener.bounding_box()['height']>=44
+  assert guide.locator('button').evaluate_all('els=>els.every(e=>e.offsetHeight>=44&&e.offsetWidth>=44)')
+  for i in range(4):
+   tabs.nth(i).click()
+   panel=guide.get_by_role('tabpanel')
+   expect(panel).to_have_attribute('id',tabs.nth(i).get_attribute('aria-controls'))
+   expect(tabs.nth(i)).to_have_attribute('aria-selected','true')
+   assert guide.evaluate('d=>d.scrollWidth<=d.clientWidth && document.documentElement.scrollWidth<=innerWidth'),width
+   assert panel.evaluate('p=>p.scrollWidth<=p.clientWidth'),(width,i)
+   if i==2:expect(panel.locator('tbody tr')).to_have_count(10)
+   panel.evaluate('p=>p.scrollTop=p.scrollHeight')
+  for key,index in [('ArrowRight',0),('End',3),('Home',0),('ArrowLeft',3)]:
+   x.keyboard.press(key);expect(tabs.nth(index)).to_be_focused()
+   expect(tabs.nth(index)).to_have_attribute('aria-selected','true')
+  x.keyboard.press('Escape');expect(guide).to_be_hidden();expect(opener).to_be_focused()
+  assert x.evaluate(snapshot)==before,(width,before[0],before[2:],x.evaluate(snapshot)[0],x.evaluate(snapshot)[2:])
+  opener.click();x.mouse.click(3,3);expect(guide).to_be_hidden();expect(opener).to_be_focused()
+  x.click('#studioHelp summary');help_button=x.locator('#openGuideFromHelp')
+  help_button.click();x.click('#closeStudioGuide');expect(help_button).to_be_focused()
+  x.context.close()
+ ok('Studio guide tabs, keyboard, dismissal, focus, draft, file and scroll retention at 4 widths')
  for remember in [False,True]:
   x=page('anonymous');x.goto(base+'/admin.html');expect(x.locator('#studioLogin')).to_be_visible()
   expect(x.locator('#rememberSession')).not_to_be_checked()

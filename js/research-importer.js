@@ -67,27 +67,27 @@
   }
   function parse(text){
     const errors=[],warnings=[],structureErrors=[],info=["형식 및 일부 일관성 검사만 수행합니다. 원문 검증은 사람이 해야 합니다."];
-    if(typeof text!=="string"||text.length>MAX_JSON)return {ok:false,errors:["JSON 크기 제한("+jsonLimit+")을 초과했습니다."],warnings};
+    if(typeof text!=="string"||text.length>MAX_JSON)return {ok:false,errors:["JSON 크기 제한("+jsonLimit+")을 초과했습니다. 중복 내용을 줄인 뒤 [결과 검토]를 눌러 주세요."],warnings};
     const input=unwrapJson(text);
     let raw;
     try{raw=JSON.parse(input);}
-    catch(error){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."+jsonPosition(error,input)],warnings};}
+    catch(error){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."+jsonPosition(error,input)+" 따옴표·쉼표·괄호를 수정한 뒤 [결과 검토]를 눌러 주세요."],warnings};}
     function object(v,keys,path){
       if(!v||typeof v!=="object"||Array.isArray(v)){errors.push(path+": 객체가 필요합니다.");return false;}
-      for(const k of Object.keys(v))if(!keys.includes(k))errors.push(path+": 허용되지 않는 필드 "+k);
+      if(Object.keys(v).some(k=>!keys.includes(k)))errors.push(path+": 허용되지 않는 필드가 있습니다. 분석 지침의 JSON 양식에 없는 항목을 삭제하세요.");
       return true;
     }
     function field(v,path,max,required=false){
       if(typeof v!=="string"){errors.push(path+": 문자열이 필요합니다.");return "";}
-      if(v.length>max)errors.push(path+": "+max+"자 제한 초과");
+      if(v.length>max)errors.push(path+": "+max+"자 제한 초과. 이 필드의 내용을 줄인 뒤 [결과 검토]를 눌러 주세요.");
       if(required&&!v.trim())errors.push(path+": 필수 입력");
-      if(unsafe(v))errors.push(path+": HTML/위험한 URL을 제거해 주세요.");
+      if(unsafe(v))errors.push(path+": HTML/위험한 URL을 제거해 주세요. 이 필드를 일반 텍스트로 바꾼 뒤 [결과 검토]를 눌러 주세요.");
       return v;
     }
     function record(v,keys,path,max=2000){if(!object(v,keys,path))return {};return Object.fromEntries(keys.map(k=>[k,field(v[k]??"",path+"."+k,max)]));}
     function records(v,keys,path){
       if(!Array.isArray(v)){errors.push(path+": 배열이 필요합니다.");return [];}
-      if(v.length>MAX_RECORDS){errors.push(path+": 최대 "+MAX_RECORDS+"개 제한 초과");return [];}
+      if(v.length>MAX_RECORDS){errors.push(path+": 최대 "+MAX_RECORDS+"개 제한 초과. 중복 항목을 빼고 핵심 항목만 남긴 뒤 [결과 검토]를 눌러 주세요.");return [];}
       return v.map((row,i)=>record(row,keys,path+"["+i+"]"));
     }
     if(!object(raw,top,"root"))return {ok:false,errors,warnings};
@@ -136,14 +136,14 @@
   function reviewBlock(record){
     const closed=v=>v.decision==="resolved"||(v.group==="info"&&v.decision==="deferred");
     const pending=record.items.filter(v=>!closed(v)||!v.at);
-    if(pending.length)return "2단계 · 미해결 항목 "+pending.length+"건을 확인하세요. 참고만 유보할 수 있습니다.";
+    if(pending.length)return "2단계 · 미해결 항목 "+pending.length+"건이 남았어요. 원문과 대조한 뒤 판정을 [해결]로 바꾸세요. 참고만 유보할 수 있습니다.";
     const r=record.rights;
     const labels={web:"웹 공개",names:"실명 동의",pdf:"PDF",thirdParty:"제3자 자료",original:"원문 대조"};
     const missing=[...rightsKeys,"original"].filter(k=>r[k]!==true).map(k=>labels[k]);
     if(!["full","summary"].includes(r.scope))missing.push("공개 범위");
     if(!r.approver.trim())missing.push("승인자");
     if(!realDate(r.date))missing.push("승인일");
-    if(missing.length)return "3단계 · 권리 확인이 필요합니다. "+missing.join(", ");
+    if(missing.length)return "3단계 · 권리 확인이 필요합니다. "+missing.join(", ")+". 누락된 항목을 확인하고 [검수 확정]을 눌러 주세요.";
     return "";
   }
   async function digest(data){
@@ -179,9 +179,9 @@
     return {...bundle,checksum:await digest(JSON.stringify(bundle))};
   }
   async function readBundle(text,postId,draft,files){
-    if(text.length>4000000)throw Error("검수 파일 크기 초과");
+    if(text.length>4000000)throw Error("검수 파일 크기 초과. 400만 자 이하의 비공개 검수 JSON 파일을 다시 선택하세요.");
     let data;
-    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 확인하세요.");}
+    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 읽을 수 없어요. [고급]에서 내려받은 원본 검수 파일을 다시 선택하세요.");}
     if(data?.bundle_version!=="1.0"||typeof data.confirmed!=="boolean"||data.postId!==postId)throw Error("검수 파일 버전이나 게시글이 다릅니다.");
     const {checksum,...content}=data;
     if(await digest(JSON.stringify(content))!==checksum)throw Error("검수 파일의 무결성을 확인하세요.");

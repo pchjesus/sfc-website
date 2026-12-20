@@ -189,7 +189,7 @@
     // Both records are seeded by SQL migration. Saving with an unknown
     // version would bypass conflict checking and silently replace an unseen
     // record after a failed initial read.
-    if(!settingVersions[key])throw new Error("설정의 최신 버전을 읽지 못했습니다. 새로고침한 뒤 다시 저장해 주세요.");
+    if(!settingVersions[key])throw new Error("설정의 최신 버전을 읽지 못했습니다. 입력 내용을 복사한 뒤 새로고침하고 최신 설정에 변경 사항을 다시 반영하세요.");
     const updated_at=new Date().toISOString();
     const request=client().from("cms_site_settings").update({value,updated_at})
       .eq("key",key).eq("updated_at",settingVersions[key])
@@ -260,10 +260,10 @@
   async function validateRecruitFile(file,type){
     if(!file)return;
     const mime=type==="pdf"?"application/pdf":"application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    if(file.type!==mime||!file.size||file.size>20*1024*1024)throw Error("지원서 파일 형식·20MiB 제한을 확인하세요.");
+    if(file.type!==mime||!file.size||file.size>20*1024*1024)throw Error("지원서 파일 형식·20MiB 제한을 확인하세요. 20MiB 이하의 빈 PDF 또는 DOCX 양식을 해당 칸에 다시 선택하세요.");
     const b=new Uint8Array(await file.slice(0,5).arrayBuffer());
     const valid=type==="pdf"?String.fromCharCode(...b)==="%PDF-":b[0]===80&&b[1]===75&&b[2]===3&&b[3]===4;
-    if(!valid)throw Error("지원서 파일 헤더를 확인하세요.");
+    if(!valid)throw Error("지원서 파일 헤더를 확인하세요. 확장자와 내용이 다릅니다. 원본을 PDF 또는 DOCX로 다시 저장한 뒤 빈 양식을 선택하세요.");
   }
   function clearPerson(force=false){
     if(!force&&personRefreshRequired)return toast("저장 결과를 다시 조회한 뒤 새 인물을 시작하세요. People 탭을 다시 여세요.",true);
@@ -329,7 +329,7 @@
         try{
           const oldPath=photoPath(p.photo_url);if(oldPath)recordMedia(oldPath);
           const {data,error}=await personCAS(client().from("cms_people").delete().eq("id",p.id),p).select("id").maybeSingle();
-          if(!active())return;if(error)throw error;if(data?.id!==p.id)throw Error("삭제 충돌: 실제 삭제된 행을 확인하지 못했습니다. 다시 조회하세요.");
+          if(!active())return;if(error)throw error;if(data?.id!==p.id)throw Error("삭제 충돌: 실제 삭제된 행을 확인하지 못했습니다. 새로고침 후 목록에서 해당 항목이 남아 있는지 확인하세요.");
           const photoRemoved=await removePhotoFile(p.photo_url,active);if(!active())return;
           await loadPeople();if(!active())return;clearPerson(true);
           toast(photoRemoved?"인물 정보를 삭제했습니다.":"인물 정보는 삭제했지만 사진 파일("+(photoPath(p.photo_url)||"외부/이전 경로")+")은 지우지 못했어요. 참조·Storage 상태를 확인하고 참조가 없을 때만 정리하세요.",!photoRemoved);
@@ -381,7 +381,7 @@
       if(!result.data?.id||(id&&result.data.id!==id)){
         // A confirmed zero-row mutation can safely attempt cleanup of the new unique file.
         if(id&&!result.data&&uploadedUrl)await removePhotoFile(uploadedUrl,active);
-        throw Error("저장 충돌: 반영된 행을 확인하지 못했습니다. 입력은 유지되며 다시 조회하세요.");
+        throw Error("저장 충돌: 반영된 행을 확인하지 못했습니다. 입력은 유지됩니다. 내용을 복사한 뒤 새로고침하고 목록에서 최신 항목을 열어 변경 사항을 다시 반영하세요.");
       }
       committed=true;if(attemptedPath)recordMedia(attemptedPath,false);
       const photoRemoved=await removePhotoFile(replaced,active);if(!active())return;
@@ -486,7 +486,7 @@
   }
   $("memberAddForm").addEventListener("submit",async event=>{
     event.preventDefault();const active=session();if(!active()||$("memberAddButton").disabled)return;
-    if(state.admins.length>=3)return toast("최고관리자는 최대 3명입니다.",true);
+    if(state.admins.length>=3)return toast("최고관리자는 최대 3명입니다. 다른 관리자의 로그인 가능 여부를 확인한 뒤 교체할 전임자를 해제하고 후임자를 추가하세요.",true);
     const email=textVal("memberEmail").toLowerCase();
     if(!util().getUser())return;
     if(state.admins.some(a=>String(a.email||"").toLowerCase()===email))return toast("이미 등록된 운영 관리자입니다.",true);

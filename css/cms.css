@@ -387,3 +387,38 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
   #trashedNotice .editor-toolbar button,.import-step .editor-toolbar button,#rightsReview .editor-toolbar button{width:100%;justify-content:center;margin:0}
   #importReview .review-controls{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Studio guide keeps the editor in place while the active panel scrolls. */
+#openStudioGuide,#openGuideFromHelp,.studio-top-actions #studioLogout{min-height:44px;min-width:44px;white-space:nowrap}
+#openStudioGuide{color:var(--ink);font-weight:700}
+html:has(#studioGuideDialog[open]){overflow:hidden}
+#studioGuideDialog{
+  width:min(740px,calc(100% - 28px));max-width:none;height:min(680px,88dvh);max-height:none;
+  box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:10px;color:var(--ink);background:white;
+  box-shadow:0 18px 60px #0e263844;overflow:hidden;--guide-pad:clamp(14px,4vw,32px)
+}
+#studioGuideDialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#studioGuideDialog::backdrop{background:rgb(13 31 46 / 55%)}
+.guide-heading{display:flex;align-items:center;justify-content:space-between;padding:12px var(--guide-pad)}
+.guide-heading h2{font-size:20px;letter-spacing:-.04em;margin:0}
+#studioGuideDialog button{background:none;border:0;color:#455f72;font:inherit;font-size:14px;min-height:44px;min-width:44px;cursor:pointer}
+#studioGuideDialog [role=tablist]{display:grid;grid-template-columns:repeat(4,1fr);padding:0 var(--guide-pad);background:#f3f6f7}
+#studioGuideDialog [role=tab]{border-bottom:3px solid transparent;font-weight:600;padding:8px 2px}
+#studioGuideDialog [aria-selected=true]{color:#173f58;border-color:#276789;background:#e5eff4}
+#studioGuideDialog :focus-visible{outline:2px solid #28648b;outline-offset:-3px}
+#studioGuideDialog [role=tabpanel]{overflow:auto;overscroll-behavior:contain;padding:var(--guide-pad);font-size:14px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+#studioGuideDialog h3{margin:0 0 16px;font-size:18px}
+#studioGuideDialog ol{margin:0;padding-left:22px}
+#studioGuideDialog li::marker{color:#366580;font-weight:700}
+#studioGuideDialog li,#studioGuideDialog dd{margin:0 0 16px;color:#425769}
+#studioGuideDialog dt,#studioGuideDialog strong{display:block;font-weight:700;color:var(--ink)}
+#studioGuideDialog code{background:#eef3f5;padding:2px}
+#studioGuideDialog table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+#studioGuideDialog :is(th,td){padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#studioGuideDialog thead{background:#eff4f6}
+#studioGuideDialog tr th:first-child{width:32%}
+@media(max-width:540px){
+  .studio-top-actions:has(#openStudioGuide:not([hidden])) a{display:none}
+  #studioGuideDialog [role=tablist]{grid-template-columns:repeat(2,1fr)}
+  #studioGuideDialog :is(th,td){padding:8px 4px}
+}

@@ -413,6 +413,41 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
   #importReview .review-controls{grid-template-columns:minmax(0,1fr)}
 }
 
+/* Studio guide keeps the editor in place while the active panel scrolls. */
+#openStudioGuide,#openGuideFromHelp,.studio-top-actions #studioLogout{min-height:44px;min-width:44px;white-space:nowrap}
+#openStudioGuide{color:var(--ink);font-weight:700}
+html:has(#studioGuideDialog[open]){overflow:hidden}
+#studioGuideDialog{
+  width:min(740px,calc(100% - 28px));max-width:none;height:min(680px,88dvh);max-height:none;
+  box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:10px;color:var(--ink);background:white;
+  box-shadow:0 18px 60px #0e263844;overflow:hidden;--guide-pad:clamp(14px,4vw,32px)
+}
+#studioGuideDialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#studioGuideDialog::backdrop{background:rgb(13 31 46 / 55%)}
+.guide-heading{display:flex;align-items:center;justify-content:space-between;padding:12px var(--guide-pad)}
+.guide-heading h2{font-size:20px;letter-spacing:-.04em;margin:0}
+#studioGuideDialog button{background:none;border:0;color:#455f72;font:inherit;font-size:14px;min-height:44px;min-width:44px;cursor:pointer}
+#studioGuideDialog [role=tablist]{display:grid;grid-template-columns:repeat(4,1fr);padding:0 var(--guide-pad);background:#f3f6f7}
+#studioGuideDialog [role=tab]{border-bottom:3px solid transparent;font-weight:600;padding:8px 2px}
+#studioGuideDialog [aria-selected=true]{color:#173f58;border-color:#276789;background:#e5eff4}
+#studioGuideDialog :focus-visible{outline:2px solid #28648b;outline-offset:-3px}
+#studioGuideDialog [role=tabpanel]{overflow:auto;overscroll-behavior:contain;padding:var(--guide-pad);font-size:14px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+#studioGuideDialog h3{margin:0 0 16px;font-size:18px}
+#studioGuideDialog ol{margin:0;padding-left:22px}
+#studioGuideDialog li::marker{color:#366580;font-weight:700}
+#studioGuideDialog li,#studioGuideDialog dd{margin:0 0 16px;color:#425769}
+#studioGuideDialog dt,#studioGuideDialog strong{display:block;font-weight:700;color:var(--ink)}
+#studioGuideDialog code{background:#eef3f5;padding:2px}
+#studioGuideDialog table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+#studioGuideDialog :is(th,td){padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#studioGuideDialog thead{background:#eff4f6}
+#studioGuideDialog tr th:first-child{width:32%}
+@media(max-width:540px){
+  .studio-top-actions:has(#openStudioGuide:not([hidden])) a{display:none}
+  #studioGuideDialog [role=tablist]{grid-template-columns:repeat(2,1fr)}
+  #studioGuideDialog :is(th,td){padding:8px 4px}
+}
+
 /* SFC Research Harness — optional semantic blocks. Keep public/Studio layouts unchanged. */
 .sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-formula{margin:34px 0 38px}
 .sfc-rich-metrics>h3{margin:0 0 16px;font-size:18px;font-weight:600}
@@ -910,8 +945,61 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <body><div class="studio-preview-banner"><strong>DEMO / 검토용 Studio · 가상 데이터 · 실제 DB 연결 없음</strong><div><button id="previewSwitch" type="button">개발자 / 관리자 전환</button> <button id="previewReset" type="button">모의 데이터 초기화</button></div></div><div id="studioPreviewBootIssue" role="alert" hidden style="background:#fff5ed;border-left:4px solid #b96d51;color:#603d32;padding:18px 24px;font-size:13px;line-height:1.8;white-space:pre-wrap"></div><noscript><div role="alert" style="padding:18px;background:#fff5ed;color:#603d32">미리보기에 JavaScript가 필요합니다. 스크립트를 허용하거나 파일을 다운로드하여 브라우저에서 열어 주세요.</div></noscript>
 <header class="studio-header">
 <a class="studio-brand" href="#" aria-label="SFC 홈페이지"><span class="studio-brand-mark">SFC<i>.</i></span><small>SANGMYUNG<br>FINANCIAL CLUB</small></a>
-<div class="studio-top-actions"><a href="#">홈페이지 ↗</a><span id="studioRole" class="studio-role-label" hidden></span><span id="studioAccount" hidden></span><button type="button" id="studioLogout" hidden>로그아웃</button></div>
+<div class="studio-top-actions"><a href="#">홈페이지 ↗</a><span id="studioRole" class="studio-role-label" hidden></span><span id="studioAccount" hidden></span><button type="button" id="openStudioGuide" aria-haspopup="dialog" aria-controls="studioGuideDialog" hidden>사용 가이드</button><button type="button" id="studioLogout" hidden>로그아웃</button></div>
 </header>
+<dialog id="studioGuideDialog" aria-labelledby="guideTitle">
+<div class="guide-heading"><h2 id="guideTitle">Studio 사용 가이드</h2><button type="button" id="closeStudioGuide">닫기 ×</button></div>
+<div role="tablist" aria-label="사용 가이드 주제">
+<button type="button" role="tab" id="guideReportTab" aria-controls="guideReport" aria-selected="true" autofocus>연구보고서</button>
+<button type="button" role="tab" id="guideChartTab" aria-controls="guideChart" aria-selected="false" tabindex="-1">표·그래프</button>
+<button type="button" role="tab" id="guideErrorsTab" aria-controls="guideErrors" aria-selected="false" tabindex="-1">오류 해결</button>
+<button type="button" role="tab" id="guideOpsTab" aria-controls="guideOps" aria-selected="false" tabindex="-1">운영·인수인계</button>
+</div>
+<section role="tabpanel" id="guideReport" aria-labelledby="guideReportTab" tabindex="0">
+<h3>연구보고서 발행 5단계</h3>
+<ol>
+<li><strong>외부 AI에서 JSON 만들기</strong> [문서로 글 작성]에서 분석 지침을 복사하세요. 승인된 외부 AI에 허가받은 자료만 전달하고 결과를 JSON으로 받으세요.</li>
+<li><strong>초안 저장하기</strong> JSON을 넣고 [결과 검토]를 누르세요. 가져올 항목을 확인하고 [신규 임시글에 적용] 후 [임시저장]을 한 번 눌러야 자동저장이 시작됩니다.</li>
+<li><strong>표·그래프 대조하기</strong> [미리보기]에서 PC와 모바일 화면을 확인하세요. 원문과 숫자·부호·단위·출처를 대조하고 오류가 표시된 행을 수정하세요.</li>
+<li><strong>PDF 선택 후 검수하기</strong> 즉시 게시할 때만 허가된 PDF를 선택하세요. 원문과 대조해 항목을 해결하고 공개 권리와 원문 확인을 마친 뒤 [검수 확정]을 누르세요. [고급]에서 비공개 검수 파일을 내려받아 안전하게 보관하세요.</li>
+<li><strong>발행하고 확인하기</strong> [이 글 바로 게시하기 ↗]에서 시각과 첨부를 확인한 뒤 최종 확인에 체크하고 발행하세요. 공개 시각이 지나면 시크릿 창에서 글과 PDF를 열어 보세요.</li>
+</ol>
+</section>
+<section role="tabpanel" id="guideChart" aria-labelledby="guideChartTab" tabindex="0" hidden>
+<h3>표·그래프 편집</h3>
+<dl>
+<dt>기존 요소 수정</dt><dd>연구 본문에서 바꿀 표나 그래프 안에 커서를 놓고 [표·지표·그래프 편집]을 누르세요.</dd>
+<dt>엑셀 범위 붙여넣기</dt><dd>엑셀에서 셀 범위를 복사해 편집기의 시작 칸에 붙여넣으세요. 덮어쓸 범위를 먼저 확인하고 잘못 붙였다면 [되돌리기]를 누르세요.</dd>
+<dt>막대 방향과 단위</dt><dd>항목명이 길면 가로, 시간 순서를 비교하려면 세로를 선택하세요. 값에는 숫자만 넣고 단위는 제목이나 설명에 적으세요.</dd>
+<dt>기준선과 비강조</dt><dd>기준선 옵션에서 값과 설명을 입력하세요. 본문에서는 <code>::ref | 숫자 | 설명 | reference</code>를 별도 행에 씁니다. 회색으로 표시할 막대는 옵션에서 선택하거나 해당 행 끝에 <code>| muted</code>를 붙이세요.</dd>
+</dl>
+</section>
+<section role="tabpanel" id="guideErrors" aria-labelledby="guideErrorsTab" tabindex="0" hidden>
+<h3>자주 보는 오류 10가지</h3>
+<table><thead><tr><th scope="col">원인</th><th scope="col">바로 할 일</th></tr></thead><tbody>
+<tr><th scope="row">JSON 문법·HTML·상한 오류</th><td>안내된 위치의 문법을 고치고 HTML은 일반 텍스트로 바꾸세요. 제한을 넘은 항목을 줄이고 [결과 검토]를 누르세요.</td></tr>
+<tr><th scope="row">첫 임시저장 누락</th><td>가져온 초안에서 [임시저장]을 한 번 누른 뒤 검수하세요.</td></tr>
+<tr><th scope="row">미해결 항목</th><td>2단계에서 원문과 대조한 뒤 [해결]을 선택하세요. 모두 확인했다면 [검토 항목 한 번에 해결]을 누르세요.</td></tr>
+<tr><th scope="row">권리 확인 누락</th><td>3단계에서 권리 네 가지와 원문 대조, 승인자·승인일을 확인하고 [검수 확정]을 누르세요.</td></tr>
+<tr><th scope="row">원고 변경으로 검수 만료</th><td>제목·요약·본문·메타·첨부 수정을 마친 뒤 판정과 권리를 다시 확인하고 [검수 확정]을 누르세요.</td></tr>
+<tr><th scope="row">복구 후 첨부 해제</th><td>파일을 다시 선택하거나 [첨부 선택 취소]를 누르세요.</td></tr>
+<tr><th scope="row">예약 글에 파일 첨부</th><td>파일 선택을 취소하고 첨부 주소도 비우거나 예약 시각을 지우고 즉시 게시하세요.</td></tr>
+<tr><th scope="row">파일 형식·용량 오류</th><td>원본을 JPG·PNG·WebP 또는 PDF로 다시 저장하고 각 파일을 20MiB 이하로 줄이세요.</td></tr>
+<tr><th scope="row">다른 곳에서 수정</th><td>[서버 최신본 비교]로 차이를 확인하세요. 필요한 내용을 복사한 뒤 새로고침하고 최신본에 반영해 저장하세요.</td></tr>
+<tr><th scope="row">편집 중 복구본 삭제</th><td>필요한 내용을 저장하고 [＋ 새 글 작성]으로 이동한 뒤 복구본을 선택해 삭제하세요.</td></tr>
+</tbody></table>
+</section>
+<section role="tabpanel" id="guideOps" aria-labelledby="guideOpsTab" tabindex="0" hidden>
+<h3>운영·인수인계</h3>
+<dl>
+<dt>공지와 People</dt><dd>공지는 일정·대상·문의처를 확인하고 개인 연락처를 제외하세요. People은 이름과 사진의 공개 동의를 확인한 뒤 공개 여부와 표시 순서를 저장하세요.</dd>
+<dt>Recruitment</dt><dd>모집 일정과 신청 링크를 확인하세요. 개인정보가 작성된 지원서는 올리지 말고 반드시 빈 양식만 등록하세요.</dd>
+<dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. PDF 직접 주소는 남을 수 있습니다. 권한이 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글의 참조 여부를 확인하고 해당 파일을 삭제한 뒤 시크릿 창에서 확인하세요. 이미 내려받은 사본은 회수할 수 없습니다.</dd>
+<dt>최고관리자 교체 · 최대 3명</dt><dd>후임자 Auth 계정을 만든 뒤 [계정 관리]에서 추가하고 로그인을 확인한 다음 전임자를 해제하세요. 이미 3명이면 다른 관리자의 접속을 확인하고 전임자 한 자리만 먼저 비우세요. 본인과 마지막 관리자는 해제할 수 없습니다.</dd>
+</dl>
+</section>
+</dialog>
+
 <main class="studio-main">
 <section class="studio-auth" id="studioSetup" hidden><span class="eyebrow">SFC / ADMINISTRATION</span><h1>Studio 준비 중.</h1><p>관리자 데이터베이스 연결 설정을 확인해 주세요.</p><a href="#">홈페이지로 돌아가기 ↗</a></section>
 <section class="studio-auth" id="studioLogin" hidden>
@@ -929,7 +1017,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <section class="studio-auth" id="studioReset" hidden><span class="eyebrow">ACCOUNT / SECURITY</span><h1>Set a password.</h1><form id="resetForm"><label>새 비밀번호 (12자 이상)<input id="resetPassword" type="password" autocomplete="new-password" minlength="12" required></label><button type="submit" class="primary">비밀번호 변경</button></form></section>
 <section class="studio-panel" id="studioPanel" hidden>
 <div class="studio-heading"><div><span class="eyebrow">SFC / EDITORIAL WORKSPACE</span><h1>Studio.</h1><p>공개 콘텐츠와 운영 설정을 한곳에서 관리합니다. 이 미리보기의 게시 작업은 브라우저 메모리에만 저장됩니다.</p></div></div>
-<details id="studioHelp" class="studio-inline-preview studio-help"><summary>Studio 사용 안내 / Quick start</summary><div class="studio-help-content"><h3>처음 사용하는 운영진</h3><p>승인된 운영 계정 전용입니다. 공개 홈페이지는 로그인 없이 이용합니다. 실제 공개 허가를 받은 콘텐츠만 게시하세요.</p><ol><li>게시글 → 새 글 작성 또는 문서로 글 작성 → 임시저장.</li><li>미리보기에서 PC·모바일 폭, 원문 및 공개 허가 확인.</li><li>게시하기 → 체크리스트 → 즉시 또는 미래 시각 예약 확정. 예약에는 파일을 연결하지 않습니다.</li></ol><h3>탭별 작업</h3><dl><dt>게시글 / Research Importer</dt><dd>승인된 외부 AI에서 분석 지침으로 JSON을 생성한 뒤 가져오기·검토·필드 선택을 진행합니다. 적용은 신규 임시글만 가능하며 첫 수동 저장이 필요합니다. 직접 AI 분석은 연결되지 않았습니다.</dd><dt>홈페이지</dt><dd>소개·운영 안내·공식 문의 문구를 편집하고 공개 미리보기를 확인한 후 저장합니다.</dd><dt>People / Activities</dt><dd>등록·편집·공개 여부·표시 순서를 관리합니다. 아직 다중 관리자 동시 수정 보호는 제공되지 않습니다.</dd><dt>Recruitment</dt><dd>상태·일정·대상·신청 안내와 공통 빈 양식을 관리합니다. 개인정보가 입력된 지원서는 업로드하지 마세요.</dd><dt>계정 관리 / Developer</dt><dd>기존 Auth 계정의 승인 및 해제는 권한 있는 운영자만 수행합니다. 개발자 권한·실제 계정 생성은 별도 절차입니다. 백업 검사와 진단은 로컬 또는 읽기 전용이며 운영 복원이 아닙니다.</dd></dl><h3>저장·오류·복구</h3><p>임시글 자동저장과 이 탭의 복구본은 다릅니다. 저장 충돌이면 서버 최신본과 비교 후 수동으로 해결하세요. 공개글의 편집은 명시적 게시 전까지 공개본을 유지합니다. 복구본은 파일 bytes나 닫힌 탭 전체를 복원하지 못합니다. 발행 실패 시 입력을 유지하고 서버 상태부터 확인하세요.</p><h3>파일과 보안</h3><p>공개 버킷에는 승인된 최종 PDF·이미지와 작성 전 지원서만 올립니다. 공개 파일 URL은 게시 취소 후에도 남을 수 있습니다. 백업 JSON에는 미공개 글·관리자 정보가 들어가며 Auth·파일 원본은 포함되지 않습니다. 모의 검증은 실제 보안 검증이 아닙니다.</p></div></details>
+<details id="studioHelp" class="studio-inline-preview studio-help"><summary>Studio 사용 안내 / Quick start</summary><div class="studio-help-content"><button type="button" class="secondary" id="openGuideFromHelp" aria-haspopup="dialog" aria-controls="studioGuideDialog">전체 사용 가이드 열기</button><h3>처음 사용하는 운영진</h3><p>승인된 운영 계정 전용입니다. 공개 홈페이지는 로그인 없이 이용합니다. 실제 공개 허가를 받은 콘텐츠만 게시하세요.</p><ol><li>게시글 → 새 글 작성 또는 문서로 글 작성 → 임시저장.</li><li>미리보기에서 PC·모바일 폭, 원문 및 공개 허가 확인.</li><li>게시하기 → 체크리스트 → 즉시 또는 미래 시각 예약 확정. 예약에는 파일을 연결하지 않습니다.</li></ol><h3>탭별 작업</h3><dl><dt>게시글 / Research Importer</dt><dd>승인된 외부 AI에서 분석 지침으로 JSON을 생성한 뒤 가져오기·검토·필드 선택을 진행합니다. 적용은 신규 임시글만 가능하며 첫 수동 저장이 필요합니다. 직접 AI 분석은 연결되지 않았습니다.</dd><dt>홈페이지</dt><dd>소개·운영 안내·공식 문의 문구를 편집하고 공개 미리보기를 확인한 후 저장합니다.</dd><dt>People / Activities</dt><dd>등록·편집·공개 여부·표시 순서를 관리합니다. 아직 다중 관리자 동시 수정 보호는 제공되지 않습니다.</dd><dt>Recruitment</dt><dd>상태·일정·대상·신청 안내와 공통 빈 양식을 관리합니다. 개인정보가 입력된 지원서는 업로드하지 마세요.</dd><dt>계정 관리 / Developer</dt><dd>기존 Auth 계정의 승인 및 해제는 권한 있는 운영자만 수행합니다. 개발자 권한·실제 계정 생성은 별도 절차입니다. 백업 검사와 진단은 로컬 또는 읽기 전용이며 운영 복원이 아닙니다.</dd></dl><h3>저장·오류·복구</h3><p>임시글 자동저장과 이 탭의 복구본은 다릅니다. 저장 충돌이면 서버 최신본과 비교 후 수동으로 해결하세요. 공개글의 편집은 명시적 게시 전까지 공개본을 유지합니다. 복구본은 파일 bytes나 닫힌 탭 전체를 복원하지 못합니다. 발행 실패 시 입력을 유지하고 서버 상태부터 확인하세요.</p><h3>파일과 보안</h3><p>공개 버킷에는 승인된 최종 PDF·이미지와 작성 전 지원서만 올립니다. 공개 파일 URL은 게시 취소 후에도 남을 수 있습니다. 백업 JSON에는 미공개 글·관리자 정보가 들어가며 Auth·파일 원본은 포함되지 않습니다. 모의 검증은 실제 보안 검증이 아닙니다.</p></div></details>
 <nav class="studio-tabs" aria-label="관리 메뉴">
 <button type="button" class="selected" data-pane="posts">게시글</button>
 <button type="button" data-pane="site">홈페이지</button>
@@ -2700,27 +2788,27 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   function parse(text){
     const errors=[],warnings=[],structureErrors=[],info=["형식 및 일부 일관성 검사만 수행합니다. 원문 검증은 사람이 해야 합니다."];
-    if(typeof text!=="string"||text.length>MAX_JSON)return {ok:false,errors:["JSON 크기 제한("+jsonLimit+")을 초과했습니다."],warnings};
+    if(typeof text!=="string"||text.length>MAX_JSON)return {ok:false,errors:["JSON 크기 제한("+jsonLimit+")을 초과했습니다. 중복 내용을 줄인 뒤 [결과 검토]를 눌러 주세요."],warnings};
     const input=unwrapJson(text);
     let raw;
     try{raw=JSON.parse(input);}
-    catch(error){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."+jsonPosition(error,input)],warnings};}
+    catch(error){return {ok:false,errors:["유효한 JSON 파일 또는 텍스트가 필요합니다."+jsonPosition(error,input)+" 따옴표·쉼표·괄호를 수정한 뒤 [결과 검토]를 눌러 주세요."],warnings};}
     function object(v,keys,path){
       if(!v||typeof v!=="object"||Array.isArray(v)){errors.push(path+": 객체가 필요합니다.");return false;}
-      for(const k of Object.keys(v))if(!keys.includes(k))errors.push(path+": 허용되지 않는 필드 "+k);
+      if(Object.keys(v).some(k=>!keys.includes(k)))errors.push(path+": 허용되지 않는 필드가 있습니다. 분석 지침의 JSON 양식에 없는 항목을 삭제하세요.");
       return true;
     }
     function field(v,path,max,required=false){
       if(typeof v!=="string"){errors.push(path+": 문자열이 필요합니다.");return "";}
-      if(v.length>max)errors.push(path+": "+max+"자 제한 초과");
+      if(v.length>max)errors.push(path+": "+max+"자 제한 초과. 이 필드의 내용을 줄인 뒤 [결과 검토]를 눌러 주세요.");
       if(required&&!v.trim())errors.push(path+": 필수 입력");
-      if(unsafe(v))errors.push(path+": HTML/위험한 URL을 제거해 주세요.");
+      if(unsafe(v))errors.push(path+": HTML/위험한 URL을 제거해 주세요. 이 필드를 일반 텍스트로 바꾼 뒤 [결과 검토]를 눌러 주세요.");
       return v;
     }
     function record(v,keys,path,max=2000){if(!object(v,keys,path))return {};return Object.fromEntries(keys.map(k=>[k,field(v[k]??"",path+"."+k,max)]));}
     function records(v,keys,path){
       if(!Array.isArray(v)){errors.push(path+": 배열이 필요합니다.");return [];}
-      if(v.length>MAX_RECORDS){errors.push(path+": 최대 "+MAX_RECORDS+"개 제한 초과");return [];}
+      if(v.length>MAX_RECORDS){errors.push(path+": 최대 "+MAX_RECORDS+"개 제한 초과. 중복 항목을 빼고 핵심 항목만 남긴 뒤 [결과 검토]를 눌러 주세요.");return [];}
       return v.map((row,i)=>record(row,keys,path+"["+i+"]"));
     }
     if(!object(raw,top,"root"))return {ok:false,errors,warnings};
@@ -2769,14 +2857,14 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   function reviewBlock(record){
     const closed=v=>v.decision==="resolved"||(v.group==="info"&&v.decision==="deferred");
     const pending=record.items.filter(v=>!closed(v)||!v.at);
-    if(pending.length)return "2단계 · 미해결 항목 "+pending.length+"건을 확인하세요. 참고만 유보할 수 있습니다.";
+    if(pending.length)return "2단계 · 미해결 항목 "+pending.length+"건이 남았어요. 원문과 대조한 뒤 판정을 [해결]로 바꾸세요. 참고만 유보할 수 있습니다.";
     const r=record.rights;
     const labels={web:"웹 공개",names:"실명 동의",pdf:"PDF",thirdParty:"제3자 자료",original:"원문 대조"};
     const missing=[...rightsKeys,"original"].filter(k=>r[k]!==true).map(k=>labels[k]);
     if(!["full","summary"].includes(r.scope))missing.push("공개 범위");
     if(!r.approver.trim())missing.push("승인자");
     if(!realDate(r.date))missing.push("승인일");
-    if(missing.length)return "3단계 · 권리 확인이 필요합니다. "+missing.join(", ");
+    if(missing.length)return "3단계 · 권리 확인이 필요합니다. "+missing.join(", ")+". 누락된 항목을 확인하고 [검수 확정]을 눌러 주세요.";
     return "";
   }
   async function digest(data){
@@ -2812,9 +2900,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     return {...bundle,checksum:await digest(JSON.stringify(bundle))};
   }
   async function readBundle(text,postId,draft,files){
-    if(text.length>4000000)throw Error("검수 파일 크기 초과");
+    if(text.length>4000000)throw Error("검수 파일 크기 초과. 400만 자 이하의 비공개 검수 JSON 파일을 다시 선택하세요.");
     let data;
-    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 확인하세요.");}
+    try{data=JSON.parse(text);}catch{throw Error("검수 파일 JSON을 읽을 수 없어요. [고급]에서 내려받은 원본 검수 파일을 다시 선택하세요.");}
     if(data?.bundle_version!=="1.0"||typeof data.confirmed!=="boolean"||data.postId!==postId)throw Error("검수 파일 버전이나 게시글이 다릅니다.");
     const {checksum,...content}=data;
     if(await digest(JSON.stringify(content))!==checksum)throw Error("검수 파일의 무결성을 확인하세요.");
@@ -2843,6 +2931,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   const editorFields=["postKind","postTitle","postExcerpt","postBody","postCoverUrl","postAttachmentUrl",
    "postSchedule","researchSector","researchCompany","researchAuthor","researchMethod","researchLimitations"];
   function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  const conflictHint="저장 충돌 · 글이 다른 곳에서 수정됐습니다. [서버 최신본 비교]로 차이를 확인한 뒤 필요한 내용을 복사해 두세요. 새로고침 후 최신본에 반영해 다시 저장해 주세요.";
   function notify(message,error=false){
     const e=$("studioMessage");e.textContent=message;e.hidden=false;e.style.background=error?"#983f39":"#172d41";
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,6000);
@@ -2851,7 +2940,51 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     element.focus({preventScroll:true});
     element.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
+  const guide=$("studioGuideDialog");
+  const guideTabs=[...guide.querySelectorAll('[role="tab"]')];
+  function selectGuideTab(tab){
+    for(const item of guideTabs){
+      const selected=item===tab;
+      item.setAttribute("aria-selected",String(selected));
+      item.tabIndex=selected?0:-1;
+      const panel=$(item.getAttribute("aria-controls"));
+      panel.hidden=!selected;
+      if(selected)panel.scrollTop=0;
+    }
+    tab.focus({preventScroll:true});
+  }
+  guideTabs.forEach((tab,index)=>{
+    tab.onclick=()=>selectGuideTab(tab);
+    tab.onkeydown=event=>{
+      const count=guideTabs.length;
+      const next={ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[event.key];
+      if(next===undefined)return;
+      event.preventDefault();
+      selectGuideTab(guideTabs[next]);
+    };
+  });
+  for(const opener of [$("openStudioGuide"),$("openGuideFromHelp")]){
+    opener.onclick=()=>{
+      if(!user||guide.open)return;
+      const top=window.scrollY;
+      guide.onclose=()=>{
+        if(!user)return;
+        opener.focus({preventScroll:true});
+        window.scrollTo({top,behavior:"instant"});
+      };
+      guide.showModal();
+      selectGuideTab(guideTabs[0]);
+    };
+  }
+  $("closeStudioGuide").onclick=()=>guide.close();
+  guide.onclick=event=>{
+    if(event.target!==guide)return;
+    const rect=guide.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)guide.close();
+  };
   function visible(target){
+    $("openStudioGuide").hidden=target!=="studioPanel";
+    if(target!=="studioPanel"&&guide.open){guide.onclose=null;guide.close();}
     ["studioSetup","studioLogin","studioReset","studioPanel"].forEach(id=>$(id).hidden=id!==target);
     $("studioLogout").hidden=target!=="studioPanel";
     $("studioAccount").hidden=target!=="studioPanel";
@@ -2966,7 +3099,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     importManual=Boolean(v.importManual);
     blockedRecovery=Boolean(v.blockedRecovery||(current&&v.baseVersion!==current.updated_at));
     $("researchFields").hidden=$("postKind").value!=="research";$("publishPost").textContent=$("postSchedule").value?"예약·게시하기 ↗":"게시하기 ↗";markChanged(false);pendingNotice();
-    if(blockedRecovery){detail("복구본과 서버 버전이 다릅니다. 서버 최신본과 비교하기 전에는 저장할 수 없습니다. 내용을 복사하거나 복구 목록에서 다시 열 수 있습니다.");notify("저장 충돌: 복구본의 기준 버전이 다릅니다.",true);}
+    if(blockedRecovery){detail("복구본과 서버 버전이 다릅니다. "+conflictHint);notify(conflictHint,true);}
     else detail("이 기기의 복구본을 불러왔습니다. 확인 후 저장하세요.");
   }
   function renderSplitPreview(){
@@ -3057,7 +3190,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   function discardRecovery(){
     const id=$("recoverySelect").value;
     if(!id){notify("삭제할 복구본을 먼저 선택하세요.",true);$("recoverySelect").focus();return;}
-    if(id===workId){notify("현재 편집 중입니다. 다른 글로 이동한 후 복구본을 삭제하세요.",true);return;}
+    if(id===workId){notify("현재 편집 중인 글의 복구본이에요. [＋ 새 글 작성]으로 이동한 뒤 복구본을 삭제해 주세요.",true);return;}
     if(confirm("선택한 이 기기의 복구본만 삭제할까요? 서버 글은 변경되지 않습니다."))forget(id);
   }
   function statusName(p){
@@ -3138,6 +3271,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     $("publicationChecks").replaceChildren();$("publicationSummary").textContent="";$("publicationTime").textContent="";$("publicationAssets").textContent="";$("confirmPublication").disabled=true;
     if(focus&&user)$(current?.deleted_at?"restorePost":"publishPost").focus();
   }
+  const firstSaveHint="가져온 연구 초안이 아직 저장되지 않았어요. 먼저 상단 [임시저장]을 한 번 누른 뒤 아래 검수를 진행해 주세요.";
+  const fileRecoveryHint="새로고침으로 첨부 파일이 해제됐어요. 파일을 다시 선택하거나 [첨부 선택 취소]를 눌러 주세요.";
+  const scheduledFileHint="예약 발행에 공개 파일을 미리 연결할 수 없습니다. [첨부 선택 취소] 후 이미지·첨부 주소도 비우고 예약하거나 예약 시각을 비우고 즉시 게시해 주세요.";
   function publicationSnapshot(restore=false){
     if(restore&&(!current?.deleted_at||current.status!=="published"||dirty||hasPending()))throw Error("복구할 공개 글을 다시 확인하세요.");
     const draft=readPost(), image=$("postCoverFile").files[0],pdf=$("postPdfFile").files[0],names=fileNames();
@@ -3148,20 +3284,20 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(review.issues.length)throw Error("연구 본문 형식 오류 "+review.issues.length+"건: "+review.issues[0]+" 미리보기에서 전체 오류를 확인하고 수정해 주세요.");
     }
     if(!validUrl($("postCoverUrl").value.trim())||!validUrl($("postAttachmentUrl").value.trim()))throw Error("이미지와 첨부파일 주소는 https:// URL만 허용돼요.");
-    if(importManual)throw Error("가져온 연구 초안을 먼저 임시저장하고 검수해 주세요.");
-    if(blockedRecovery||conflictHold)throw Error("저장 충돌을 먼저 확인해 주세요.");
-    if((names.postCoverFile&&!image)||(names.postPdfFile&&!pdf))throw Error("복구된 파일을 재선택하거나 첨부 선택을 취소해 주세요.");
-    if(image&&(!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>20*1024*1024))throw Error("대표 이미지 형식과 20MiB 제한을 확인하세요.");
-    if(pdf&&(pdf.type!=="application/pdf"||!pdf.size||pdf.size>20*1024*1024))throw Error("PDF 형식과 20MiB 제한을 확인하세요.");
+    if(importManual)throw Error(firstSaveHint);
+    if(blockedRecovery||conflictHold)throw Error(conflictHint);
+    if((names.postCoverFile&&!image)||(names.postPdfFile&&!pdf))throw Error(fileRecoveryHint);
+    if(image&&(!["image/jpeg","image/png","image/webp"].includes(image.type)||!image.size||image.size>20*1024*1024))throw Error("대표 이미지 형식과 20MiB 제한을 확인하세요. 20MiB 이하 JPG/PNG/WebP로 다시 저장해 선택하세요.");
+    if(pdf&&(pdf.type!=="application/pdf"||!pdf.size||pdf.size>20*1024*1024))throw Error("PDF 형식과 20MiB 제한을 확인하세요. 20MiB 이하 PDF로 다시 저장해 선택하세요.");
     const assets=Boolean(image||pdf||draft.cover_url||draft.attachment_url);
     const input=$("postSchedule").value;
     if($("postSchedule").validity.badInput||(input&&toLocal(draft.scheduled_at)!==input))throw Error("유효한 현지 예약 시각을 입력하세요.");
     // A previously released article may retain its historical schedule.
     if(draft.scheduled_at&&Date.parse(draft.scheduled_at)<=Date.now()){
-      if(!(current?.status==="published"&&current.scheduled_at&&toLocal(current.scheduled_at)===input&&Date.parse(current.scheduled_at)<=Date.now()))throw Error("예약 발행은 미래 시각이어야 합니다.");
+      if(!(current?.status==="published"&&current.scheduled_at&&toLocal(current.scheduled_at)===input&&Date.parse(current.scheduled_at)<=Date.now()))throw Error("예약 발행은 미래 시각이어야 합니다. 미래 시각을 선택하거나 즉시 게시하려면 예약 시각을 비워 주세요.");
     }
     const scheduled=Boolean(draft.scheduled_at&&Date.parse(draft.scheduled_at)>Date.now());
-    if(scheduled&&assets)throw Error("예약 발행에 공개 파일을 미리 연결할 수 없습니다. 파일 없이 예약하거나 공개 시점에 연결하세요.");
+    if(scheduled&&assets)throw Error(scheduledFileHint);
     let seal=null;
     if(draft.kind==="research"){
       try{seal=approval();}catch(e){e.reviewRequired=true;throw e;}
@@ -3210,14 +3346,14 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const starts=(...sig)=>sig.every((v,i)=>bytes[i]===v);
     const ascii=(i,n)=>String.fromCharCode(...bytes.slice(i,i+n));
     const valid=type==="pdf"?ascii(0,5)==="%PDF-":file.type==="image/jpeg"?starts(255,216,255):file.type==="image/png"?starts(137,80,78,71,13,10,26,10):file.type==="image/webp"&&ascii(0,4)==="RIFF"&&ascii(8,4)==="WEBP";
-    if(!valid)throw Error("파일 헤더와 형식이 일치하지 않습니다: "+file.name);
+    if(!valid)throw Error("파일 헤더와 형식이 일치하지 않습니다. 확장자만 바꾼 파일이 아닌지 확인하고 정상 JPG/PNG/WebP/PDF를 올려 주세요.");
   }
   async function savePost(status,automatic=false,unpublish=false,ticket=null){
     if(reviewTicket)return;
     if(status==="published"){try{if(!matchesReview(ticket,publicationSnapshot()))throw Error("발행 검수를 다시 완료해 주세요.");}catch(e){notify(e.message,true);return;}}
     if(busy||!user||!workId||current?.deleted_at)return;
     if(status==="draft"&&current?.status==="published"&&!unpublish){if(stash())detail("공개본은 유지됩니다. 수정 내용은 이 기기에만 보관됩니다.");return;}
-    if(blockedRecovery){if(!automatic)notify("복구본과 서버 버전이 다릅니다. 비교 후 새로 편집해 주세요.",true);return;}
+    if(blockedRecovery){if(!automatic)notify(conflictHint,true);return;}
     if(automatic&&(!dirty||current?.status==="published"))return;
     if(automatic&&(importManual||conflictHold))return;
     if(!automatic&&status==="draft"&&!unpublish&&!dirty&&current&&!hasPending()){detail("마지막 서버 저장: "+savedTime());return;}
@@ -3236,9 +3372,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const imageFile=$("postCoverFile").files[0],pdfFile=$("postPdfFile").files[0],owner=user.id,started=epoch,id=workId;
     const names=fileNames();
     if(status==="published"){
-      if(importManual){notify("가져온 연구 초안을 먼저 임시저장하고 검수해 주세요.",true);return;}
-      if((names.postCoverFile&&!imageFile)||(names.postPdfFile&&!pdfFile)){notify("복구된 파일을 재선택하거나 첨부 선택을 취소해 주세요.",true);return;}
-      if(draft.scheduled_at&&Date.parse(draft.scheduled_at)>Date.now()&&(imageFile||pdfFile||draft.cover_url||draft.attachment_url)){notify("예약 발행에 공개 파일을 미리 연결할 수 없습니다. 파일 없이 예약하거나 공개 시점에 연결하세요.",true);return;}
+      if(importManual){notify(firstSaveHint,true);return;}
+      if((names.postCoverFile&&!imageFile)||(names.postPdfFile&&!pdfFile)){notify(fileRecoveryHint,true);return;}
+      if(draft.scheduled_at&&Date.parse(draft.scheduled_at)>Date.now()&&(imageFile||pdfFile||draft.cover_url||draft.attachment_url)){notify(scheduledFileHint,true);return;}
       // Verified review ticket is required above; no separate native confirmation.
     }
     const active=()=>user?.id===owner&&epoch===started&&workId===id;
@@ -3261,7 +3397,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(current){
         response=await client.from("cms_posts").update(payload).eq("id",current.id)
           .eq("updated_at",current.updated_at).select("*").maybeSingle();
-        if(!response.error&&!response.data){const conflict=Error("다른 관리자가 수정했을 수 있어요. 최신 글을 다시 확인해 주세요.");conflict.isConflict=true;throw conflict;}
+        if(!response.error&&!response.data){const conflict=Error(conflictHint);conflict.isConflict=true;throw conflict;}
       }else{
         response=await client.from("cms_posts").insert({...payload,id,author_id:owner}).select("*").single();
       }
@@ -3309,7 +3445,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         .eq("id",current.id).eq("updated_at",current.updated_at)
         .select("*").maybeSingle();
       if(error)throw error;
-      if(!data)throw Error("글이 다른 곳에서 수정됐습니다. 새로고침해 주세요.");
+      if(!data)throw Error("글이 다른 곳에서 수정됐습니다. 새로고침 후 목록에서 글을 다시 열고 최신 상태를 확인해 주세요.");
       if(!active())return;
       if(!restore)forget(id,owner);
       await loadPosts();if(!active())return;selectPost(data,false);
@@ -3327,7 +3463,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       const {data,error}=await client.from("cms_posts").delete().eq("id",current.id)
         .eq("updated_at",current.updated_at).select("id").maybeSingle();
       if(error)throw error;
-      if(!data)throw Error("글이 다른 곳에서 수정됐습니다. 새로고침해 주세요.");
+      if(!data)throw Error("글이 다른 곳에서 수정됐습니다. 새로고침 후 목록에서 글을 다시 열고 최신 상태를 확인해 주세요.");
       if(!active())return;
       forget();await loadPosts();if(!active())return;selectPost(null,false);
       notify("게시글이 영구 삭제되었습니다. 첨부 파일과 수정 이력은 별도 정리가 필요할 수 있어요.");
@@ -3580,7 +3716,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   $("discardPendingFiles").addEventListener("click",()=>{if(busy)return;pendingFiles={};$("postCoverFile").value="";$("postPdfFile").value="";pendingNotice();markChanged();});
   $("recoverWork").addEventListener("click",openRecovery);
   $("discardRecovery").addEventListener("click",discardRecovery);
-  window.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"&&user&&!document.querySelector('[data-pane-view="posts"]').hidden){event.preventDefault();if(!busy)void savePost("draft");}});
+  window.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"&&user&&!document.querySelector('[data-pane-view="posts"]').hidden){event.preventDefault();if(!busy&&!guide.open)void savePost("draft");}});
   $("newPost").addEventListener("click",newPost);
   $("newFromTrash").onclick=()=>{if(selectPost(null))reveal($("postTitle"));};
   for(const [id,status] of [["showDrafts","draft"],["showTrash","trash"]]){
@@ -3632,7 +3768,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
   }
   function reviewStatus(state){
-    const message=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 원고 변경으로 판정과 승인을 다시 확인하세요.":"검수 미확정";
+    const message=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 원고가 변경됐어요. 2·3단계를 다시 확인하고 [검수 확정]을 눌러 주세요.":"검수 미확정";
     $("reviewState").textContent=message;
     $("sealFeedback").textContent=message;
     $("publishAfterReview").hidden=!state.seal||Boolean(current?.deleted_at);
@@ -3685,7 +3821,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     reviewStatus(state);
   }
   function reviewReason(state){
-    if(!state.record.ri&&needsBundle())return "기존 검수 파일을 불러와 주세요.";
+    if(!state.record.ri&&needsBundle())return "기존 검수 기록이 없습니다. 1단계 [고급]에서 이 글의 검수 파일을 불러와 주세요.";
     return importer.reviewBlock(state.record);
   }
   function approval(){
@@ -3693,7 +3829,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(!state||!sameDraft(state.bound,capture()))throw Error("원고가 변경되었습니다. 검수 파일과 원고를 다시 확인하세요.");
     const reason=reviewReason(state);
     if(reason)throw Error(reason);
-    if(!state.seal)throw Error("현재 원고 검수를 확정하거나 일치하는 검수 파일을 불러오세요.");
+    if(!state.seal)throw Error("현재 원고 검수가 미확정입니다. 3단계 [검수 확정]을 누르거나 1단계 [고급]에서 일치하는 검수 파일을 불러오세요.");
     return state.seal;
   }
   for(const el of [...rightsFields,$("edition"),$("sourceSha")]){
@@ -3787,7 +3923,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!sameDraft(state.bound,snapshot)){syncReview();throw Error("원고 변경 · 다시 검수하세요.");}
       const draft=JSON.parse(snapshot.raw),files=[snapshot.image,snapshot.pdf];
       if(action==="read"){
-        if(file.size>12000000)throw Error("검수 파일 크기 초과");
+        if(file.size>12000000)throw Error("검수 파일 크기 초과. 12MB 이하의 비공개 검수 JSON 파일을 다시 선택하세요.");
         const {bundle,stale}=await importer.readBundle(await file.text(),id,draft,files);
         if(!active())return;
         if(state.record.ri&&JSON.stringify(state.record.ri)!==JSON.stringify(bundle.record.ri))throw Error("가져온 검수 원본이 다릅니다.");
@@ -3848,7 +3984,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!lines.length)return;
       const addition="# 참고문헌\n"+lines.join("\n");
       const next=field.value+(field.value?"\n\n":"")+addition;
-      if(next.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
+      if(next.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다. 본문이나 추가할 내용을 줄여 다시 시도하세요.",true);return;}
       if(!confirm("본문 끝에 아래 내용을 공개용으로 추가할까요? 기존 검수는 만료됩니다.\n\n"+addition))return;
       formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];
       field.value=next;field.setSelectionRange(next.length,next.length);
@@ -3881,9 +4017,9 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   $("importFile").addEventListener("change",async()=>{
     resetImportResult();$("importText").value="";const revision=importRevision,started=epoch,file=$("importFile").files[0];
     if(!file)return;
-    if(file.size>1000000||!/\.json$/i.test(file.name)){notify("1MB 이하 JSON 파일을 선택하세요.",true);return;}
+    if(file.size>1000000||!/\.json$/i.test(file.name)){notify("파일 형식 또는 용량이 맞지 않아요. 1MB 이하 JSON 파일을 선택하세요.",true);return;}
     try{const value=await file.text();if(epoch!==started||revision!==importRevision||!user)return;
-      if(value.length>importer.MAX_JSON){notify("JSON "+importer.jsonLimit+" 제한을 초과했습니다.",true);return;}$("importText").value=value;
+      if(value.length>importer.MAX_JSON){notify("JSON "+importer.jsonLimit+" 제한을 초과했습니다. 중복 내용을 줄인 뒤 파일을 다시 선택하세요.",true);return;}$("importText").value=value;
     }catch(e){if(epoch===started&&revision===importRevision)notify("파일을 읽지 못했습니다.",true);}
   });
   $("validateImport").addEventListener("click",()=>{
@@ -3922,7 +4058,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const selection=field.value.slice(from,end);
     const fmt=button.dataset.format;
     const replacement=selection.split("\n").map((line,idx)=>(fmt==="1. "?(idx+1)+". ":fmt)+line.replace(/^(?:#{1,3}|[-*]|\d{1,3}[.)](?=\s+[^\s\d])|>)\s+/,"")).join("\n");
-    if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
+    if(field.value.length-(end-from)+replacement.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다. 본문이나 추가할 내용을 줄여 다시 시도하세요.",true);return;}
     formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];field.setRangeText(replacement,from,end,"end");field.focus();updateFormatButtons();markChanged();
   }));
   $("splitPreviewToggle").addEventListener("click",()=>{
@@ -4275,7 +4411,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     // Both records are seeded by SQL migration. Saving with an unknown
     // version would bypass conflict checking and silently replace an unseen
     // record after a failed initial read.
-    if(!settingVersions[key])throw new Error("설정의 최신 버전을 읽지 못했습니다. 새로고침한 뒤 다시 저장해 주세요.");
+    if(!settingVersions[key])throw new Error("설정의 최신 버전을 읽지 못했습니다. 입력 내용을 복사한 뒤 새로고침하고 최신 설정에 변경 사항을 다시 반영하세요.");
     const updated_at=new Date().toISOString();
     const request=client().from("cms_site_settings").update({value,updated_at})
       .eq("key",key).eq("updated_at",settingVersions[key])
@@ -4346,10 +4482,10 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   async function validateRecruitFile(file,type){
     if(!file)return;
     const mime=type==="pdf"?"application/pdf":"application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    if(file.type!==mime||!file.size||file.size>20*1024*1024)throw Error("지원서 파일 형식·20MiB 제한을 확인하세요.");
+    if(file.type!==mime||!file.size||file.size>20*1024*1024)throw Error("지원서 파일 형식·20MiB 제한을 확인하세요. 20MiB 이하의 빈 PDF 또는 DOCX 양식을 해당 칸에 다시 선택하세요.");
     const b=new Uint8Array(await file.slice(0,5).arrayBuffer());
     const valid=type==="pdf"?String.fromCharCode(...b)==="%PDF-":b[0]===80&&b[1]===75&&b[2]===3&&b[3]===4;
-    if(!valid)throw Error("지원서 파일 헤더를 확인하세요.");
+    if(!valid)throw Error("지원서 파일 헤더를 확인하세요. 확장자와 내용이 다릅니다. 원본을 PDF 또는 DOCX로 다시 저장한 뒤 빈 양식을 선택하세요.");
   }
   function clearPerson(force=false){
     if(!force&&personRefreshRequired)return toast("저장 결과를 다시 조회한 뒤 새 인물을 시작하세요. People 탭을 다시 여세요.",true);
@@ -4415,7 +4551,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         try{
           const oldPath=photoPath(p.photo_url);if(oldPath)recordMedia(oldPath);
           const {data,error}=await personCAS(client().from("cms_people").delete().eq("id",p.id),p).select("id").maybeSingle();
-          if(!active())return;if(error)throw error;if(data?.id!==p.id)throw Error("삭제 충돌: 실제 삭제된 행을 확인하지 못했습니다. 다시 조회하세요.");
+          if(!active())return;if(error)throw error;if(data?.id!==p.id)throw Error("삭제 충돌: 실제 삭제된 행을 확인하지 못했습니다. 새로고침 후 목록에서 해당 항목이 남아 있는지 확인하세요.");
           const photoRemoved=await removePhotoFile(p.photo_url,active);if(!active())return;
           await loadPeople();if(!active())return;clearPerson(true);
           toast(photoRemoved?"인물 정보를 삭제했습니다.":"인물 정보는 삭제했지만 사진 파일("+(photoPath(p.photo_url)||"외부/이전 경로")+")은 지우지 못했어요. 참조·Storage 상태를 확인하고 참조가 없을 때만 정리하세요.",!photoRemoved);
@@ -4467,7 +4603,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(!result.data?.id||(id&&result.data.id!==id)){
         // A confirmed zero-row mutation can safely attempt cleanup of the new unique file.
         if(id&&!result.data&&uploadedUrl)await removePhotoFile(uploadedUrl,active);
-        throw Error("저장 충돌: 반영된 행을 확인하지 못했습니다. 입력은 유지되며 다시 조회하세요.");
+        throw Error("저장 충돌: 반영된 행을 확인하지 못했습니다. 입력은 유지됩니다. 내용을 복사한 뒤 새로고침하고 목록에서 최신 항목을 열어 변경 사항을 다시 반영하세요.");
       }
       committed=true;if(attemptedPath)recordMedia(attemptedPath,false);
       const photoRemoved=await removePhotoFile(replaced,active);if(!active())return;
@@ -4572,7 +4708,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   $("memberAddForm").addEventListener("submit",async event=>{
     event.preventDefault();const active=session();if(!active()||$("memberAddButton").disabled)return;
-    if(state.admins.length>=3)return toast("최고관리자는 최대 3명입니다.",true);
+    if(state.admins.length>=3)return toast("최고관리자는 최대 3명입니다. 다른 관리자의 로그인 가능 여부를 확인한 뒤 교체할 전임자를 해제하고 후임자를 추가하세요.",true);
     const email=textVal("memberEmail").toLowerCase();
     if(!util().getUser())return;
     if(state.admins.some(a=>String(a.email||"").toLowerCase()===email))return toast("이미 등록된 운영 관리자입니다.",true);

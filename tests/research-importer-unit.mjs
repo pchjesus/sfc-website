@@ -85,6 +85,13 @@ for(const body of ['<img src=x onerror=alert(1)>','<!-- test -->','<svg/onload=x
 const syntax=parse('{\n"PRIVATE": 1,}').errors.join();
 assert.match(syntax,/2행 14열/);
 assert.doesNotMatch(syntax,/PRIVATE/);
+for(const message of [syntax,withBody("<b>PRIVATE</b>").errors.join(),withBody("PRIVATE".repeat(8000)).errors.join()]){
+ assert.match(message,/결과 검토/);
+ assert.doesNotMatch(message,/PRIVATE/);
+}
+const unknown=parse(JSON.stringify({...valid,PRIVATE:"PRIVATE"})).errors.join();
+assert.match(unknown,/허용되지 않는 필드/);
+assert.doesNotMatch(unknown,/PRIVATE/);
 assert.match(parse('```json\n{\n"PRIVATE": 1,}\n```').errors.join(),/3행 14열/);
 assert.doesNotMatch(parse('{\n"PRIVATE": }').errors.join(),/PRIVATE/);
 const badTable=withBody('| A | B |\n| X | Y |');
