@@ -1,5 +1,7 @@
 # SFC v3.0 — 범용 Research Publishing Harness 실행 로드맵
 
+**2026-12-21 v3.0.1 운영 기준:** RH 기반/RI 0.1, RP-1~4/H2~4 및 첫 실제 선행 연구 발행 완료 기록. #59 로컬 비공개 검수와 #64 간소화·#67 Reader 개선 유지. 추가 실제 연구는 별도 원문/권리 승인; v3.2 서버 검수 및 백업, 고급 표현은 수요 기반. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
+
 **2026-12-19 Boyacto 실자료 추가 발견사항 — 최신 실행 기준:** [Research Harness 출시 전 보완 RP-4H1~H6](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md). 이전 #56 자동 검수 보고는 유효한 역사적 증거이나 RP-4 최종 수용을 보류한다. 기존 #54 기준선/세로 막대/muted 및 #55 편집 안전성은 유지·재검증, 신규 결함은 재현 후 최소 수정. 숫자·표·파서 안전, 저자/권리와 검토 근거 보존/발행 게이트를 출시 전 필수로 추가하고 문서 표현·목차·그래프 확장은 선별 시행. 비공개 검수 자료는 저장소/Pages/Actions에 올리지 않는다. RP-5A/C 보안 게이트와 PERF1 우선순위는 유지·병행 가능; 실제 구현 및 운영 변경·공식 발행은 별도 승인. 이 문서 반영은 개발 착수/통과가 아니다.
 
 **2026-12-19 후속 실행 기준:** RH-A~F 기능 코드는 완료; RH-E/I-08 최초 실자료는 Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) 자동 검수 보고 및 CI/preview SUCCESS, 최종 원문 대조·저장/재열기/undo/복구·사용자 검수 대기. [RP-1~6](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) 및 [RP-5](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md)가 다음 단계 정본이다. 선행 연구는 SFC 자체 연구 실적과 구분. 승인된 첫 PDF만 별도 reference 브랜치 보관 예외; JSON·실자료 검수 산출물의 공개 금지는 유지.

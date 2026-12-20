@@ -1,5 +1,7 @@
 # SFC 문서 탐색 지도 — 2026-12-19
 
+**2026-12-21 운영 기준 — v3.0 공식 출시 및 v3.0.1 통합 완료:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) 우선. 기능 기준 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e`, #66/#67/#68 MERGED, #68 최종 후보 CI/Preview SUCCESS, [Pages #50655123530](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI #50655125058](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS. Reader 타이포그래피/부제 분리, 기본 임시 세션의 홈페이지 이동 로그아웃(로그인 유지 선택 시 유지), 공개 7탭/Reader 스크롤 진행선, Studio 계정 관리 용량 안내 적용. 첫 선행 연구 1건 및 PDF 발행 완료. RP-4/L4~L6 수용·발행은 출시 기록 기준; RP-5A/C는 일부 완료, MFA·비관리자 JWT·권한 회수·격리 복원 잔여. 용량 계기판은 설계만 완료, 별도 승인 후 v3.0.2 후보. PERF1 실배포 측정 완료, PERF2/3 v3.1+ 이관. 실제 운영진/교육/모집 등록·사진 컬럼·도메인 선택 별도 승인. 아래 출시 전 기록·SHA·미착수/차단 표기는 당시 이력이며 현황은 본 기준과 live HEAD 우선.
+
 **2026-12-20 v3.0 출시 전 기준선 최신화:** 기준 `main` `dca7f5c` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 PERF1 5회 공식 재측정 완료(모바일 Cold LCP `2,544ms`, -59.4%; PERF2/3 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고, **사용자 최종 수용(L5) PENDING**. 출시 차단 잔여: **RP-5A**(공개 가입 차단 FAIL·최초 관리자·MFA·`main` 보호), **RP-5C**(실 3역할 JWT/RLS/Storage/복구 L3 NOT RUN), **RP-6**(L4 권리·L6 발행 NOT RUN). [최신 감사·PERF1 실측](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md) · [RP-4H 현황](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md).
 
 **2026-12-19 Boyacto 실자료 추가 발견사항 — 최신 실행 기준:** [Research Harness 출시 전 보완 RP-4H1~H6](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md). 이전 #56 자동 검수 보고는 유효한 역사적 증거이나 RP-4 최종 수용을 보류한다. 기존 #54 기준선/세로 막대/muted 및 #55 편집 안전성은 유지·재검증, 신규 결함은 재현 후 최소 수정. 숫자·표·파서 안전, 저자/권리와 검토 근거 보존/발행 게이트를 출시 전 필수로 추가하고 문서 표현·목차·그래프 확장은 선별 시행. 비공개 검수 자료는 저장소/Pages/Actions에 올리지 않는다. RP-5A/C 보안 게이트와 PERF1 우선순위는 유지·병행 가능; 실제 구현 및 운영 변경·공식 발행은 별도 승인. 이 문서 반영은 개발 착수/통과가 아니다.
@@ -18,7 +20,8 @@
 |---|---|
 | [AGENTS.md](../AGENTS.md) | 에이전트 작업 규칙·승인 경계 |
 | [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md) | 최신 작업 조정·인수인계 |
-| [RELEASE_BASELINE_2026-12-19.md](RELEASE_BASELINE_2026-12-19.md) | 운영 구조 및 출시 기준선 |
+| [V3_LAUNCH_RECORD_2026-12-20.md](V3_LAUNCH_RECORD_2026-12-20.md) | 공식 출시 및 v3.0.1 운영 기록·잔여 검증 |
+| [RELEASE_BASELINE_2026-12-19.md](RELEASE_BASELINE_2026-12-19.md) | 운영 구조 및 과거 출시 기준선 |
 | [CURRENT_BASELINE.md](CURRENT_BASELINE.md) | 구현·검증 증거 |
 | [V3_ROADMAP.md](V3_ROADMAP.md) | v3.0~3.4 통합 방향 |
 | [PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md) | RP-1~6 실행/수용 기준, 승인 원본 고정 링크 |
@@ -31,13 +34,13 @@
 | 분야 | 문서 |
 |---|---|
 | 연구/Importer | [파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md), [RI](RESEARCH_IMPORTER_ROADMAP.md), [RH 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md), [RH 세부 설계](RESEARCH_HARNESS_V3_PLAN.md), [RH QA](RESEARCH_HARNESS_QA.md) |
-| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [B+ QA](RH_C_BPLUS_QA.md) |
+| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [용량 관리](STUDIO_CAPACITY_MONITORING.md), [B+ QA](RH_C_BPLUS_QA.md) |
 | 운영 보안 | [계정 생명주기](ADMIN_ACCOUNT_LIFECYCLE.md), [개발자 접근](DEVELOPER_ACCESS_AND_STUDIO_GUIDE.md), [D0~4 QA](DEVELOPER_D0_D4_QA.md), [R4 운영 설계](R4_OPERATIONS_DESIGN.md), [독립 감사](V3_FULL_AUDIT.md) |
 | 인수인계/성능 | [H0~4](OWNERSHIP_AND_HANDOVER_ROADMAP.md), [PERF0~4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) |
 | 공개 UI | [NAV](NAV_DISCOVERY_ROADMAP.md), [People 사진](PEOPLE_PHOTO_PROTECTION_RELEASE.md) |
 | 선행 개발 이력 | [R0~8](V3_READINESS_PLAN.md), [P0~4](V3.0_PREPARATION_PLAN.md), [P1 QA](V3.0_P1_QA.md), [Preflight](V3.0_PREFLIGHT.md) |
 
-## 3. 현재 상태 요약 (문서 정리 시작 시점)
+## 3. 역사적 상태 요약 (2026-12-19 문서 정리 시작 시점)
 
 - main `c131e9401c3d7b4cbfce4bd87601f7cf429a4672`, PR #52 병합, Pages SUCCESS; main QA는 확인 시 진행 중. 전 기준 `bb4a7ae` CI/Pages SUCCESS.
 - [Draft PR #51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc`, 두 CI SUCCESS. 실제 RI JSON/HTML과 원문 전수 대조·저장/재열기/undo/복구 및 사용자 검수는 최종 수용 대기. #51의 새 변경은 다음 작업자가 실제 HEAD로 확인.

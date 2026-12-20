@@ -1,5 +1,7 @@
 # SFC Studio 운영진 사용 설명서 (v3.0 실전 가이드)
 
+**2026-12-21 v3.0.1 운영 기준:** #67 기본 임시 로그인은 Studio→홈페이지 이동 시 로그아웃, 로그인 유지 선택 시 유지. #68 계정 관리 → Storage & database 용량 권고 배포. 실시간 계기판은 설계만 완료. MFA/회수·백업 실복원은 후속 검증. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
+
 > **대상:** 상명대학교 경영학부 기업재무분석 학회(SFC) 회장단 및 승인된 운영진 (최대 3명)  
 > **Studio 접속 주소:** `https://pchjesus.github.io/sfc-website/admin.html`  
 > **공개 홈페이지:** `https://pchjesus.github.io/sfc-website/` *(일반 방문자는 로그인 없이 모든 공개 자료 열람)*  

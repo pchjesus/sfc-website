@@ -1,5 +1,7 @@
 # SFC — Ownership & Handover (H0–H4)
 
+**2026-12-21 v3.0.1 운영 기준:** H0 핵심 인벤토리 확보, H1 URL 일치/변환 도구 구현(실제 이전 미실행), H2 현 Pages 운영·최초 관리자·main 보호 완료, MFA/회수·복구·승계 잔여. H3/H4 v3.2 실복원/이관 별도. 계기판 설계는 STUDIO_CAPACITY_MONITORING.md 참조. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
+
 **2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
 
 **2026-12-19 후속 기준 — 보안 자문·실자료 진행 최신화:** [RP-5 운영 보안·도메인 실행 명세](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) 우선 적용. main `bb4a7ae` CI/Pages SUCCESS, Draft [#51](https://github.com/pchjesus/sfc-website/pull/51) `ee0a0cc` CI/preview SUCCESS, RP-1/2 자동 검수 보고 완료·최종 수용 대기(비공개 JSON/화면·원문 대조·저장 복구 확인 필요). 운영 DB 읽기 전용 예비 확인: CMS RLS 6/6, Auth/관리자/게시물/미디어 0, sfc-media public, photo_url 없음, 보안 advisor warning 이상 0. main 보호/Rulesets 없음. 자문상 공개 가입 활성은 독립 미확인. RP-5A(가입·MFA·초대/allowlist·main 보호·파일 정책), RP-5B(H0/PERF0), RP-5C(실 JWT/RLS/Storage/복구·독립 보안), 선택적 H1/H2-D(도메인)를 구분. 운영 설정 및 도메인 변경, 실제 발행·PR #51 병합은 이 문서 승인 범위 밖.
@@ -24,8 +26,8 @@
 | 단계 | 시기 | 범위/산출물 | 완료 기준 | 상태 |
 |---|---|---|---|---|
 | H0 Dependency Audit | 보고서 전 가능 | repo/owner/base path/절대 URL, Supabase URL/Auth, Actions·Codex·ChatGPT 연결, DNS·검색·비용 의존 목록 | 유지/변경/재인증 대상과 위험·담당자를 식별; main 보호/Rulesets, MFA·외부 SDK/Actions 권한, 비밀값 제외 | 주요 인벤토리 확보 / 세부 확인 잔여 (#56) |
-| H1 Portable Architecture | 출시 전 후보, H0 후 | GitHub Pages 하위 경로/선택적 자체 도메인에 맞는 공개 설정 중앙화·상대 경로·안정 URL 테스트 | 합성 환경에서 owner/path/domain 변경 시 7탭·Reader·Studio·첨부·공유·인증 경로 회귀 통과; 정상 코드 무의미한 개편 금지 | NOT STARTED |
-| H2 Ownership & Launch | v3.0 전후 | 현재 GitHub Pages+Supabase를 전제로 소유 계정/책임자·복구·운영 계정 확정, 선택 시 자체 도메인·HTTPS·Auth redirect, 출시 후 검색 등록 | 가입 차단·MFA/초대/allowlist·복구/인수인계, main 보호·도메인 TXT→Custom domain→DNS→HTTPS→Auth redirect 순서 검증; 실제 변경은 건별 승인 | NOT STARTED |
+| H1 Portable Architecture | 출시 전 후보, H0 후 | GitHub Pages 하위 경로/선택적 자체 도메인에 맞는 공개 설정 중앙화·상대 경로·안정 URL 테스트 | 합성 환경에서 owner/path/domain 변경 시 7탭·Reader·Studio·첨부·공유·인증 경로 회귀 통과; 정상 코드 무의미한 개편 금지 | URL 도구 완료 / 실제 이전 미실행 |
+| H2 Ownership & Launch | v3.0 전후 | 현재 GitHub Pages+Supabase를 전제로 소유 계정/책임자·복구·운영 계정 확정, 선택 시 자체 도메인·HTTPS·Auth redirect, 출시 후 검색 등록 | 가입 차단·MFA/초대/allowlist·복구/인수인계, main 보호·도메인 TXT→Custom domain→DNS→HTTPS→Auth redirect 순서 검증; 실제 변경은 건별 승인 | 부분 완료 / MFA·회수·복구 잔여 |
 | H3 Backup & Recovery | v3.2 중심 | Git mirror 및 별도 PR/이슈/설정 기록, DB 스키마/데이터, Storage 원본, Auth/권한/설정 복구 방법, manifest·체크섬, 격리 복원 | 누락/권한/파일 바이트/참조·복구 검증; RPO/RTO는 실제 측정 후 설정, 비밀·개인정보는 보호된 외부 보관 | NOT STARTED |
 | H4 Transfer & Succession | v3.2 중심, 실제 이전 필요 시 | 다른 개인/조직 이전 runbook, GitHub Pages/DNS·Supabase·외부 연결, 권한 교체, 이전 전후 대조·실패 대응, 후임 독립 운영 훈련 | 후임이 제작자 계정 없이 배포/복구/Studio 운영 가능; 이전 실행 여부·검증 범위·잔여 제약 기록 | NOT STARTED |
 
