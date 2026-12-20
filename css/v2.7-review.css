@@ -27,7 +27,7 @@
 .archive-sector,.archive-view-toggle button,.archive-sort-label select{min-height:44px}
 .archive-result-meta{font-size:11px}
 .reader-toc button{font-size:12px}
-#post.reader-active .cms-post-body p{font-size:15px;line-height:1.9}
+#post.reader-active .cms-post-body p{font-size:15.5px;line-height:1.88}
 .team-node-index{font-size:11px;margin-bottom:18px}
 .team-node-role,.team-node-description{font-size:13px}
 #recruitment .process-step p{font-size:13px;line-height:1.72}
@@ -42,7 +42,7 @@
   .archive-search input{font-size:16px!important}
   .archive-results.grid .archive-report p{font-size:13px}
   .archive-report-date{font-size:11px}
-  #post.reader-active .cms-post-body p{font-size:15px}
+  #post.reader-active .cms-post-body p{font-size:14.5px;line-height:1.85}
   #recruitment .process-step p{font-size:13px}
   .team-node-description{font-size:13px}
 }

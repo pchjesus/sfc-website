@@ -2,6 +2,7 @@
 /* SFC 2.0 public content. No authentication is needed to read published materials. */
 (function(){
   const cms=window.SFC_CMS;
+  cms?.clearTemporarySession?.();
   const motion=window.SFC_MOTION;
   const $=id=>document.getElementById(id);
   let posts=[],loaded=false,loadError="",allPeople=[],allSessions=[],researchSector="all",researchSearch="";

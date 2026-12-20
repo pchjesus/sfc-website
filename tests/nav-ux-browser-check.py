@@ -59,13 +59,17 @@ with sync_playwright() as p:
           const root=document.scrollingElement, bar=document.getElementById('readingProgress');
           const max=Math.max(0,root.scrollHeight-root.clientHeight);
           const expected=max>1?Math.max(0,Math.min(1,root.scrollTop/max)):0;
+          // display:none has computed transform "none", even with an inline scaleX(0).
+          if(max<=1)return bar.hidden&&getComputedStyle(bar).display==='none';
+          if(bar.hidden||getComputedStyle(bar).display==='none')return false;
           const actual=new DOMMatrix(getComputedStyle(bar).transform).a;
-          return bar.hidden===(max<=1)&&Math.abs(actual-expected)<0.012;
+          return Math.abs(actual-expected)<0.012;
         }"""
         for route in ["home","about","research","activities","people","recruitment","updates","reader-demo-0"]:
             page.evaluate("(route)=>navigate(route)",route)
             page.wait_for_function("route=>document.querySelector('.view.active')?.id===(route==='reader-demo-0'?'post':route)",arg=route)
             page.wait_for_function(progress_ok)
+            print(f"PASS progress route {width}px {route}",flush=True)
             # Scroll the real document; if it fits, the progress line stays hidden.
             for fraction in [0,0.5,1]:
                 page.evaluate("f=>window.scrollTo({top:(document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight)*f,behavior:'instant'})",fraction)
@@ -80,6 +84,10 @@ with sync_playwright() as p:
         page.evaluate("()=>{const e=document.createElement('div');e.id='progressTestSpacer';e.style.height='1600px';document.querySelector('#home').append(e)}")
         page.wait_for_function(progress_ok)
         page.evaluate("document.getElementById('progressTestSpacer').remove()")
+        page.wait_for_function(progress_ok)
+        page.set_viewport_size({"width":width,"height":1100})
+        page.wait_for_function(progress_ok)
+        page.set_viewport_size({"width":width,"height":900})
         page.wait_for_function(progress_ok)
         assert not errors, (width, errors)
         print(f"PASS NAV: links, bilingual navigation, mobile drawer, viewport {width}px")

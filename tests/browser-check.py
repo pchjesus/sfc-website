@@ -513,6 +513,33 @@ with sync_playwright() as p:
   other=x.context.new_page();other.goto(base+'/admin.html');expect(other.locator('#studioLogin')).to_be_visible()
   assert other.evaluate('mock.clients[0].auth.storage.getItem(mock.clients[0].auth.storageKey)')==('MOCK-SESSION' if remember else None)
   other.close()
+  # Navigating from Studio to homepage via SFC logo clears non-persistent session, preserves opt-in persistent session.
+  x.click('a.studio-brand')
+  x.wait_for_url('**/index.html#home')
+  assert x.evaluate(stores)==([None,'MOCK-SESSION'] if remember else [None,None])
+  x.goto(base+'/admin.html')
+  expect(x.locator('#studioLogin')).to_be_visible()
+  assert x.evaluate('mock.clients[0].auth.storage.getItem(mock.clients[0].auth.storageKey)')==('MOCK-SESSION' if remember else None)
+  x.evaluate("""async()=>{
+   const client=await SFC_CMS.getClient(),{storage,storageKey}=mock.clients[0].auth;
+   client.auth.signInWithPassword=async()=>{
+    storage.setItem(storageKey,'MOCK-SESSION');mock.mode='admin';return {error:null};
+   };
+  }""")
+  if remember:x.check('#rememberSession')
+  x.fill('#loginPassword','SYNTHETIC-PASSWORD');x.click('#loginForm button[type=submit]');expect(x.locator('#studioPanel')).to_be_visible()
+  if not remember:
+   # Even direct URL / Back navigation to index.html clears non-persistent sessionStorage auth token.
+   x.goto(base+'/index.html#home')
+   assert x.evaluate(stores)==[None,None]
+   x.goto(base+'/admin.html');expect(x.locator('#studioLogin')).to_be_visible()
+   x.evaluate("""async()=>{
+    const client=await SFC_CMS.getClient(),{storage,storageKey}=mock.clients[0].auth;
+    client.auth.signInWithPassword=async()=>{
+     storage.setItem(storageKey,'MOCK-SESSION');mock.mode='admin';return {error:null};
+    };
+   }""")
+   x.fill('#loginPassword','SYNTHETIC-PASSWORD');x.click('#loginForm button[type=submit]');expect(x.locator('#studioPanel')).to_be_visible()
   x.evaluate("for(const s of [sessionStorage,localStorage])s.setItem(mock.clients[0].auth.storageKey,'MOCK-SESSION')")
   x.click('#studioLogout');expect(x.locator('#studioLogin')).to_be_visible()
   assert x.evaluate(stores)==[None,None]
@@ -521,7 +548,7 @@ with sync_playwright() as p:
   x.uncheck('#rememberEmail')
   assert x.evaluate("localStorage.getItem('sfc-admin-remember-email')") is None
   x.context.close()
- ok('tab-only and opt-in persistent sessions, logout cleanup and separate email memory')
+ ok('tab-only and opt-in persistent sessions, homepage-nav logout cleanup and separate email memory')
  x=page(width=360);x.goto(base+'/admin.html')
  article=x.locator('.admin-post-item').filter(has_text='Article A');article.click()
  x.fill('#postSchedule','2099-01-01T09:00')
