@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cms.css?v=3.0.2-usage">
+<link rel="stylesheet" href="css/cms.css?v=3.0.3-studio-ux">
 <link rel="stylesheet" href="css/research-rich.css?v=3.4-rp3-safety">
 <link rel="stylesheet" href="css/motion.css?v=2.3.3">
 <link rel="stylesheet" href="css/integrated.css?v=3.0.1">
@@ -40,45 +40,56 @@
 <section role="tabpanel" id="guideReport" aria-labelledby="guideReportTab" tabindex="0">
 <h3>연구보고서 발행 5단계</h3>
 <ol>
-<li><strong>외부 AI에서 JSON 만들기</strong> [문서로 글 작성]에서 분석 지침을 복사하세요. 승인된 외부 AI에 허가받은 자료만 전달하고 결과를 JSON으로 받으세요.</li>
-<li><strong>초안 저장하기</strong> JSON을 넣고 [결과 검토]를 누르세요. 가져올 항목을 확인하고 [신규 임시글에 적용] 후 [임시저장]을 한 번 눌러야 자동저장이 시작됩니다.</li>
-<li><strong>표·그래프 대조하기</strong> [미리보기]에서 PC와 모바일 화면을 확인하세요. 원문과 숫자·부호·단위·출처를 대조하고 오류가 표시된 행을 수정하세요.</li>
-<li><strong>PDF 선택 후 검수하기</strong> 즉시 게시할 때만 허가된 PDF를 선택하세요. 원문과 대조해 항목을 해결하고 공개 권리와 원문 확인을 마친 뒤 [검수 확정]을 누르세요. [고급]에서 비공개 검수 파일을 내려받아 안전하게 보관하세요.</li>
-<li><strong>발행하고 확인하기</strong> [이 글 바로 게시하기 ↗]에서 시각과 첨부를 확인한 뒤 최종 확인에 체크하고 발행하세요. 공개 시각이 지나면 시크릿 창에서 글과 PDF를 열어 보세요.</li>
+<li><strong>외부 AI에서 JSON 만들기</strong> [게시글] 상단의 [문서로 글 작성]을 눌러 분석 지침을 복사하세요. 승인된 외부 AI에 공개 허가를 받은 자료만 전달하고 결과를 JSON으로 받으세요.</li>
+<li><strong>초안 가져오기 및 첫 임시저장</strong> JSON을 붙여넣고 [결과 검토]를 누르세요. 가져올 항목을 확인한 뒤 [신규 임시글에 적용] → <strong>[임시저장]을 한 번</strong> 눌러야 자동저장이 시작됩니다.</li>
+<li><strong>표·그래프·미리보기 대조</strong> [미리보기]에서 PC·모바일 화면을 확인하고, 원문과 숫자·부호·단위·출처를 대조하세요. 형식 오류가 표시된 행은 바로 수정할 수 있습니다.</li>
+<li><strong>PDF 선택 후 검수 확정</strong> 즉시 게시할 때만 허가된 최종 PDF를 선택하세요. 검토 항목을 확인·해결([검토 항목 한 번에 해결] 가능)하고 권리 4가지와 원문 대조를 체크한 뒤 [현재 원고 검수 확정]을 누르세요. 필요 시 [고급]에서 비공개 검수 파일을 내려받아 보관하세요.</li>
+<li><strong>발행하고 시크릿 창에서 확인</strong> [이 글 바로 게시하기 ↗]에서 공개 시각과 첨부를 확인한 뒤 발행하세요. 발행 후 브라우저 시크릿 창에서 본문과 PDF가 정상 열리는지 확인하면 끝입니다.</li>
 </ol>
+<h3>글쓰기 편의 기능</h3>
+<dl>
+<dt>제목 부제 자동 줄바꿈</dt><dd>제목에 <code> — </code>(공백·긴 대시·공백)를 넣으면 공개 Reader와 미리보기에서 부제가 자동으로 다음 줄에 에디토리얼 스타일로 분리됩니다. 예: <code>국내 금리 변동 영향 — GS건설 사례를 중심으로</code></dd>
+<dt>실시간 미리보기 &amp; 집중 모드</dt><dd>편집기 상단의 [실시간 미리보기]를 켜면 좌우 분할 화면으로 작성 결과를 바로 볼 수 있고, [집중 모드]를 누르면 목록을 숨기고 글쓰기에만 집중할 수 있습니다.</dd>
+<dt>서식 되돌리기 &amp; 복구본</dt><dd>제목·목록·인용 서식 버튼 적용 후 [되돌리기]/[다시 실행]이 가능합니다. 저장 전 탭을 닫아도 같은 세션의 [복구본 선택]에서 본문을 불러올 수 있습니다(첨부 파일은 보안상 재선택 필요).</dd>
+<dt>휴지통 &amp; 영구 삭제 (2단계)</dt><dd>[휴지통으로]를 누르면 글이 숨겨지고 안내 화면으로 바뀝니다. 완전히 지우려면 왼쪽 [휴지통] 목록에서 글을 다시 선택해 [영구 삭제]를 누르세요.</dd>
+</dl>
 </section>
 <section role="tabpanel" id="guideChart" aria-labelledby="guideChartTab" tabindex="0" hidden>
-<h3>표·그래프 편집</h3>
+<h3>표·그래프·리치 블록 편집</h3>
 <dl>
-<dt>기존 요소 수정</dt><dd>연구 본문에서 바꿀 표나 그래프 안에 커서를 놓고 [표·지표·그래프 편집]을 누르세요.</dd>
-<dt>엑셀 범위 붙여넣기</dt><dd>엑셀에서 셀 범위를 복사해 편집기의 시작 칸에 붙여넣으세요. 덮어쓸 범위를 먼저 확인하고 잘못 붙였다면 [되돌리기]를 누르세요.</dd>
-<dt>막대 방향과 단위</dt><dd>항목명이 길면 가로, 시간 순서를 비교하려면 세로를 선택하세요. 값에는 숫자만 넣고 단위는 제목이나 설명에 적으세요.</dd>
-<dt>기준선과 비강조</dt><dd>기준선 옵션에서 값과 설명을 입력하세요. 본문에서는 <code>::ref | 숫자 | 설명 | reference</code>를 별도 행에 씁니다. 회색으로 표시할 막대는 옵션에서 선택하거나 해당 행 끝에 <code>| muted</code>를 붙이세요.</dd>
+<dt>기존 요소 수정하기</dt><dd>연구 본문에서 바꿀 표·그래프·지표 블록 안에 커서를 놓고 [표·지표·그래프 편집]을 누르면 시각 편집기가 열립니다. [미리보기]에서 해당 요소를 직접 클릭해도 바로 편집할 수 있습니다.</dd>
+<dt>엑셀·스프레드시트 범위 붙여넣기</dt><dd>엑셀에서 셀 범위를 복사해 편집기 시작 칸에 붙여넣으세요. 덮어쓸 범위를 먼저 확인하고, 잘못 붙였다면 [되돌리기]로 즉시 복원할 수 있습니다.</dd>
+<dt>막대 방향과 숫자·단위</dt><dd>항목 이름이 길면 가로 막대, 연도·분기 등 시간 흐름 비교는 세로 막대가 보기 좋습니다. 값 칸에는 숫자만 넣고 단위(억 원, %, bp 등)는 제목이나 설명에 적으세요. 천 단위 쉼표는 자동 정리됩니다.</dd>
+<dt>기준선과 비강조(회색 막대)</dt><dd>기준선 옵션에 값과 설명을 넣거나 본문에 <code>::ref | 숫자 | 설명 | reference</code>를 별도 행으로 씁니다. 비교군·참고 막대를 회색으로 빼려면 옵션에서 선택하거나 행 끝에 <code>| muted</code>를 붙이세요.</dd>
+<dt>핵심 지표·수식·주석(콜아웃)</dt><dd>[표·지표·그래프 편집]에서 핵심 요약 지표 카드(3~4개), 분석 수식 블록, 출처·유의사항 주석 박스도 같은 방식으로 손쉽게 삽입할 수 있습니다.</dd>
 </dl>
 </section>
 <section role="tabpanel" id="guideErrors" aria-labelledby="guideErrorsTab" tabindex="0" hidden>
-<h3>자주 보는 오류 10가지</h3>
-<table><thead><tr><th scope="col">원인</th><th scope="col">바로 할 일</th></tr></thead><tbody>
-<tr><th scope="row">JSON 문법·HTML·상한 오류</th><td>안내된 위치의 문법을 고치고 HTML은 일반 텍스트로 바꾸세요. 제한을 넘은 항목을 줄이고 [결과 검토]를 누르세요.</td></tr>
+<h3>자주 보는 오류·상황 12가지</h3>
+<table><thead><tr><th scope="col">원인 / 상황</th><th scope="col">바로 할 일</th></tr></thead><tbody>
+<tr><th scope="row">JSON 문법·HTML·상한 오류</th><td>안내된 위치의 문법을 고치고 HTML 태그는 일반 텍스트로 바꾸세요. 제한을 넘은 항목을 줄이고 [결과 검토]를 누르세요.</td></tr>
 <tr><th scope="row">첫 임시저장 누락</th><td>가져온 초안에서 [임시저장]을 한 번 누른 뒤 검수하세요.</td></tr>
 <tr><th scope="row">미해결 항목</th><td>2단계에서 원문과 대조한 뒤 [해결]을 선택하세요. 모두 확인했다면 [검토 항목 한 번에 해결]을 누르세요.</td></tr>
-<tr><th scope="row">권리 확인 누락</th><td>3단계에서 권리 네 가지와 원문 대조, 승인자·승인일을 확인하고 [검수 확정]을 누르세요.</td></tr>
-<tr><th scope="row">원고 변경으로 검수 만료</th><td>제목·요약·본문·메타·첨부 수정을 마친 뒤 판정과 권리를 다시 확인하고 [검수 확정]을 누르세요.</td></tr>
-<tr><th scope="row">복구 후 첨부 해제</th><td>파일을 다시 선택하거나 [첨부 선택 취소]를 누르세요.</td></tr>
-<tr><th scope="row">예약 글에 파일 첨부</th><td>파일 선택을 취소하고 첨부 주소도 비우거나 예약 시각을 지우고 즉시 게시하세요.</td></tr>
+<tr><th scope="row">권리 확인 누락</th><td>3단계에서 권리 네 가지와 원문 대조, 승인자·승인일을 확인하고 [현재 원고 검수 확정]을 누르세요.</td></tr>
+<tr><th scope="row">원고 변경으로 검수 만료</th><td>제목·요약·본문·메타·첨부 수정을 모두 마친 뒤 판정과 권리를 다시 확인하고 [현재 원고 검수 확정]을 누르세요.</td></tr>
+<tr><th scope="row">복구 후 첨부 해제</th><td>브라우저 보안상 파일은 자동 복구되지 않습니다. 파일을 다시 선택하거나 [첨부 선택 취소]를 누르세요.</td></tr>
+<tr><th scope="row">예약 글에 파일 첨부</th><td>파일 선택을 취소하고 첨부 주소도 비우거나, 예약 시각을 지우고 즉시 게시하세요.</td></tr>
 <tr><th scope="row">파일 형식·용량 오류</th><td>원본을 JPG·PNG·WebP 또는 PDF로 다시 저장하고 각 파일을 20MiB 이하로 줄이세요.</td></tr>
-<tr><th scope="row">다른 곳에서 수정</th><td>[서버 최신본 비교]로 차이를 확인하세요. 필요한 내용을 복사한 뒤 새로고침하고 최신본에 반영해 저장하세요.</td></tr>
+<tr><th scope="row">다른 곳에서 수정 (저장 충돌)</th><td>[서버 최신본 비교]로 차이를 확인하세요. 필요한 내용을 복사한 뒤 새로고침하고 최신본에 반영해 저장하세요.</td></tr>
 <tr><th scope="row">편집 중 복구본 삭제</th><td>필요한 내용을 저장하고 [＋ 새 글 작성]으로 이동한 뒤 복구본을 선택해 삭제하세요.</td></tr>
+<tr><th scope="row">DB 용량이 '미측정(—)'으로 표시됨</th><td>실측 SQL RPC가 아직 적용되지 않은 정상 상태입니다. 정확한 DB 사용량은 상단 [Supabase 공식 Usage ↗]에서 확인하세요.</td></tr>
+<tr><th scope="row">홈페이지 갔다 오면 로그아웃됨</th><td>보안을 위해 [로그인 유지] 미체크 시 홈페이지로 이동하거나 탭을 닫으면 자동 로그아웃됩니다. 개인 기기에서만 [로그인 유지]를 체크하세요.</td></tr>
 </tbody></table>
 </section>
 <section role="tabpanel" id="guideOps" aria-labelledby="guideOpsTab" tabindex="0" hidden>
-<h3>운영·인수인계</h3>
+<h3>운영·용량·인수인계</h3>
 <dl>
-<dt>공지와 People</dt><dd>공지는 일정·대상·문의처를 확인하고 개인 연락처를 제외하세요. People은 이름과 사진의 공개 동의를 확인한 뒤 공개 여부와 표시 순서를 저장하세요.</dd>
-<dt>Recruitment</dt><dd>모집 일정과 신청 링크를 확인하세요. 개인정보가 작성된 지원서는 올리지 말고 반드시 빈 양식만 등록하세요.</dd>
-<dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. PDF 직접 주소는 남을 수 있습니다. 권한이 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글의 참조 여부를 확인하고 해당 파일을 삭제한 뒤 시크릿 창에서 확인하세요. 이미 내려받은 사본은 회수할 수 없습니다.</dd>
-<dt>최고관리자 교체 · 최대 3명</dt><dd>후임자 Auth 계정을 만든 뒤 [계정 관리]에서 추가하고 로그인을 확인한 다음 전임자를 해제하세요. 이미 3명이면 다른 관리자의 접속을 확인하고 전임자 한 자리만 먼저 비우세요. 본인과 마지막 관리자는 해제할 수 없습니다.</dd>
-<dt>무료 플랜 용량 관리</dt><dd>[계정 관리]에서 [용량 조회 · 새로고침]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 선택 RPC 적용 시 실측·미적용 시 미측정) 현황을 확인하세요. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·백업·외부 링크를 확인한 뒤 담당자 판단으로 정리합니다.</dd>
+<dt>공지 · 홈페이지 · Activities</dt><dd>공지는 일정·대상·문의처를 확인하고 개인 연락처 노출을 피하세요. [홈페이지]와 [Activities] 탭에서는 소개 문구·연간 커리큘럼·공개 순서를 바로 수정하고 저장할 수 있습니다.</dd>
+<dt>People (운영진 소개 &amp; 사진 보호)</dt><dd>이름·직책·약력·사진의 공개 동의를 확인한 뒤 공개 여부와 표시 순서를 저장하세요. 업로드한 사진은 메타데이터(EXIF)가 제거되고 일반 우클릭·드래그 복사 방지 처리가 적용됩니다.</dd>
+<dt>Recruitment (모집 &amp; 빈 양식)</dt><dd>모집 상태·일정·지원 안내와 공통 빈 지원서(PDF/DOCX)를 관리합니다. 개인정보가 작성된 지원서는 절대 공개 Storage에 올리지 마세요.</dd>
+<dt>무료 플랜 용량 모니터 ([운영 · 용량 · 계정] 탭)</dt><dd>[용량 조회 · 새로고침 ↻]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 선택 RPC 적용 시 실측·미적용 시 미측정) 현황을 확인하세요. 70% 주의 · 80% 게시글 경고 배너 · 85% 백업/정리 계획 · 95% 긴급 점검은 SFC 내부 권고 기준입니다. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·외부 링크·백업을 확인한 뒤 담당자 판단으로 정리합니다.</dd>
+<dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. 단, PDF 직접 주소는 남을 수 있으므로 권한 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글·수정 이력의 참조 여부를 확인한 뒤 파일을 삭제하고 시크릿 창에서 확인하세요.</dd>
+<dt>최고관리자 교체 (최대 3명) &amp; 정기 백업</dt><dd>후임자 Auth 계정을 만든 뒤 [운영 · 용량 · 계정]에서 먼저 추가하고 로그인을 확인한 다음 전임자를 해제하세요(본인과 마지막 1명은 해제 불가). 학기 말마다 [데이터 백업(JSON) 내려받기]로 사본을 안전한 드라이브에 보관하세요.</dd>
 </dl>
 </section>
 </dialog>
@@ -100,14 +111,14 @@
 <section class="studio-auth" id="studioReset" hidden><span class="eyebrow">ACCOUNT / SECURITY</span><h1>Set a password.</h1><form id="resetForm"><label>새 비밀번호 (12자 이상)<input id="resetPassword" type="password" autocomplete="new-password" minlength="12" required></label><button type="submit" class="primary">비밀번호 변경</button></form></section>
 <section class="studio-panel" id="studioPanel" hidden>
 <div class="studio-heading"><div><span class="eyebrow">SFC / EDITORIAL WORKSPACE</span><h1>Studio.</h1><p>공개 콘텐츠와 운영 설정을 한곳에서 관리합니다. 모든 게시 작업은 데이터베이스에 저장됩니다.</p></div></div>
-<details id="studioHelp" class="studio-inline-preview studio-help"><summary>Studio 사용 안내 / Quick start</summary><div class="studio-help-content"><button type="button" class="secondary" id="openGuideFromHelp" aria-haspopup="dialog" aria-controls="studioGuideDialog">전체 사용 가이드 열기</button><h3>처음 사용하는 운영진</h3><p>승인된 운영 계정 전용입니다. 공개 홈페이지는 로그인 없이 이용합니다. 실제 공개 허가를 받은 콘텐츠만 게시하세요.</p><ol><li>게시글 → 새 글 작성 또는 문서로 글 작성 → 임시저장.</li><li>미리보기에서 PC·모바일 폭, 원문 및 공개 허가 확인.</li><li>게시하기 → 체크리스트 → 즉시 또는 미래 시각 예약 확정. 예약에는 파일을 연결하지 않습니다.</li></ol><h3>탭별 작업</h3><dl><dt>게시글 / Research Importer</dt><dd>승인된 외부 AI에서 분석 지침으로 JSON을 생성한 뒤 가져오기·검토·필드 선택을 진행합니다. 적용은 신규 임시글만 가능하며 첫 수동 저장이 필요합니다. 직접 AI 분석은 연결되지 않았습니다.</dd><dt>홈페이지</dt><dd>소개·운영 안내·공식 문의 문구를 편집하고 공개 미리보기를 확인한 후 저장합니다.</dd><dt>People / Activities</dt><dd>등록·편집·공개 여부·표시 순서를 관리합니다. 아직 다중 관리자 동시 수정 보호는 제공되지 않습니다.</dd><dt>Recruitment</dt><dd>상태·일정·대상·신청 안내와 공통 빈 양식을 관리합니다. 개인정보가 입력된 지원서는 업로드하지 마세요.</dd><dt>계정 관리 / Developer</dt><dd>기존 Auth 계정의 승인 및 해제는 권한 있는 운영자만 수행합니다. 개발자 권한·실제 계정 생성은 별도 절차입니다. 백업 검사와 진단은 로컬 또는 읽기 전용이며 운영 복원이 아닙니다.</dd></dl><h3>저장·오류·복구</h3><p>임시글 자동저장과 이 탭의 복구본은 다릅니다. 저장 충돌이면 서버 최신본과 비교 후 수동으로 해결하세요. 공개글의 편집은 명시적 게시 전까지 공개본을 유지합니다. 복구본은 파일 bytes나 닫힌 탭 전체를 복원하지 못합니다. 발행 실패 시 입력을 유지하고 서버 상태부터 확인하세요.</p><h3>파일과 보안</h3><p>공개 버킷에는 승인된 최종 PDF·이미지와 작성 전 지원서만 올립니다. 공개 파일 URL은 게시 취소 후에도 남을 수 있습니다. 백업 JSON에는 미공개 글·관리자 정보가 들어가며 Auth·파일 원본은 포함되지 않습니다. 모의 검증은 실제 보안 검증이 아닙니다.</p></div></details>
+<details id="studioHelp" class="studio-inline-preview studio-help"><summary>Studio 빠른 안내 / Quick start</summary><div class="studio-help-content"><div class="studio-help-head"><p>승인된 운영 계정 전용 작업 공간입니다. 공개 홈페이지는 로그인 없이 누구나 이용할 수 있습니다. 직접 AI 분석은 연결되지 않았습니다.</p><button type="button" class="secondary" id="openGuideFromHelp" aria-haspopup="dialog" aria-controls="studioGuideDialog">전체 사용 가이드 열기</button></div><div class="studio-help-grid"><div class="studio-help-card"><h3>처음 오셨나요? (3단계)</h3><ol><li><strong>작성·가져오기:</strong> [게시글]에서 새 글 작성 또는 [문서로 글 작성]으로 JSON 적용 후 <strong>[임시저장]</strong>.</li><li><strong>대조·검수:</strong> [미리보기]로 PC·모바일 확인 후, 연구보고서는 PDF 선택·검수 확정.</li><li><strong>발행·확인:</strong> [게시하기 ↗] 확정 후 시크릿 창에서 본문과 첨부 확인.</li></ol></div><div class="studio-help-card"><h3>탭별 주요 기능</h3><ul><li><strong>게시글:</strong> 공지·활동·연구 작성, 실시간 미리보기, 표·그래프 편집, 휴지통·복원.</li><li><strong>홈페이지 · People · Activities:</strong> 소개 문구, 운영진(사진 보호), 연간 활동 관리.</li><li><strong>Recruitment:</strong> 모집 일정·안내 및 공통 빈 지원서(PDF/DOCX) 관리.</li><li><strong>운영 · 용량 · 계정:</strong> 무료 플랜 용량 원형 게이지·정리 검토, JSON 백업, 관리자(최대 3명).</li></ul></div><div class="studio-help-card"><h3>꼭 기억할 안전 수칙</h3><ul><li><strong>자동 로그아웃:</strong> [로그인 유지] 미체크 시 홈페이지 이동 또는 탭 종료 시 자동 로그아웃.</li><li><strong>공개 연구 보존:</strong> 오래된 공개 연구의 웹 본문은 기본 보존(자동 삭제 없음).</li><li><strong>예약·첨부 분리:</strong> 예약 발행에는 파일을 미리 연결하지 않고 즉시 게시 시 첨부.</li><li><strong>빈 양식 원칙:</strong> Recruitment에는 작성 전 공통 빈 지원서만 등록.</li></ul></div></div></div></details>
 <nav class="studio-tabs" aria-label="관리 메뉴">
 <button type="button" class="selected" data-pane="posts">게시글</button>
 <button type="button" data-pane="site">홈페이지</button>
 <button type="button" data-pane="people">People</button>
 <button type="button" data-pane="sessions">Activities</button>
 <button type="button" data-pane="recruitment">Recruitment</button>
-<button type="button" data-pane="access">계정 관리</button><button type="button" data-pane="developer" id="developerTab" hidden>Developer</button>
+<button type="button" data-pane="access">운영 · 용량 · 계정</button><button type="button" data-pane="developer" id="developerTab" hidden>Developer</button>
 </nav>
 <section data-pane-view="posts" class="studio-pane">
 <div id="usageAlertBanner" class="usage-alert-banner" role="status" hidden><span id="usageAlertText"></span><button type="button" id="usageAlertOpen">용량·정리 권고 보기 →</button></div>
@@ -274,13 +285,11 @@
 <label>PDF 지원서 양식 (미리보기·다운로드)<input type="file" id="recruitPdf" accept="application/pdf"></label>
 <label>편집 가능한 DOCX 지원서 (선택)<input type="file" id="recruitDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
 <div class="studio-file-links"><a id="currentRecruitPdf" hidden target="_blank" rel="noopener noreferrer">현재 등록된 PDF ↗</a><a id="currentRecruitDocx" hidden target="_blank" rel="noopener noreferrer">현재 등록된 DOCX ↗</a></div>
-<p class="editor-hint">지원서에는 개인정보가 포함될 수 있지만, 여기 올리는 파일은 작성 전 공통 양식이야. 제출 완료된 지원서는 공개 Storage에 올리면 안 돼.</p>
+<p class="editor-hint">지원서에는 개인정보가 포함될 수 있으므로, 여기에는 작성 전 공통 빈 양식만 올리세요. 작성 완료된 지원서는 공개 Storage에 올리지 마세요.</p>
 <details class="studio-inline-preview"><summary>모집 문구 및 공개 준비 상태 확인</summary><div id="recruitPreview" class="studio-preview-copy" aria-live="polite"></div></details><p id="recruitDateWarning" class="studio-inline-warning" role="status" hidden></p><button type="submit" class="primary">모집 설정 저장 →</button></form></section>
-<section data-pane-view="access" class="studio-pane" hidden><div class="studio-section-bar"><div><span class="eyebrow">SECURITY / MAX 3 ADMIN ACCOUNTS</span><h2>Accounts.</h2></div></div>
-<p class="studio-pane-intro">운영 관리자는 최대 3명입니다. 새로운 계정은 Supabase Auth → Users에서 먼저 등록하고 이메일 인증을 완료해야 합니다. 개발자 권한은 이곳에서 변경할 수 없습니다.</p><div id="developerIdentity" class="developer-identity" hidden><span class="eyebrow">DEVELOPER / OWNER</span><strong id="developerEmail"></strong><small>운영 관리자 정원과 별도 · 권한 변경은 인프라 관리 절차에서만 가능합니다.</small></div>
-<div class="studio-role-stats"><div><small>운영 관리자</small><strong id="superadminCount">0 / 3</strong></div><div><small>운영 권한</small><strong>Full access</strong></div></div>
-<form id="memberAddForm" class="studio-member-form"><label for="memberEmail">기존 계정 이메일</label><div class="member-input-row"><input id="memberEmail" type="email" autocomplete="off" required placeholder="manager@example.com"><button type="submit" id="memberAddButton" class="primary">최고관리자 추가 →</button></div><p id="memberCapacityNote" class="studio-filter-summary" role="status"></p></form>
-<div id="memberList" class="studio-member-list" aria-live="polite"></div>
+<section data-pane-view="access" class="studio-pane" hidden><div class="studio-section-bar"><div><span class="eyebrow">OPERATIONS / CAPACITY · BACKUP · ACCOUNTS</span><h2>Operations &amp; Accounts.</h2></div></div>
+<p class="studio-pane-intro">무료 플랜 용량 점검, 데이터 백업(JSON), 최고관리자(최대 3명) 권한을 한곳에서 관리합니다. 모든 용량 지표는 읽기 전용이며 자동 삭제는 실행하지 않습니다.</p>
+<nav class="ops-jump-links" aria-label="운영 섹션 바로가기"><a href="#usageMonitor">용량 현황</a><a href="#accountsCard">관리자 계정</a><a href="#backupCard">데이터 백업</a><a href="#capacityGuide">용량 운영 기준</a></nav>
 <section id="usageMonitor" class="usage-monitor" aria-labelledby="usageMonitorTitle">
   <div class="usage-head">
     <div><span class="eyebrow">SUPABASE FREE TIER / CAPACITY MONITOR</span><h3 id="usageMonitorTitle">Storage &amp; Database usage.</h3></div>
@@ -320,11 +329,24 @@
   <div id="usageRecommendations" class="usage-rec-list" aria-live="polite"></div>
   <p class="usage-note">이 화면은 읽기 전용 참고 지표이며 자동 삭제나 자동 아카이브 전환을 수행하지 않습니다. 70%/80%/85%/95%는 SFC 내부 운영 권고 기준이며 Supabase 공식 요금·제한 시점과 다릅니다.</p>
 </section>
-<div class="studio-backup"><span class="eyebrow">DATA / EXPORT</span>
-  <h3>Content archive.</h3><p>공개 및 비공개 게시글, 수정 이력, 설정과 운영 데이터를 JSON 파일로 내보냅니다. 관리자 이메일·임시글도 포함되니 안전하게 보관하세요.</p>
-  <button type="button" class="secondary" id="exportData">데이터 백업(JSON) 내려받기 ↗</button>
-  <small>첨부파일 자체와 Auth 계정은 백업에 포함되지 않습니다. SHA-256은 변경 감지용이며 전자서명이 아닙니다.</small>
-  <details class="studio-inline-preview"><summary>백업 파일 검사 (이 기기에서만)</summary><p>운영 데이터 복원·업로드 기능이 아닙니다. 파일은 서버로 전송되지 않습니다.</p><label>백업 JSON 선택<input id="inspectBackupFile" type="file" accept=".json,application/json"></label><button id="inspectBackup" type="button" class="secondary">구조·체크섬 검사</button><div id="backupInspection" class="cms-richtext" role="status"></div></details>
+<div class="ops-split-grid">
+  <section id="accountsCard" class="ops-panel-card" aria-labelledby="accountsCardTitle">
+    <span class="eyebrow">SECURITY / MAX 3 ADMIN ACCOUNTS</span>
+    <h3 id="accountsCardTitle">Admin accounts.</h3>
+    <p class="studio-pane-intro">운영 관리자는 최대 3명입니다. 새로운 계정은 Supabase Auth → Users에서 먼저 등록하고 이메일 인증을 완료해야 합니다. 개발자 권한은 이곳에서 변경할 수 없습니다.</p>
+    <div id="developerIdentity" class="developer-identity" hidden><span class="eyebrow">DEVELOPER / OWNER</span><strong id="developerEmail"></strong><small>운영 관리자 정원과 별도 · 권한 변경은 인프라 관리 절차에서만 가능합니다.</small></div>
+    <div class="studio-role-stats"><div><small>운영 관리자</small><strong id="superadminCount">0 / 3</strong></div><div><small>운영 권한</small><strong>Full access</strong></div></div>
+    <form id="memberAddForm" class="studio-member-form"><label for="memberEmail">기존 계정 이메일</label><div class="member-input-row"><input id="memberEmail" type="email" autocomplete="off" required placeholder="manager@example.com"><button type="submit" id="memberAddButton" class="primary">최고관리자 추가 →</button></div><p id="memberCapacityNote" class="studio-filter-summary" role="status"></p></form>
+    <div id="memberList" class="studio-member-list" aria-live="polite"></div>
+  </section>
+  <section id="backupCard" class="ops-panel-card" aria-labelledby="backupCardTitle">
+    <div class="studio-backup"><span class="eyebrow">DATA / EXPORT</span>
+      <h3 id="backupCardTitle">Content archive.</h3><p>공개 및 비공개 게시글, 수정 이력, 설정과 운영 데이터를 JSON 파일로 내보냅니다. 관리자 이메일·임시글도 포함되니 안전하게 보관하세요.</p>
+      <button type="button" class="secondary" id="exportData">데이터 백업(JSON) 내려받기 ↗</button>
+      <small>첨부파일 자체와 Auth 계정은 백업에 포함되지 않습니다. SHA-256은 변경 감지용이며 전자서명이 아닙니다.</small>
+      <details class="studio-inline-preview"><summary>백업 파일 검사 (이 기기에서만)</summary><p>운영 데이터 복원·업로드 기능이 아닙니다. 파일은 서버로 전송되지 않습니다.</p><label>백업 JSON 선택<input id="inspectBackupFile" type="file" accept=".json,application/json"></label><button id="inspectBackup" type="button" class="secondary">구조·체크섬 검사</button><div id="backupInspection" class="cms-richtext" role="status"></div></details>
+    </div>
+  </section>
 </div>
 <section class="studio-backup" id="capacityGuide" aria-labelledby="capacityGuideTitle"><span class="eyebrow">DATA / CAPACITY</span>
   <h3 id="capacityGuideTitle">Storage &amp; database.</h3>
@@ -333,7 +355,7 @@
   <p>오래된 공개 연구는 학회 기록이므로 우선 보존하세요. 사용하지 않는 초안·중복 수정 이력·휴지통·참조 없는 파일부터 검토하고, 필요 시 원본과 검수 기록을 보호된 곳에 백업한 뒤 담당자의 승인으로 정리합니다.</p>
   <p>글을 휴지통에 넣거나 비공개로 전환해도 DB 공간이 바로 줄거나 공개 PDF URL이 철회되는 것은 아닙니다. 영구 삭제 및 파일 삭제 전 백업·참조·공개 링크를 확인하세요.</p>
   <a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer">Supabase 실제 사용량 확인 ↗</a>
-  <small>현재 Studio는 실시간 용량을 자동 조회하지 않습니다. 위 대시보드에는 프로젝트 관리 권한이 필요하며, 요금제·조직 합계·기간 평균 및 디스크 사용량도 함께 확인해야 합니다. 자동 삭제나 요금제 변경은 하지 않습니다.</small>
+  <small>위 대시보드에는 프로젝트 관리 권한이 필요하며, 요금제·조직 합계·기간 평균 및 디스크 사용량도 함께 확인해야 합니다. 자동 삭제나 요금제 변경은 하지 않습니다.</small>
 </section>
 </section>
 <section data-pane-view="developer" class="studio-pane" hidden>
