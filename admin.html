@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cms.css?v=studio-guide-1">
+<link rel="stylesheet" href="css/cms.css?v=3.0.2-usage">
 <link rel="stylesheet" href="css/research-rich.css?v=3.4-rp3-safety">
 <link rel="stylesheet" href="css/motion.css?v=2.3.3">
 <link rel="stylesheet" href="css/integrated.css?v=3.0.1">
@@ -21,7 +21,8 @@
 <script defer src="js/research-importer.js?v=studio-guide-1"></script>
 <script defer src="js/cms-admin.js?v=3.0.1"></script>
 <script defer src="js/cms-backup.js?v=1"></script>
-<script defer src="js/cms-studio.js?v=studio-guide-1"></script>
+<script defer src="js/cms-usage.js?v=3.0.2-usage"></script>
+<script defer src="js/cms-studio.js?v=3.0.2-usage"></script>
 </head>
 <body>
 <header class="studio-header">
@@ -77,6 +78,7 @@
 <dt>Recruitment</dt><dd>모집 일정과 신청 링크를 확인하세요. 개인정보가 작성된 지원서는 올리지 말고 반드시 빈 양식만 등록하세요.</dd>
 <dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. PDF 직접 주소는 남을 수 있습니다. 권한이 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글의 참조 여부를 확인하고 해당 파일을 삭제한 뒤 시크릿 창에서 확인하세요. 이미 내려받은 사본은 회수할 수 없습니다.</dd>
 <dt>최고관리자 교체 · 최대 3명</dt><dd>후임자 Auth 계정을 만든 뒤 [계정 관리]에서 추가하고 로그인을 확인한 다음 전임자를 해제하세요. 이미 3명이면 다른 관리자의 접속을 확인하고 전임자 한 자리만 먼저 비우세요. 본인과 마지막 관리자는 해제할 수 없습니다.</dd>
+<dt>무료 플랜 용량 관리</dt><dd>[계정 관리]에서 [용량 조회 · 새로고침]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 선택 RPC 적용 시 실측·미적용 시 미측정) 현황을 확인하세요. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·백업·외부 링크를 확인한 뒤 담당자 판단으로 정리합니다.</dd>
 </dl>
 </section>
 </dialog>
@@ -108,6 +110,7 @@
 <button type="button" data-pane="access">계정 관리</button><button type="button" data-pane="developer" id="developerTab" hidden>Developer</button>
 </nav>
 <section data-pane-view="posts" class="studio-pane">
+<div id="usageAlertBanner" class="usage-alert-banner" role="status" hidden><span id="usageAlertText"></span><button type="button" id="usageAlertOpen">용량·정리 권고 보기 →</button></div>
 <div class="studio-section-bar"><div><span class="eyebrow">PUBLICATIONS</span><h2>Editorial desk.</h2></div><div class="studio-post-actions"><button id="openImporter" type="button" class="secondary">문서로 글 작성</button><button id="newPost" type="button" class="primary">＋ 새 글 작성</button></div></div>
 <section id="importPanel" class="studio-import-panel" hidden>
 <div class="studio-section-bar"><h3>문서로 글 작성</h3><button id="closeImporter" type="button" class="secondary">닫기</button></div>
@@ -278,6 +281,45 @@
 <div class="studio-role-stats"><div><small>운영 관리자</small><strong id="superadminCount">0 / 3</strong></div><div><small>운영 권한</small><strong>Full access</strong></div></div>
 <form id="memberAddForm" class="studio-member-form"><label for="memberEmail">기존 계정 이메일</label><div class="member-input-row"><input id="memberEmail" type="email" autocomplete="off" required placeholder="manager@example.com"><button type="submit" id="memberAddButton" class="primary">최고관리자 추가 →</button></div><p id="memberCapacityNote" class="studio-filter-summary" role="status"></p></form>
 <div id="memberList" class="studio-member-list" aria-live="polite"></div>
+<section id="usageMonitor" class="usage-monitor" aria-labelledby="usageMonitorTitle">
+  <div class="usage-head">
+    <div><span class="eyebrow">SUPABASE FREE TIER / CAPACITY MONITOR</span><h3 id="usageMonitorTitle">Storage &amp; Database usage.</h3></div>
+    <div class="usage-head-actions"><a href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer">Supabase 공식 Usage ↗</a><button type="button" class="secondary" id="usageRefresh">용량 조회 · 새로고침 ↻</button></div>
+  </div>
+  <p id="usageCheckedAt" class="usage-checked" role="status">미측정 · [용량 조회 · 새로고침] 버튼을 누르면 현재 세션에서 읽기 전용으로 집계합니다.</p>
+  <div class="usage-donut-grid">
+    <article id="storageUsageCard" class="usage-card" data-level="unmeasured">
+      <div class="usage-donut-wrap">
+        <svg class="usage-donut" viewBox="0 0 112 112" role="img" aria-label="파일 스토리지 사용량 미측정"><circle class="usage-donut-track" cx="56" cy="56" r="44"></circle><circle id="storageUsageArc" class="usage-donut-arc" cx="56" cy="56" r="44"></circle></svg>
+        <div class="usage-donut-center"><strong id="storageUsagePercent">—</strong><small id="storageUsageLevel">미측정</small></div>
+      </div>
+      <div class="usage-meta">
+        <div class="usage-meta-head"><h4>파일 스토리지</h4><span id="storageUsageMode" class="usage-mode-badge">미측정</span></div>
+        <p class="usage-sub">보고서 PDF·표지 이미지·운영진 사진 등 업로드한 파일을 저장합니다.</p>
+        <p id="storageUsageFigures" class="usage-figures">— / 1.00 GB (10진 기준)</p>
+        <p id="storageUsageRemaining" class="usage-remaining">남은 공간: 조회 후 표시</p>
+        <p id="storageUsageSub" class="usage-sub">sfc-media 현재 객체 스냅샷 (조직·청구기간 평균과 별도)</p>
+        <div id="storageUsageChips" class="usage-chips"></div>
+      </div>
+    </article>
+    <article id="dbUsageCard" class="usage-card" data-level="unmeasured">
+      <div class="usage-donut-wrap">
+        <svg class="usage-donut" viewBox="0 0 112 112" role="img" aria-label="데이터베이스 사용량 미측정"><circle class="usage-donut-track" cx="56" cy="56" r="44"></circle><circle id="dbUsageArc" class="usage-donut-arc" cx="56" cy="56" r="44"></circle></svg>
+        <div class="usage-donut-center"><strong id="dbUsagePercent">—</strong><small id="dbUsageLevel">미측정</small></div>
+      </div>
+      <div class="usage-meta">
+        <div class="usage-meta-head"><h4>데이터베이스</h4><span id="dbUsageMode" class="usage-mode-badge">미측정</span></div>
+        <p class="usage-sub">게시글 제목·본문, 수정 이력, 운영진 정보·사이트 설정 등을 저장합니다.</p>
+        <p id="dbUsageFigures" class="usage-figures">— / 500.0 MB (10진 기준)</p>
+        <p id="dbUsageRemaining" class="usage-remaining">남은 공간: 조회 후 표시</p>
+        <p id="dbUsageSub" class="usage-sub">PostgreSQL 클러스터 합계 RPC 기준 (미적용 시 미측정 표시)</p>
+      </div>
+    </article>
+  </div>
+  <h4 class="usage-recs-title">용량 유지 및 정리 검토 후보</h4>
+  <div id="usageRecommendations" class="usage-rec-list" aria-live="polite"></div>
+  <p class="usage-note">이 화면은 읽기 전용 참고 지표이며 자동 삭제나 자동 아카이브 전환을 수행하지 않습니다. 70%/80%/85%/95%는 SFC 내부 운영 권고 기준이며 Supabase 공식 요금·제한 시점과 다릅니다.</p>
+</section>
 <div class="studio-backup"><span class="eyebrow">DATA / EXPORT</span>
   <h3>Content archive.</h3><p>공개 및 비공개 게시글, 수정 이력, 설정과 운영 데이터를 JSON 파일로 내보냅니다. 관리자 이메일·임시글도 포함되니 안전하게 보관하세요.</p>
   <button type="button" class="secondary" id="exportData">데이터 백업(JSON) 내려받기 ↗</button>

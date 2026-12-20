@@ -1,6 +1,8 @@
 # SFC v3.x — 개발 로드맵
 
-**2026-12-21 운영 기준 — v3.0 공식 출시 및 v3.0.1 통합 완료:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) 우선. 기능 기준 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e`, #66/#67/#68 MERGED, #68 최종 후보 CI/Preview SUCCESS, [Pages #50655123530](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI #50655125058](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS. Reader 타이포그래피/부제 분리, 기본 임시 세션의 홈페이지 이동 로그아웃(로그인 유지 선택 시 유지), 공개 7탭/Reader 스크롤 진행선, Studio 계정 관리 용량 안내 적용. 첫 선행 연구 1건 및 PDF 발행 완료. RP-4/L4~L6 수용·발행은 출시 기록 기준; RP-5A/C는 일부 완료, MFA·비관리자 JWT·권한 회수·격리 복원 잔여. 용량 계기판은 설계만 완료, 별도 승인 후 v3.0.2 후보. PERF1 실배포 측정 완료, PERF2/3 v3.1+ 이관. 실제 운영진/교육/모집 등록·사진 컬럼·도메인 선택 별도 승인. 아래 출시 전 기록·SHA·미착수/차단 표기는 당시 이력이며 현황은 본 기준과 live HEAD 우선.
+**2026-12-21 v3.0.2 통합 검증 기준:** #69 문서 PR은 main `379ee5b`에 병합됐다. #70 안정화 후보 `c69494b`의 [필수 CI 17종](https://github.com/pchjesus/sfc-website/actions/runs/50661992970) 및 [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50661993051)는 SUCCESS. 수동 용량 조회, 완전/부분/오류 구분, 수정 이력 포함 참조 보호와 읽기 전용 정리 권고를 구현했다. 통합 후보는 별도 CI 및 Pages 배포 확인으로 운영 여부를 판정한다. 운영 RPC 설치 및 실 JWT 6가지 시험은 NOT RUN이며 별도 승인 필요; MFA·RP-5C·백업/복원 잔여 및 v3.1~3.4/PERF2/3 계획 유지. 자동 삭제 없음.
+
+**2026-12-21 운영 기준 — v3.0 공식 출시 및 v3.0.1 통합 완료:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) 우선. 기능 기준 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e`, #66/#67/#68 MERGED, #68 최종 후보 CI/Preview SUCCESS, [Pages #50655123530](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI #50655125058](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS. Reader 타이포그래피/부제 분리, 기본 임시 세션의 홈페이지 이동 로그아웃(로그인 유지 선택 시 유지), 공개 7탭/Reader 스크롤 진행선, Studio 계정 관리 용량 안내 적용. 첫 선행 연구 1건 및 PDF 발행 완료. RP-4/L4~L6 수용·발행은 출시 기록 기준; RP-5A/C는 일부 완료, MFA·비관리자 JWT·권한 회수·격리 복원 잔여. 당시 운영본은 용량 안내만 제공했으며 #70 통합 검증은 상단 기준을 따른다. PERF1 실배포 측정 완료, PERF2/3 v3.1+ 이관. 실제 운영진/교육/모집 등록·사진 컬럼·도메인 선택 별도 승인. 아래 출시 전 기록·SHA·미착수/차단 표기는 당시 이력이며 현황은 본 기준과 live HEAD 우선.
 
 **2026-12-20 v3.0 공식 출시 완료 (`main` `c45e3de`):** 첫 창립 전 선행 연구 공식 발행 및 실운영 익명 검증 6/6 PASS ([v3.0 공식 출시 기록](V3_LAUNCH_RECORD_2026-12-20.md)). 이제 다음 이정표는 **v3.0.1(Reader 타이포그래피 다듬기·운영 데이터 등록·MFA)** 및 **v3.1~v3.4(Library·서버 검수·실사진·SEO/도메인)**로 전환한다.
 
@@ -56,8 +58,8 @@ v1.x는 기반, v2.x는 시각 디자인과 안정화, v3.x는 실제 연구 성
 ### v3.0.1 — 운영 UX 패치 (완료)
 #67 Reader 타이포그래피 및 임시 세션 자동 로그아웃, #68 공개 7탭/Reader 공통 진행선 및 Studio 용량 운영 권고. 기능 기준 main `7dcf56d`, 최종 후보 CI 및 Pages 성공. [출시 기록](V3_LAUNCH_RECORD_2026-12-20.md).
 
-### v3.0.2 — 운영 편의·보안 보완 (후속 후보, 미착수)
-MFA·비관리자 JWT·권한 회수 등 RP-5A/C 잔여를 우선 검증한다. [용량 계기판](STUDIO_CAPACITY_MONITORING.md)은 DB/Storage 구분·관리자 전용 읽기·오류/시각/단위 표기 및 별도 migration 승인 후 구현 후보. 자동 삭제/운영 설정 변경 없음. 새 기능 때문에 기존 보고서 발행을 되돌리지 않는다; 실제 P0/P1 발견 시 즉시 위험 완화·별도 승인.
+### v3.0.2 — 운영 편의·보안 보완 (코드 검증 완료, 통합/운영 확인 분리)
+MFA·비관리자 JWT·권한 회수 등 RP-5A/C 잔여를 우선 검증한다. [용량 계기판](STUDIO_CAPACITY_MONITORING.md)은 #70 수동 조회·DB/Storage 구분·관리자 전용 읽기·오류/시각/단위 표기·참조 보호 구현 및 합성 검증 완료. 실제 배포는 통합 SHA의 CI/Pages로 확인하며 운영 RPC migration과 실 JWT 6가지 시험은 별도 승인 전 NOT RUN. 자동 삭제/운영 설정 변경 없음. 새 기능 때문에 기존 보고서 발행을 되돌리지 않는다; 실제 P0/P1 발견 시 즉시 위험 완화·별도 승인.
 
 ### v3.1 — Research Library
 기존 검색을 확장: 기업/산업 명칭 정규화, 동일 기업/산업/후속 연구 관련 연결, 연도·학기·저자(복수 저자)·연구 유형, 필요한 경우 종목코드/키워드. 관련 보고서는 설명 가능한 규칙, 공개 자료만. 기존 query URL 상태 및 뒤로가기 유지. 페이지네이션과 안정적 정렬, 산업 목록은 이미 400행 단위로 최대 10,000행을 조회하며, 데이터 증가 시 집계/정확한 count/검색 쿼리 비용과 상한 정책을 PERF3에서 검토한다.

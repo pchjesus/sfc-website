@@ -577,8 +577,291 @@
     const link=document.createElement("a");link.href=url;link.download="sfc-diagnostic-"+new Date().toISOString().slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   $("devGoAccounts").addEventListener("click",()=>{if(util().getRole()==="developer")util().showPane("access");});
+  let usageSequence=0,usageBusy=false,usageController=null;
+  const DONUT_CIRC=2*Math.PI*44;
+  const USAGE_TIMEOUT_MS=15_000,USAGE_TOTAL_MS=45_000;
+  // One deadline for all pages. PostgREST accepts AbortSignal; Storage may not.
+  function usageRequest(signal,deadline,build){
+    return new Promise((resolve,reject)=>{
+      const ms=Math.min(USAGE_TIMEOUT_MS,deadline-Date.now());
+      if(signal.aborted||ms<=0)throw Error("조회 시간 초과");
+      const controller=new AbortController();
+      const cleanup=()=>{clearTimeout(timer);signal.removeEventListener("abort",stop);};
+      const stop=()=>{cleanup();controller.abort();reject(Error("조회 시간 초과"));};
+      const timer=setTimeout(stop,ms);
+      signal.addEventListener("abort",stop,{once:true});
+      Promise.resolve().then(()=>{
+        if(controller.signal.aborted||Date.now()>=deadline)throw Error("조회 중단");
+        const query=build();
+        return query?.abortSignal?query.abortSignal(controller.signal):query;
+      }).then(resolve,reject).finally(cleanup);
+    });
+  }
+  async function listStorageFiles(active,pageSize=100){
+    const storage=client().storage?.from?.("sfc-media");
+    const MAX_DEPTH=4,MAX_FOLDERS=20,MAX_FILES=2000,MAX_REQUESTS=50;
+    const queue=[""],seen=new Set(),ids=new Set(),files=[],reasons=new Set();
+    let folders=0,requests=0,missingSizeCount=0,error=null;
+    scan: while(queue.length){
+      if(folders>=MAX_FOLDERS){reasons.add("폴더 탐색 상한(20개) 도달");break;}
+      const prefix=queue.shift();folders++;
+      for(let offset=0;;offset+=pageSize){
+        if(!active()){reasons.add("조회 중단");break scan;}
+        if(requests>=MAX_REQUESTS){reasons.add("목록 요청 상한(50회) 도달");break scan;}
+        requests++;
+        let res;
+        try{
+          res=await active.request(()=>storage.list(prefix,{limit:pageSize,offset,sortBy:{column:"name",order:"asc"}}));
+        }catch{error="Storage 조회 실패 또는 시간 초과";break scan;}
+        const batch=res?.data;
+        if(res?.error||!Array.isArray(batch)||batch.length>pageSize){error="Storage 목록 조회 실패 또는 응답 오류";break scan;}
+        for(const item of batch){
+          if(typeof item?.name!=="string"||!item.name.trim()||item.name.includes("/")||[".",".."].includes(item.name)){
+            error="객체 이름 오류";break scan;
+          }
+          const full=prefix?prefix+"/"+item.name:item.name;
+          if(seen.has(full)){reasons.add("목록 중복");break scan;}
+          seen.add(full);
+          if(item.id===null&&item.metadata===null){
+            if(full.split("/").length>MAX_DEPTH)reasons.add("하위 깊이 상한(4) 도달");
+            else queue.push(full);
+            continue;
+          }
+          if(typeof item.id!=="string"||!item.id.trim()){error="객체 식별자 오류";break scan;}
+          if(ids.has(item.id)){reasons.add("객체 중복");break scan;}
+          ids.add(item.id);
+          const size=window.SFC_USAGE.parseByteCount(item.metadata?.size);
+          if(size===null)missingSizeCount++;
+          files.push({path:full,size});
+          if(files.length===MAX_FILES&&(batch.length===pageSize||item!==batch.at(-1)||queue.length)){
+            reasons.add("파일 수 상한(2000개) 도달");break scan;
+          }
+        }
+        if(batch.length<pageSize)break;
+      }
+    }
+    return {files,complete:!error&&!reasons.size&&!missingSizeCount,truncatedReasons:[...reasons],missingSizeCount,error,requests,folders};
+  }
+  async function readRefRows(table,columns,active,fallbackColumns=null){
+    const PAGE=500,MAX_ROWS=2000,rows=[],seen=new Set();
+    const key=table==="cms_site_settings"?"key":"id";
+    let cols=columns,total=null;
+    const failed=reason=>({rows,complete:false,error:table+" "+reason});
+    while(active()&&rows.length<MAX_ROWS){
+      let res;
+      try{
+        res=await active.request(()=>client().from(table).select(cols,{count:"exact"})
+          .order(key,{ascending:true}).range(rows.length,rows.length+PAGE-1));
+      }catch{return failed("조회 실패 또는 시간 초과");}
+      if(!rows.length&&fallbackColumns&&cols===columns&&missingPhotoColumn(res?.error)&&
+        (res.error.code==="42703"?/column (?:cms_people\.)?"?photo_url"? does not exist/i:
+          /could not find the 'photo_url' column of 'cms_people' in the schema cache/i).test(res.error.message)){
+        cols=fallbackColumns;continue;
+      }
+      if(res?.error)return failed("조회 실패");
+      const batch=res?.data,count=res?.count;
+      if(!Array.isArray(batch)||!Number.isSafeInteger(count)||count<0||batch.length>PAGE||
+        (total!==null&&total!==count)||rows.length+batch.length>count)return failed("응답 또는 행 수 불일치");
+      total=count;
+      const fields=cols.split(",");
+      for(const row of batch){
+        const id=row?.[key];
+        if(!(typeof id==="string"&&id.trim()||Number.isSafeInteger(id))||seen.has(String(id))||
+          fields.some(k=>!Object.hasOwn(row,k))||
+          (table==="cms_post_revisions"&&(!row.snapshot||typeof row.snapshot!=="object"||Array.isArray(row.snapshot)))||
+          (table==="cms_site_settings"&&(!row.value||typeof row.value!=="object"))||
+          ["body","attachment_url","cover_url","photo_url"].some(k=>row[k]!=null&&typeof row[k]!=="string"))
+          return failed("행 누락·중복 또는 형식 오류");
+        seen.add(String(id));rows.push(row);
+      }
+      if(rows.length===count)return {rows,complete:true,legacy:cols!==columns};
+      if(batch.length<PAGE)return failed("페이지 누락");
+    }
+    return {rows,complete:false,truncated:true};
+  }
+  function setDonut(prefix,displayCenter,arcPercent,level,levelLabel){
+    const card=$(prefix+"Card"),arc=$(prefix+"Arc"),pct=$(prefix+"Percent"),lvl=$(prefix+"Level");
+    if(!card||!arc)return;
+    card.dataset.level=level;
+    const offset=DONUT_CIRC*(1-Math.min(100,Math.max(0,arcPercent))/100);
+    arc.style.strokeDashoffset=offset.toFixed(2);
+    pct.textContent=displayCenter;
+    lvl.textContent=levelLabel;
+    const svg=card.querySelector(".usage-donut");
+    if(svg)svg.setAttribute("aria-label",(prefix==="storageUsage"?"파일 스토리지":"데이터베이스")+" 사용량 "+displayCenter+" ("+levelLabel+")");
+  }
+  function resetUsageMonitor(){
+    usageSequence++;usageBusy=false;usageController?.abort();usageController=null;
+    if(!$("usageMonitor"))return;
+    $("usageMonitor").removeAttribute("data-checked");
+    $("usageRefresh").disabled=false;
+    $("usageCheckedAt").textContent="미측정 · [용량 조회 · 새로고침] 버튼을 누르면 현재 세션에서 읽기 전용으로 집계합니다.";
+    setDonut("storageUsage","—",0,"unmeasured","미측정");
+    setDonut("dbUsage","—",0,"unmeasured","미측정");
+    $("storageUsageMode").textContent="미측정";
+    $("storageUsageFigures").textContent="— / 1.00 GB (10진 기준)";
+    $("storageUsageRemaining").textContent="남은 공간: 조회 후 표시";
+    $("storageUsageSub").textContent="sfc-media 현재 객체 스냅샷 (조직·청구기간 평균과 별도)";
+    $("storageUsageChips").replaceChildren();
+    $("dbUsageMode").textContent="미측정";
+    $("dbUsageFigures").textContent="— / 500.0 MB (10진 기준)";
+    $("dbUsageRemaining").textContent="남은 공간: 조회 후 표시";
+    $("dbUsageSub").textContent="PostgreSQL 클러스터 합계 RPC 기준 (미적용 시 미측정 표시)";
+    $("usageRecommendations").replaceChildren();
+    $("usageAlertBanner").hidden=true;
+    $("usageAlertText").textContent="";
+  }
+  function renderUsageSummary(summary){
+    const api=window.SFC_USAGE;
+    const st=summary.storage,db=summary.db;
+    setDonut("storageUsage",st.displayCenter,st.arcPercent,st.level,st.levelLabel);
+    $("storageUsageMode").textContent=st.state==="complete"?"버킷 스냅샷":(st.state==="partial"?"부분 집계":"확인 불가");
+    $("storageUsageFigures").textContent=st.state==="error"
+      ?"확인 불가 / "+api.formatBytes(st.limitBytes)+" (10진 기준)"
+      :(st.state==="partial"?(st.level==="partial"?"확정 불가":"최소 "+st.bytes.toLocaleString("ko-KR")+" B"):api.formatBytes(st.bytes))+" / "+api.formatBytes(st.limitBytes)+" (10진 기준)";
+    $("storageUsageRemaining").textContent=st.remainingBytes!==null
+      ?"남은 공간: "+api.formatBytes(st.remainingBytes)
+      :(st.state==="partial"?"남은 공간: 부분 집계로 확정 불가":"남은 공간: 확인 불가");
+    $("storageUsageSub").textContent=st.issues.length
+      ?"제한·오류: "+st.issues.join(" · ")+" · "+st.scopeNote
+      :"총 "+st.fileCount+"개 파일 · "+st.scopeNote;
+    const chips=$("storageUsageChips");chips.replaceChildren();
+    const b=st.breakdown;
+    if(b.activeCount)chips.append(n("span","usage-chip","현재 참조 "+b.activeCount+"개 · "+api.formatBytes(b.activeBytes)));
+    if(b.revisionCount)chips.append(n("span","usage-chip","수정 이력 보존 "+b.revisionCount+"개 · "+api.formatBytes(b.revisionBytes)));
+    if(b.trashedCount)chips.append(n("span","usage-chip is-warn","휴지통 참조 "+b.trashedCount+"개 · "+api.formatBytes(b.trashedBytes)));
+    if(b.unreferencedCount)chips.append(n("span","usage-chip is-warn","확인된 참조 없음 "+b.unreferencedCount+"개 · "+api.formatBytes(b.unreferencedBytes)));
+    if(b.unknownCount)chips.append(n("span","usage-chip is-warn","참조 불명 "+b.unknownCount+"개 · "+api.formatBytes(b.unknownBytes)));
+
+    setDonut("dbUsage",db.displayCenter,db.arcPercent,db.level,db.levelLabel);
+    $("dbUsageMode").textContent=db.modeLabel;
+    $("dbUsageFigures").textContent=db.status==="actual"
+      ?api.formatBytes(db.bytes)+" / "+api.formatBytes(db.limitBytes)+" (10진 기준)"
+      :"미측정 / "+api.formatBytes(db.limitBytes)+" (10진 기준)";
+    $("dbUsageRemaining").textContent=db.remainingBytes!==null
+      ?"남은 공간: "+api.formatBytes(db.remainingBytes)
+      :(db.contentEstimateBytes!==null?"보조 참고 · 조회된 CMS 콘텐츠 직렬화 "+api.formatBytes(db.contentEstimateBytes)+" (DB 전체 크기 아님)":"남은 공간: 공식 Supabase Usage에서 확인");
+    $("dbUsageSub").textContent=(db.error?"오류: "+db.error+" · ":"")+db.scopeNote;
+
+    const recHost=$("usageRecommendations");recHost.replaceChildren();
+    const badgeLabel={high:"정리 검토",medium:"검토 후보",info:"운영 안내"};
+    for(const rec of summary.recommendations){
+      const box=n("div","usage-rec");box.dataset.severity=rec.severity;
+      const head=n("div","usage-rec-head");
+      head.append(n("span","usage-rec-badge",badgeLabel[rec.severity]||"안내"),n("strong","",rec.title));
+      box.append(head,n("p","",rec.detail));
+      if(rec.items?.length){
+        const ul=n("ul","");
+        for(const item of rec.items)ul.append(n("li","",item.title+(item.detail?" ("+item.detail+")":"")));
+        box.append(ul);
+      }
+      recHost.append(box);
+    }
+    $("usageMonitor").dataset.checked=summary.checkedAt;
+    $("usageCheckedAt").textContent="최근 확인: "+new Date(summary.checkedAt).toLocaleString("ko-KR")+" · 무료 플랜 기준(Storage 1 GB / DB 500 MB, 10진 기준)";
+    $("usageAlertBanner").hidden=!summary.bannerNeeded;
+    $("usageAlertText").textContent=summary.bannerMessage;
+  }
+  async function loadUsageMonitor(){
+    const api=window.SFC_USAGE;
+    if(!api||!$("usageMonitor")||usageBusy)return;
+    const active=session(),owner=util().getUser()?.id,role=util().getRole();
+    if(!active()||!["admin","developer"].includes(role))return;
+    const btn=$("usageRefresh"),previous=$("usageMonitor").hasAttribute("data-checked");
+    resetUsageMonitor(); // No earlier gauge, warning or cleanup advice survives a refresh.
+    const seq=usageSequence,started=Date.now(),controller=new AbortController();
+    usageController=controller;usageBusy=true;btn.disabled=true;
+    const still=()=>active()&&seq===usageSequence&&role===util().getRole();
+    still.request=build=>usageRequest(controller.signal,started+USAGE_TOTAL_MS,build);
+    async function verifyAccess(){
+      const table=role==="developer"?"cms_developers":"cms_admins";
+      const result=await still.request(()=>client().from(table).select("user_id").eq("user_id",owner).maybeSingle());
+      if(result?.error||result?.data?.user_id!==owner)throw Error("권한 확인 불가");
+    }
+    $("usageCheckedAt").textContent="읽기 전용 사용량 집계 중…";
+    try{
+      await verifyAccess();
+      if(!still())return;
+      const rpcPromise=typeof client().rpc==="function"
+        ?still.request(()=>client().rpc("sfc_db_usage_bytes")).catch(()=>({error:{code:"TIMEOUT"}}))
+        :Promise.resolve({error:{code:"UNSUPPORTED"}});
+      const [rpcRes,storageRes,postsRes,revsRes,peopleRes,settingsRes]=await Promise.all([
+        rpcPromise,
+        listStorageFiles(still),
+        readRefRows("cms_posts","id,kind,status,title,attachment_url,cover_url,body,published_at,scheduled_at,deleted_at",still),
+        readRefRows("cms_post_revisions","id,snapshot",still),
+        readRefRows("cms_people","id,photo_url",still,"id"),
+        readRefRows("cms_site_settings","key,value",still)
+      ]);
+      if(!still())return;
+      await verifyAccess();
+      if(!still())return;
+      let dbStatus="unmeasured",dbActualBytes=null,dbError=null;
+      const rpcCode=String(rpcRes?.error?.code||"");
+      if(!rpcRes?.error){
+        const parsed=api.parseByteCount(rpcRes?.data);
+        if(parsed!==null){dbStatus="actual";dbActualBytes=parsed;}
+        else{dbStatus="error";dbError="RPC 응답 형식이 올바르지 않습니다.";}
+      }else if(rpcCode==="PGRST202"||rpcCode==="42883"||rpcCode==="UNSUPPORTED"){
+        dbStatus="unmeasured";
+      }else if(rpcCode==="42501"||/permission|denied|superadmin/i.test(String(rpcRes.error.message||""))){
+        dbStatus="error";dbError="권한 거부";
+      }else{
+        dbStatus="error";dbError="RPC 조회 오류 또는 시간 초과";
+      }
+
+      const refsIssues=[];
+      for(const [label,r] of [["게시글",postsRes],["수정 이력",revsRes],["운영진",peopleRes],["사이트 설정",settingsRes]]){
+        if(r.error)refsIssues.push(r.error);
+        else if(r.truncated)refsIssues.push(label+" 조회 상한(2,000행) 도달");
+      }
+      const refsComplete=[postsRes,revsRes,peopleRes,settingsRes].every(r=>r.complete===true)&&dbError!=="권한 거부";
+      if(dbError==="권한 거부")refsIssues.push("RPC 권한 확인 불가");
+      const dbContentEstimateBytes=(dbStatus!=="actual"&&refsComplete)
+        ?api.estimateJsonBytes({cms_posts:postsRes.rows,cms_post_revisions:revsRes.rows,cms_people:peopleRes.rows,cms_site_settings:settingsRes.rows})
+        :null;
+
+
+      const summary=api.classifyUsage({
+        projectUrl:window.SFC_CMS_CONFIG?.url||"",
+        files:storageRes.files,
+        storageComplete:storageRes.complete,
+        storageTruncatedReasons:storageRes.truncatedReasons,
+        storageMissingSizeCount:storageRes.missingSizeCount,
+        storageError:storageRes.error,
+        posts:postsRes.rows,
+        revisions:revsRes.rows,
+        people:peopleRes.rows,
+        settings:settingsRes.rows,
+        refsComplete,refsIssues,
+        dbStatus,dbActualBytes,dbError,dbContentEstimateBytes,
+        tableCounts:{cms_posts:postsRes.rows.length,cms_post_revisions:revsRes.rows.length,cms_people:peopleRes.rows.length,cms_site_settings:settingsRes.rows.length}
+      });
+      if(Date.now()-started>=USAGE_TOTAL_MS)throw Error("전체 시간 초과");
+      renderUsageSummary(summary);
+      const counts=summary.db.tableCounts;
+      $("usageCheckedAt").textContent+=" · Storage "+storageRes.requests+"회 / "+storageRes.folders+"폴더 · 참조 "+
+        (summary.refsComplete?"조회 완료":"불완전")+" (게시글 "+counts.cms_posts+", 이력 "+counts.cms_post_revisions+
+        ", 운영진 "+counts.cms_people+(peopleRes.legacy?" 사진 열 없음":"")+", 설정 "+counts.cms_site_settings+
+        ") · "+new Date(started).toLocaleTimeString("ko-KR")+"부터 별도 요청으로 조회해 그 사이 변경될 수 있습니다.";
+    }catch{
+      if(!still())return;
+      setDonut("storageUsage","—",0,"error","확인 불가");
+      setDonut("dbUsage","—",0,"error","확인 불가");
+      $("storageUsageMode").textContent=$("dbUsageMode").textContent="확인 불가";
+      $("usageRecommendations").replaceChildren();
+      $("usageAlertBanner").hidden=true;
+      $("usageCheckedAt").textContent="최신 조회 실패 · 권한 또는 조회 시간 제한을 확인하고 다시 조회하세요."+
+        (previous?" 오래된 결과와 권고를 지웠습니다.":"");
+    }finally{
+      if(still()){usageBusy=false;usageController=null;btn.disabled=false;}
+    }
+  }
+  $("usageRefresh")?.addEventListener("click",()=>loadUsageMonitor());
+  $("usageAlertOpen")?.addEventListener("click",()=>util().showPane("access"));
   window.addEventListener("sfc:admin-cleared",()=>{
     generation++;diagnosticSequence++;lastDiagnostic=null;for(const id of ["siteLoadState","peopleLoadState","sessionLoadState","recruitLoadState"])$(id).textContent="조회 전";clearInspection();$("inspectBackupFile").value="";
+    resetUsageMonitor();
     state.site={};state.recruitment={};state.people=[];state.sessions=[];state.admins=[];
     for(const [key,id] of Object.entries(formIds)){
       settingVersions[key]=null;dirtyForms[key]=false;lockForm(key,false);$(id).reset();

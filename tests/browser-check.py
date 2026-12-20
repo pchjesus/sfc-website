@@ -549,6 +549,132 @@ with sync_playwright() as p:
   assert x.evaluate("localStorage.getItem('sfc-admin-remember-email')") is None
   x.context.close()
  ok('tab-only and opt-in persistent sessions, homepage-nav logout cleanup and separate email memory')
+ x=page(width=1440);x.goto(base+'/admin.html')
+ # Login must NOT automatically trigger storage.list or DB usage RPC bulk queries.
+ assert not x.evaluate("mock.calls.some(c=>c.op==='storage.list'||c.op==='rpc')")
+ x.click('[data-pane="access"]')
+ expect(x.locator('#usageMonitor')).to_be_visible()
+ expect(x.locator('#capacityGuide')).to_be_visible()
+ expect(x.locator('#storageUsagePercent')).to_have_text('—')
+ expect(x.locator('#dbUsagePercent')).to_have_text('—')
+ expect(x.locator('#dbUsageLevel')).to_have_text('미측정')
+ assert x.evaluate("!mock.monitorReads?.length&&!mock.calls.some(c=>c.op==='storage.list'||c.op==='rpc')")
+ # Populate >100 paginated files (105 files across 2 pages), revision-only PDF, and old trash.
+ x.evaluate("""()=>{
+  const base=(window.SFC_CMS_CONFIG?.url||'https://example.supabase.co')+'/storage/v1/object/public/sfc-media/';
+  mock.storageFiles=[
+   {path:'reports/heavy.pdf',size:820*1000*1000,updated_at:'2024-01-01T00:00:00Z'},
+   {path:'reports/rev-only.pdf',size:12*1000*1000,updated_at:'2025-01-01T00:00:00Z'},
+   {path:'reports/orphan.pdf',size:18*1000*1000,updated_at:'2026-01-01T00:00:00Z'}
+  ];
+  for(let i=0;i<102;i++)mock.storageFiles.push({path:'reports/extra-'+String(i).padStart(3,'0')+'.png',size:1000,updated_at:'2026-01-01T00:00:00Z'});
+  mock.rows[0].kind='research';mock.rows[0].status='published';
+  mock.rows[0].attachment_url=base+'reports/heavy.pdf';
+  mock.rows[0].published_at='2023-06-01T00:00:00Z';
+  mock.history.push({id:99,post_id:'a',snapshot:{attachment_url:base+'reports/rev-only.pdf',body:''}});
+  mock.rows.push({id:'old-trash',kind:'research',status:'draft',title:'Old Trashed Draft',excerpt:'',body:'',updated_at:'2026-09-01T00:00:00Z',deleted_at:'2026-09-01T00:00:00Z'});
+ }""")
+ x.click('#usageRefresh')
+ expect(x.locator('#storageUsageCard')).to_have_attribute('data-level','danger')
+ expect(x.locator('#storageUsagePercent')).to_contain_text('85%')
+ expect(x.locator('#storageUsageChips')).to_contain_text('수정 이력 보존 1개')
+ expect(x.locator('#storageUsageChips')).to_contain_text('확인된 참조 없음 103개')
+ expect(x.locator('#dbUsagePercent')).to_have_text('—')
+ expect(x.locator('#dbUsageMode')).to_contain_text('RPC 미적용')
+ expect(x.locator('#usageRecommendations')).to_contain_text('휴지통 30일 이상 방치 글 1건')
+ expect(x.locator('#usageRecommendations')).to_contain_text('확인된 참조 없는 파일 103개')
+ expect(x.locator('#usageRecommendations')).to_contain_text('장기 보관·대용량 PDF 보고서 1건')
+ # Switching back to Posts shows the >=80% alert banner and jumps back to Accounts.
+ x.click('[data-pane="posts"]')
+ expect(x.locator('#usageAlertBanner')).to_be_visible()
+ expect(x.locator('#usageAlertText')).to_contain_text('Storage 85%')
+ # Verify the exact inventory reads, partial state and independent measurements.
+ reads=x.evaluate("mock.monitorReads")
+ assert [r['table'] for r in reads]==['cms_posts','cms_post_revisions','cms_people','cms_site_settings'],reads
+ assert [r['columns'] for r in reads]==['id,kind,status,title,attachment_url,cover_url,body,published_at,scheduled_at,deleted_at','id,snapshot','id,photo_url','key,value']
+ assert all(r['range']==[0,499] and r['sorts']==[['key' if r['table']=='cms_site_settings' else 'id',True]] for r in reads)
+ assert x.evaluate("mock.calls.filter(c=>c.op==='storage.list').length")==3
+ assert x.evaluate("mock.calls.filter(c=>c.op==='rpc').length")==1
+ x.click('#usageAlertOpen')
+ expect(x.locator('#usageMonitor')).to_be_visible()
+ # Permission-denied RPC shows error state ('확인 불가'), then valid string bigint shows critical (96%).
+ x.evaluate("mock.rpcError={code:'42501',message:'superadmin access required'}")
+ x.click('#usageRefresh')
+ expect(x.locator('#dbUsageCard')).to_have_attribute('data-level','error')
+ expect(x.locator('#dbUsageLevel')).to_have_text('확인 불가')
+ x.evaluate("mock.rpcError=null;mock.dbUsageBytes='480000000'")
+ x.click('#usageRefresh')
+ expect(x.locator('#dbUsageCard')).to_have_attribute('data-level','critical')
+ expect(x.locator('#dbUsagePercent')).to_have_text('96%')
+ expect(x.locator('#dbUsageMode')).to_contain_text('PostgreSQL 실측')
+ for width in [360,390,768,1440]:
+  x.set_viewport_size(dict(width=width,height=900))
+  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+ x.set_viewport_size(dict(width=720,height=450)) # 200% zoom equivalent of 1440x900
+ assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),'200% zoom'
+ x.emulate_media(reduced_motion='reduce')
+ expect(x.locator('#usageMonitor svg[role=img]')).to_have_count(2)
+ assert x.locator('.usage-donut-arc').first.evaluate("el=>getComputedStyle(el).transitionDuration==='0s'")
+ assert x.locator('#usageMonitor a').first.get_attribute('href')=='https://supabase.com/dashboard/org/_/usage'
+ x.evaluate("""mock.storageFiles=[{path:'a',size:806000000},{path:'b',missingMeta:true}];mock.dbUsageBytes=0""")
+ x.focus('#usageRefresh');x.keyboard.press('Enter')
+ expect(x.locator('#storageUsagePercent')).to_have_text('≥80%')
+ expect(x.locator('#storageUsageSub')).to_contain_text('누락 1건')
+ expect(x.locator('#storageUsageMode')).to_have_text('부분 집계')
+ expect(x.locator('#usageAlertText')).to_contain_text('최소 80%')
+ expect(x.locator('#usageRecommendations')).not_to_contain_text('확인된 참조 없는 파일')
+ expect(x.locator('#dbUsagePercent')).to_have_text('0%')
+ x.evaluate("mock.storageListFail=true;mock.dbUsageBytes=100000000")
+ x.click('#usageRefresh');expect(x.locator('#storageUsageMode')).to_have_text('확인 불가')
+ expect(x.locator('#dbUsagePercent')).to_have_text('20%')
+ expect(x.locator('#usageAlertBanner')).to_be_hidden()
+ x.evaluate("mock.storageListFail=false;mock.storageFiles=[{path:'a',size:10}];mock.readFailTable='cms_post_revisions'")
+ x.click('#usageRefresh');expect(x.locator('#storageUsageChips')).to_contain_text('참조 불명')
+ expect(x.locator('#usageRecommendations')).not_to_contain_text('확인된 참조 없는 파일')
+ x.evaluate("mock.readFailTable=null;mock.admins=[]")
+ x.click('#usageRefresh');expect(x.locator('#usageCheckedAt')).to_contain_text('오래된 결과')
+ expect(x.locator('#usageRecommendations')).to_be_empty()
+ expect(x.locator('#dbUsagePercent')).to_have_text('—')
+ # Hold A, sign out, start B, then deliver A while B still owns the lock.
+ x.evaluate("""()=>{
+   mock.admins=[{user_id:'test-user'}];mock.pending=[];
+   const db=SFC_STUDIO.getClient();mock.originalRPC=db.rpc;
+   db.rpc=()=>new Promise(resolve=>mock.pending.push(resolve));
+ }""")
+ x.click('#usageRefresh');x.wait_for_function('mock.pending.length===1')
+ x.evaluate("mock.authEvent('SIGNED_OUT');mock.mode='developer';mock.authEvent('SIGNED_IN',{user:{id:'developer-test'}})")
+ expect(x.locator('#studioRole')).to_have_text('DEVELOPER')
+ x.click('[data-pane="access"]')
+ expect(x.locator('#usageRecommendations')).to_be_empty()
+ x.click('#usageRefresh');x.wait_for_function('mock.pending.length===2')
+ x.evaluate("mock.pending[0]({data:490000000});document.getElementById('usageRefresh').click()")
+ expect(x.locator('#usageRefresh')).to_be_disabled()
+ expect(x.locator('#usageAlertBanner')).to_be_hidden()
+ assert x.evaluate('mock.pending.length')==2
+ x.evaluate("mock.pending[1]({data:200000000})")
+ expect(x.locator('#dbUsagePercent')).to_have_text('40%')
+ expect(x.locator('#usageRefresh')).to_be_enabled()
+ # Simulate deadline expiry between pages, without waiting 45 seconds.
+ x.evaluate("""()=>{
+  const db=SFC_STUDIO.getClient();db.rpc=mock.originalRPC;
+  mock.time=Date.now;mock.oldFrom=db.storage.from;
+  db.storage.from=()=>({list:async()=>{
+   Date.now=()=>mock.time()+46000;
+   return {data:Array.from({length:100},(_,i)=>({name:'a'+i,id:'x'+i,metadata:{size:1}}))};
+  }});
+ }""")
+ x.click('#usageRefresh');expect(x.locator('#usageCheckedAt')).to_contain_text('최신 조회 실패')
+ expect(x.locator('#usageRefresh')).to_be_enabled()
+ x.evaluate("Date.now=mock.time;SFC_STUDIO.getClient().storage.from=mock.oldFrom;mock.dbUsageBytes=250000000")
+ x.click('#usageRefresh');expect(x.locator('#dbUsagePercent')).to_have_text('50%')
+ x.evaluate("()=>{SFC_STUDIO.getClient().rpc=()=>new Promise(resolve=>mock.pending.push(resolve));}")
+ x.click('#usageRefresh');x.wait_for_function('mock.pending.length===3')
+ x.evaluate("mock.developers=[];mock.pending[2]({data:490000000})")
+ expect(x.locator('#usageCheckedAt')).to_contain_text('권한')
+ expect(x.locator('#usageAlertBanner')).to_be_hidden()
+ expect(x.locator('#usageRecommendations')).to_be_empty()
+ x.context.close()
+ ok('v3.0.2 manual-first Storage/DB monitor, paginated list, revision protection, RPC states and 4 widths + 200% zoom')
  x=page(width=360);x.goto(base+'/admin.html')
  article=x.locator('.admin-post-item').filter(has_text='Article A');article.click()
  x.fill('#postSchedule','2099-01-01T09:00')

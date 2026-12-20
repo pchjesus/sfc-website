@@ -6,7 +6,7 @@
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
-  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:path.startsWith("people/")?(window.SFC_CMS_CONFIG?.url||url)+"/storage/v1/object/public/"+bucket+"/"+path:"https://example.invalid/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:m.removeFail?null:paths.map(name=>({name})),error:m.removeFail?{message:"simulated removal failure"}:null};}})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
+  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:path.startsWith("people/")?(window.SFC_CMS_CONFIG?.url||url)+"/storage/v1/object/public/"+bucket+"/"+path:"https://example.invalid/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:m.removeFail?null:paths.map(name=>({name})),error:m.removeFail?{message:"simulated removal failure"}:null};},list:async(prefix="",opts={})=>{m.calls.push({op:"storage.list",prefix,opts});if(m.storageListFail)return {data:null,error:{message:"simulated storage list failure"}};const items=(m.storageFiles||[]).filter(f=>{const dir=f.path.includes("/")?f.path.slice(0,f.path.lastIndexOf("/")):"";return dir===prefix;}).map(f=>({name:f.path.includes("/")?f.path.slice(f.path.lastIndexOf("/")+1):f.path,id:"mock-"+f.path,updated_at:f.updated_at||"2026-12-20T00:00:00Z",metadata:f.missingMeta?null:{size:f.size}}));const subdirs=new Set();for(const f of (m.storageFiles||[])){const rel=prefix?(f.path.startsWith(prefix+"/")?f.path.slice(prefix.length+1):""):f.path;if(rel.includes("/"))subdirs.add(rel.slice(0,rel.indexOf("/")));}for(const d of subdirs)items.push({name:d,id:null,metadata:null});items.sort((a,b)=>String(a.name).localeCompare(String(b.name)));const off=Number(opts?.offset||0),lim=Number(opts?.limit||100);return {data:items.slice(off,off+lim),error:null};}})},rpc:async(name)=>{m.calls.push({op:"rpc",name});if(m.rpcDelay)await new Promise(r=>setTimeout(r,m.rpcDelay));if(m.rpcError)return {data:null,error:m.rpcError};if(name==="sfc_db_usage_bytes"&&(typeof m.dbUsageBytes==="number"||typeof m.dbUsageBytes==="string"))return {data:m.dbUsageBytes,error:null};return {data:null,error:{code:"PGRST202",message:"function not found"}};},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
    if(m.throwConnection)throw Error("synthetic connection failure");
    const q={table,op:'select',filters:[],payload:null,one:false};
    q.sorts=[];q.maxRows=null;q.rangeRows=null;q.orFilters=[];
@@ -65,6 +65,7 @@
      return {data:clone(saved),error:null};
     }
     if(m.readDelay&&table==='cms_site_settings')await new Promise(r=>setTimeout(r,m.readDelay));
+    if(q.rangeRows&&q.withCount)(m.monitorReads??=[]).push({table,columns:q.columns,range:q.rangeRows,sorts:q.sorts});
     if(m.readFailTable===table)return {data:null,error:{message:'synthetic read failure'},count:null};
     if(table==='cms_people'&&q.columns?.split(',').includes('photo_url')){
       m.peoplePhotoReads++;
@@ -96,7 +97,7 @@
     if(q.rangeRows)data=data.slice(q.rangeRows[0],q.rangeRows[1]+1);
     if(q.columns&&q.columns!=='*'){
       const keys=q.columns.split(',').map(k=>k.trim());
-      data=data.map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])));
+      data=data.map(r=>Object.fromEntries(keys.map(k=>[k,q.withCount&&q.rangeRows?r[k]??null:r[k]])));
     }
     const result={data:clone(q.one?(data[0]||null):data),error:null,count:q.withCount?count:null};
     // Test delayed response captured before a session change, rather than a new query.
