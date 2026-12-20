@@ -1,5 +1,7 @@
 # SFC — Performance & Efficiency (PERF0–PERF4)
 
+**2026-12-21 v3.0.1 운영 기준:** PERF0 핵심 실측 및 #60/#62 PERF1 반응형 이미지·실배포 반복 측정 완료. 모바일 Cold LCP 2.544s(목표 2.5s 근접, field p75 아님), TBT 685ms. PERF2/3 v3.1+ 수요와 측정 근거에 따라 선택, PERF4 후속. #68 공통 스크롤 rAF/ResizeObserver 적용, 신규 성능 실측은 하지 않음. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
+
 **2026-12-20 PERF1 구현·배포 및 실배포 5회 공식 재측정 완료 (`main` `dca7f5c`):** [PR #60](https://github.com/pchjesus/sfc-website/pull/60) (`1697c8c`)에서 Hero 3장·Featured 1장 승인 사진에 반응형 `srcset`/`sizes`를 적용해 `main` 배포 완료. 실배포 `https://pchjesus.github.io/sfc-website/` (`dca7f5c`) 대상 Chromium 159.0.8154.6 / DPR 1 / 각 5회 반복 실측(2026-12-20 05:49 UTC): **모바일 Cold(390×844, Slow 4G+4×CPU) LCP `6,272ms` (`4fd5482`, 3x) → `2,544ms` (`dca7f5c`, 5x, 범위 2,508–2,580ms, -59.4%)**, 모바일 이미지 4장 `274,701 B`(268.3 KiB, Hero 1 `w=960` `158,601 B`), CLS `0.0046`; **Desktop Cold LCP `428ms`** (376–680ms), CLS `0.0014`, 7탭·Reader long task 0건. Lighthouse Speed Index 및 실사용자 CrUX INP는 **NOT RUN** 유지. 모바일 Cold LCP가 목표 수준(~2.5s)에 도달하고 CLS < 0.1이므로 **PERF2/PERF3(SDK 지연, 초기 `cms_posts` 조회 통합, 폰트 정리) 및 PERF4는 v3.1+로 이관**한다. 상세 표는 [감사·실측 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md) 8절 참조.
 
 **2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
@@ -28,9 +30,9 @@
 | 단계 | 예정 시기 | 핵심 작업 | 완료 기준 | 상태 |
 |---|---|---|---|---|
 | PERF0 Performance Audit | 자문 또는 자료 수령 후 승인 | 현재 운영 GitHub Pages baseline, 반복 Lighthouse, HAR/리소스 waterfall, Coverage, 모션 trace, 데이터 요청 및 초기화 분석 | 환경/SHA/URL/도구/샘플별 수치와 병목·미확인 항목·우선순위 보고서, 코드 변경 없음 | 핵심 실측 확보 / 상세 미완료 (#56) |
-| PERF1 Lightweight Optimization | v3.0 출시 전 우선 후보 | 측정 근거 있는 반응형 이미지, 압축/크기, 폰트 굵기·subset, 요청 우선순위 및 저위험 지연 로딩 | 동일 조건 전후 이득과 화면 비교, 로딩 실패/후속 hero 전환 포함 회귀 통과 | NOT STARTED |
-| PERF2 Code Efficiency | v3.0~3.2 | CSS cascade/중복 함수·리스너·초기화, 선택적 지연 실행, 모션 trace 근거 렌더링 개선 | 모든 탭/Studio/동적 상태에서 디자인·기능·접근성 유지; 효과 없는 리팩터링 제외 | NOT STARTED |
-| PERF3 Data Scalability | v3.1~3.2 | 초기 조회 범위, 중복 요청, archive count/산업 집계/검색/페이지네이션, Studio 조회 및 대용량 PDF; 필요시 인덱스/쿼리 | 규모별 응답/요청량 및 정확성·공개/권한·충돌 안전 검증; 운영 SQL/인덱스는 별도 승인 | NOT STARTED |
+| PERF1 Lightweight Optimization | v3.0 출시 전 우선 후보 | 측정 근거 있는 반응형 이미지, 압축/크기, 폰트 굵기·subset, 요청 우선순위 및 저위험 지연 로딩 | 동일 조건 전후 이득과 화면 비교, 로딩 실패/후속 hero 전환 포함 회귀 통과 | 구현·실배포 측정 완료 (#60/#62) |
+| PERF2 Code Efficiency | v3.0~3.2 | CSS cascade/중복 함수·리스너·초기화, 선택적 지연 실행, 모션 trace 근거 렌더링 개선 | 모든 탭/Studio/동적 상태에서 디자인·기능·접근성 유지; 효과 없는 리팩터링 제외 | v3.1+ 이관 / 미착수 |
+| PERF3 Data Scalability | v3.1~3.2 | 초기 조회 범위, 중복 요청, archive count/산업 집계/검색/페이지네이션, Studio 조회 및 대용량 PDF; 필요시 인덱스/쿼리 | 규모별 응답/요청량 및 정확성·공개/권한·충돌 안전 검증; 운영 SQL/인덱스는 별도 승인 | v3.1+ 이관 / 미착수 |
 | PERF4 Performance Governance | v3.4 및 장기 | 현재 GitHub Pages 측정 스크립트/CI 성능 예산, 회귀 기준, 사용자 지표와 접근성 | 반복 가능한 측정 기록 및 현실적 예산, 실제 데이터와 lab 분리, 비용/개인정보 검토 | NOT STARTED |
 
 우선순위: 실측 기준선 최우선; 이미지/폰트/초기 조회는 잠재효과 높아 우선 진단, CSS/JS 정리 및 모션은 회귀 위험 고려, DB 규모 문제는 자료 증가 시 검증. 효과·난이도·회귀 위험·작업 비용으로 우선순위를 갱신. 수치 개선 약속 없음. v3.0은 출시 차단 문제만 먼저 해결하고 모든 PERF 단계 완료를 요구하지 않는다.

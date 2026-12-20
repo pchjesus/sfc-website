@@ -1,5 +1,7 @@
 # SFC NAV — 공개 홈페이지 탐색 편의 개선 (NAV-0~NAV-4)
 
+**2026-12-21 v3.0.1 운영 기준:** NAV-0~10 및 #68 공개 7탭/Reader 공통 스크롤 진행선 완료. 기존 2px 주황선 유지, 짧은 페이지 숨김, rAF/ResizeObserver, 4폭 경로 및 동적 높이/리사이즈 회귀 통과. #67 Reader 타이포그래피 유지. 기존 NAV 기능 재구현 금지. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
+
 **2026-12-19 현재 상태:** NAV-0~10 코드·mock QA·Pages 완료, 후속 Studio B++ [#45](https://github.com/pchjesus/sfc-website/pull/45) 완료, #35 종료. 아래 NAV→Studio 후보 실행 순서는 역사적 기록이며 재구현하지 않는다. RP-4에서 실제 선행 연구 Home/Research/Reader·직접 링크/검색·4폭 회귀를 비공개로 확인한다. 실제 기기/성능은 미검증. [RP 실행 명세](PRE_FOUNDATION_RESEARCH_PUBLICATION_ROADMAP.md).
 
 2026-12-04 · 학회장 첫 방문 피드백 + 소유자 실행 승인
