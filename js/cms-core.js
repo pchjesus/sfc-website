@@ -21,6 +21,23 @@
       }catch{/* Storage may be disabled for this origin. */}
     }
   }
+  function isSessionPersistent(){
+    if(persistent)return true;
+    try{return localStorage.getItem(rememberKey)==="1"&&Boolean(localStorage.getItem(authKey));}
+    catch{return false;}
+  }
+  function clearTemporarySession(){
+    try{
+      if(localStorage.getItem(rememberKey)==="1"&&Boolean(localStorage.getItem(authKey)))return false;
+      let cleared=false;
+      for(const suffix of ["","-code-verifier","-user","-remember"]){
+        if(sessionStorage.getItem(authKey+suffix)!==null)cleared=true;
+        sessionStorage.removeItem(authKey+suffix);
+      }
+      if(cleared)persistent=false;
+      return cleared;
+    }catch{return false;}
+  }
   function selectSessionStorage(remember){
     persistent=remember;
   }
@@ -124,7 +141,15 @@
   function renderArticle(article,{title,meta,body,overview,overviewText,toc,idPrefix="reader",scroll}){
     const n=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;};
     const research=article.kind==="research";
-    title.textContent=article.title||"제목 없음";
+    const rawTitle=String(article.title||"제목 없음");
+    const splitTitle=/^(.*\S)\s+([—–])\s+(\S.*)$/.exec(rawTitle);
+    if(splitTitle){
+      title.replaceChildren(
+        n("span","reader-title-main",splitTitle[1]),
+        document.createTextNode(" "),
+        n("span","reader-title-sub",splitTitle[2]+" "+splitTitle[3])
+      );
+    }else{title.textContent=rawTitle;}
     meta.textContent=[kindNames[article.kind]||article.kind,article.research_sector,article.research_company,article.research_author,dateText(article.published_at)].filter(Boolean).join(" / ");
     if(research&&window.SFC_RESEARCH_RICH){window.SFC_RESEARCH_RICH.render(body,article.body||"");}
     else renderBody(body,article.body||"");
@@ -163,5 +188,5 @@
     }else if(article.excerpt){body.prepend(n("p","cms-post-deck",article.excerpt));}
     return research;
   }
-  window.SFC_CMS=Object.freeze({configured,getClient,selectSessionStorage,clearAuthStorage,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
+  window.SFC_CMS=Object.freeze({configured,getClient,selectSessionStorage,isSessionPersistent,clearTemporarySession,clearAuthStorage,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
 })();
