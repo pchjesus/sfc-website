@@ -1,5 +1,7 @@
 # SFC 문서 탐색 지도 — 2026-12-19
 
+**2026-12-20 운영 기준 — v3.0.2/v3.0.3 라이브 (`main` `34595d0`) 및 운영 RPC 적용 준비:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) · [현재 기준](CURRENT_BASELINE.md) 우선. PR #69(`379ee5b`)·#70(`7726a9f`, v3.0.2 용량 모니터)·#71(`34595d0`, v3.0.3 Studio 가이드·운영 탭 UI) 모두 `main` 병합·CI·Pages SUCCESS. `sql/sfc-usage-rpc-candidate.sql`은 격리 PG 17.12 + 로컬 GoTrue/PostgREST 서명 JWT 6사례 검증 PASS이나 **운영 DB 미적용·실운영 JWT 6사례 `NOT RUN`**(별도 승인 필요). RP-5C 비관리자 JWT/권한회수/복원·MFA·v3.1~3.4/PERF2·3/H0~H4 계획 유지.
+
 **2026-12-21 운영 기준 — v3.0 공식 출시 및 v3.0.1 통합 완료:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) 우선. 기능 기준 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e`, #66/#67/#68 MERGED, #68 최종 후보 CI/Preview SUCCESS, [Pages #50655123530](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI #50655125058](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS. Reader 타이포그래피/부제 분리, 기본 임시 세션의 홈페이지 이동 로그아웃(로그인 유지 선택 시 유지), 공개 7탭/Reader 스크롤 진행선, Studio 계정 관리 용량 안내 적용. 첫 선행 연구 1건 및 PDF 발행 완료. RP-4/L4~L6 수용·발행은 출시 기록 기준; RP-5A/C는 일부 완료, MFA·비관리자 JWT·권한 회수·격리 복원 잔여. 용량 계기판은 설계만 완료, 별도 승인 후 v3.0.2 후보. PERF1 실배포 측정 완료, PERF2/3 v3.1+ 이관. 실제 운영진/교육/모집 등록·사진 컬럼·도메인 선택 별도 승인. 아래 출시 전 기록·SHA·미착수/차단 표기는 당시 이력이며 현황은 본 기준과 live HEAD 우선.
 
 **2026-12-20 v3.0 출시 전 기준선 최신화:** 기준 `main` `dca7f5c` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 PERF1 5회 공식 재측정 완료(모바일 Cold LCP `2,544ms`, -59.4%; PERF2/3 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고, **사용자 최종 수용(L5) PENDING**. 출시 차단 잔여: **RP-5A**(공개 가입 차단 FAIL·최초 관리자·MFA·`main` 보호), **RP-5C**(실 3역할 JWT/RLS/Storage/복구 L3 NOT RUN), **RP-6**(L4 권리·L6 발행 NOT RUN). [최신 감사·PERF1 실측](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md) · [RP-4H 현황](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md).
@@ -34,7 +36,7 @@
 | 분야 | 문서 |
 |---|---|
 | 연구/Importer | [파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md), [RI](RESEARCH_IMPORTER_ROADMAP.md), [RH 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md), [RH 세부 설계](RESEARCH_HARNESS_V3_PLAN.md), [RH QA](RESEARCH_HARNESS_QA.md) |
-| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [용량 관리](STUDIO_CAPACITY_MONITORING.md), [B+ QA](RH_C_BPLUS_QA.md) |
+| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [용량 관리](STUDIO_CAPACITY_MONITORING.md), [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md), [B+ QA](RH_C_BPLUS_QA.md) |
 | 운영 보안 | [계정 생명주기](ADMIN_ACCOUNT_LIFECYCLE.md), [개발자 접근](DEVELOPER_ACCESS_AND_STUDIO_GUIDE.md), [D0~4 QA](DEVELOPER_D0_D4_QA.md), [R4 운영 설계](R4_OPERATIONS_DESIGN.md), [독립 감사](V3_FULL_AUDIT.md) |
 | 인수인계/성능 | [H0~4](OWNERSHIP_AND_HANDOVER_ROADMAP.md), [PERF0~4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) |
 | 공개 UI | [NAV](NAV_DISCOVERY_ROADMAP.md), [People 사진](PEOPLE_PHOTO_PROTECTION_RELEASE.md) |

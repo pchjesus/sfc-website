@@ -41,6 +41,6 @@
 
 [Supabase 세션 문서](https://supabase.com/docs/guides/auth/sessions)에 따라 로그아웃으로 세션 행이 삭제된 후에는 기존 미만료 JWT도 이 함수에서 거부한다. 행이 남는 시간 제한이나 로그아웃 요청 실패까지 즉시 차단한다고 보장하지 않는다. 기존 CMS 인증 정책은 유지한다.
 
-- 격리 PostgreSQL 및 합성 Auth 함수로 설치·관리자 합계·anon/비관리자/NULL/회수/만료/세션 삭제 거부·롤백·재설치를 검증했다. 실제 JWT 서명이나 운영 RLS 검증은 별개다.
-- **운영 적용 차단** · 실제 익명, 인증 비관리자, 승인 관리자, 권한 회수, 만료 JWT, 로그아웃 후 미만료 JWT 재사용 6건과 즉시 거부 여부는 NOT RUN이다. 운영 RPC 설치·롤백, MFA·복구, RP-5C, Storage 권한·복원 및 유출 비밀번호 보호도 별도 승인이 필요하다.
-- **통합 순서** · #69 승인·병합 완료(`379ee5b`), 최신 main을 #70에 통합하여 CI/Pages 상태를 확인한다. 운영 기준과 출시 기록은 #69를 유지한다. 당시 ‘미착수’는 해당 시점의 기록으로 한정하고 현재 기준·로드맵·운영자 안내·이 문서에는 #70의 합성 검증과 미배포 상태를 반영한다. 통합 SHA에서 CI와 Preview QA를 다시 확인한 뒤 사용자 검수를 받는다.
+- 격리 PostgreSQL 17.12 SQL 9종(`A1~A9`: 사전 권한 누락 거부, 충돌 거부, 제한 DB 42501, anon/NULL/형식오류/만료/직접호출 거부, 취약 소유자 fail-closed, 롤백·재설치) 및 **실제 서명된 로컬 GoTrue v2.164.0 + PostgREST v12.2.3 JWT 6사례 + 경계 3사례 + 롤백 후 `404 PGRST202` 스키마 캐시 복귀**를 `scripts/verify-usage-rpc-local-docker.sh` + `scripts/verify-usage-rpc-jwt.mjs`로 검증 완료(`PASS`). 정적 SQL·프런트엔드 계약은 `tests/usage-rpc-contract-unit.mjs`로 `npm test`에 편입.
+- **실운영 적용 상태 (`NOT RUN`):** 프런트엔드(`#70` `7726a9f`·`#71` `34595d0`)는 배포·CI·Pages SUCCESS이나, **`sql/sfc-usage-rpc-candidate.sql`의 운영 Supabase 적용 및 실운영 JWT 6사례 시험은 `NOT RUN`**(실운영 익명 프로브에서 `public.sfc_db_usage_bytes` `404 PGRST202` 및 `sfc_private` 비노출 `406 PGRST106` 직접 확인). 운영 적용·롤백·3자 교차검증·테스트 계정 원복 절차는 [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) 참조.
+- **잔여 승인 항목:** 운영 RPC 적용·실운영 JWT 6사례 시험, MFA·복구, RP-5C 비관리자/복원, 유출 비밀번호 보호는 별도 사용자 승인 후 진행.

@@ -1,5 +1,7 @@
 # SFC — RP-5 운영 보안·도메인 실행 명세 (2026-12-19)
 
+**2026-12-20 v3.0.2/v3.0.3 운영 기준 (`main` `34595d0`) 및 RPC 준비 연계:** PR #69~#71 병합·Pages SUCCESS. `sql/sfc-usage-rpc-candidate.sql`은 격리 PG 17.12 + 로컬 GoTrue/PostgREST 서명 JWT 6사례 검증 PASS이며, 실운영 익명 프로브로 `sfc_private` API 비노출(`406 PGRST106`)과 RPC 미설치(`404 PGRST202`)를 확인함. **운영 RPC 설치 및 실운영 JWT 6사례 시험은 `NOT RUN`**이며, [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)의 임시 테스트 계정 절차로 RP-5C 비관리자 JWT/권한회수 잔여 시험과 연계 가능. MFA·복구 수단·격리 복원·`photo_url`·유출 비밀번호 보호는 별도 승인 유지.
+
 **2026-12-21 v3.0.1 운영 기준:** RP-5A 가입 차단/익명 로그인 OFF 및 최초 관리자 bootstrap은 출시 보고, main 보호 활성은 직접 확인. RP-5C 익명·관리자 시험 일부 보고 PASS, 비관리자 JWT/회수/복구 미실행. MFA 및 복구 책임 우선. photo_url 미적용; 실제 변경은 별도 승인. 도메인 선택. 계기판 RPC는 별도 승인·3역할 검증. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
 
 **2026-12-19 PR #56 최신 감사 기준:** [RP-4/RP-5 감사 보고서](RP5_AUDIT_AND_READINESS_REPORT_2026-12-19.md). 기준 main `4fd5482` CI/Pages SUCCESS; #51/#54/#55 병합 완료. Antigravity 최신 실자료 격리 RP-2 7/7·RP-4 4/4 PASS 보고(원문/JSON 전수 대조, evidence 8개/issues 7개 상세 결과, 사용자 시안 수용 PENDING). RP-5A 읽기 진단: 공개 가입 활성 재확인(출시 차단), 익명 가입 UNVERIFIED, 관리자/이력 익명 거부, 빈 게시물 결과 INCONCLUSIVE; main 보호/Rulesets 없음 보고. 운영 변경 및 RP-5C NOT RUN. H0 주요 인벤토리 및 PERF0 핵심 실측 확보/세부 미완료: PC Cold LCP 516ms, 모바일 Cold LCP 6272ms/TBT 634ms(3회 lab 중앙값), 이미지 4건 합계 472.8KiB. PERF1 반응형 이미지 출시 전 우선, PERF2/3 조회·초기화는 정합성/실측 근거 후 선택. 사용자 추가 지시 전 신규 개발·설정 변경·발행 금지.
