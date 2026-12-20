@@ -152,3 +152,39 @@
 - PERF0 핵심 Chromium baseline 확보 / 상세 미완료: 샘플별 raw trace/HAR·LCP element attribution/개별 Hero bytes, 도구 버전·위치·DPR·측정 시각, 360/768 및 직접 hash/Reader/PDF 상태, 전체 Lighthouse/Speed Index, Coverage, FPS/모션 trace, 0/1/6/15/100/405 규모별 성능 측정은 미제공 또는 NOT RUN. 측정 전부 완료로 표기 금지. 기존 7탭 long-task/CLS 관측은 보고된 범위만 적용. 탭별 CLS delta는 field CLS p75와 직접 비교하지 않음.
 - H0 주요 인벤토리 확보 / 소유권 이전·계정 MFA·복구 담당·비용/사용량·외부 연결/토큰·최소 복구 리허설은 잔여. D0–D7 순서는 문서/코드 정합성 확인이지 실제 도메인 연결/롤백 시험 성공 아님.
 - 다음 작업: 사용자 추가 지시 대기. PERF1 이미지 우선 → 근거 기반 PERF2/3, RP-5A 보안 조치 병행(각 승인), RP-4 최종 사용자 수용, RP-5C 실검증, L0–L6 충족·공식 발행 별도 승인. GitHub Pages + Supabase 유지.
+
+---
+
+## 8. 2026-12-20 후속 실측 및 기준선 동기화 (`main` `dca7f5c` · PR #58~#61 반영)
+
+### 8-1. 배포 및 회귀 기준선
+- **기준 커밋 (`main`):** `dca7f5c25c74e4cdc4d26a63cb3caaec2c914b21` (PR #58 RP-4H2, PR #59 RP-4H3, PR #60 PERF1, PR #61 RP-4H4 선별 병합)
+- **CI / Pages:** `SFC static checks` (#50586786174, `qa` + `browser` 17종 Playwright) **SUCCESS**, `pages-build-deployment` (#50586784773) **SUCCESS**, `https://pchjesus.github.io/sfc-website/` `HTTP/2 200` (`last-modified: Sun, 20 Dec 2026 05:36:55 GMT`, `strict-transport-security: max-age=31556952`).
+- **`npm run guard:public` 재확인 (2026-12-20):** `public sign-up disabled` **FAIL (P0 차단 유지)**, `anonymous sign-ins` **UNVERIFIED**, `admins`/`revisions` **PASS_DENIED**, `unpublished`/`scheduled`/`deleted` **INCONCLUSIVE_EMPTY**.
+
+### 8-2. PERF1 실배포 GitHub Pages 5회 공식 재측정 (WP-4)
+- **측정 조건:** 2026-12-20 05:49 UTC · Headless Chromium `159.0.8154.6` · DPR 1 · 각 조건 **5회 반복** · 배포 SHA `dca7f5c` · 모바일 제한(`390×844`, CDP Slow 4G `1.6Mbps/750Kbps/150ms` + `4×CPU`). *(PR #60 로컬 측정값과 혼동하지 않고 `4fd5482` vs `dca7f5c` 실배포 Pages끼리만 비교)*
+
+| 조건 (5회 반복) | 요청 수 | TTFB (ms) | FCP (ms) | LCP (ms) 중앙값 (범위) | CLS | TBT (ms) 중앙값 (범위) | Load (ms) | 실제 LCP 요소 |
+|---|---:|---:|---:|---|---:|---|---:|---|
+| **Desktop Cold** (`1440×900`) | 38 | 14 (12–56) | 428 | **428** (376–680) | 0.0014 | 74 (3–260) | 559 | Hero 1 IMG (`w=1800`) |
+| **Desktop Warm** (`1440×900`) | 47 | 0 | 168 | **168** (136–216) | 0 | 0 | 145 | Hero 1 IMG (`w=1800`) |
+| **Mobile Cold** (`390×844`, 4G+4×CPU) | 38 | 150 (150–151) | 2,308 | **2,544** (2,508–2,580) | 0.0046 | 685 (665–788) | 4,194 | Hero 1 IMG (`w=960`) |
+| **Mobile Warm** (`390×844`, 4G+4×CPU) | 48 | 0 | 316 | **316** (296–368) | 0 | 2 (0–14) | 492 | Hero 1 IMG (`w=960`) |
+| **Admin Login Cold** (`1440×900`) | 15 | 15 | 236 | **396** (356–576) | 0 | 0 | 386 | `H1` |
+| **Studio 격리 Cold** (`1440×900`) | 1 | 0 | 216 | **216** (204–268) | 0 | 26 (20–44) | 168 | `H2` |
+
+- **모바일 Cold 실배포 전후 비교 (`4fd5482` 3x → `dca7f5c` 5x):**
+  - **LCP:** `6,272ms` → **`2,544ms` (-3,728ms, -59.4%)**
+  - **Load:** `6,173ms` → **`4,194ms` (-32.1%)**
+  - **개별 모바일 이미지 전송량 (CDP `encodedDataLength`):** Hero 1 `w=960` `158,601 B` · Hero 2 `w=960` `56,700 B` · Hero 3 `w=960` `46,793 B` · Featured `w=480` `12,607 B` (합계 `274,701 B` / `268.3 KiB`).
+  - **7개 탭 전환 및 Reader 열기:** 7탭 전환 및 Home→DEMO Reader 열기(`478.3ms`, TOC 가시) 모두 **long task 0건**, CLS delta `0.0000~0.0808`.
+  - **상위 모바일 Cold long tasks:** `305ms`, `230ms`, `189ms`, `113ms`, `86ms` (4×CPU 초기화 구간).
+  - **미측정 (`NOT RUN`):** Lighthouse `Speed Index` (CLI 미설치), 실사용자 현장 `CrUX INP p75` (실험실 TBT와 구분), 실로그인 Studio.
+- **PERF2/PERF3 판정:** 모바일 Cold LCP가 목표선(~2.5s)에 도달하고 CLS < 0.1·기능 무결성이 유지되므로, **Supabase SDK 지연·초기 `cms_posts` 조회 통합·웹폰트 굵기 정리(PERF2/3)는 v3.1+로 이관**하고 v3.0 출시를 지연하지 않는다.
+
+### 8-3. RP-4H5 비공개 격리 검증 요약 및 C4/C5 운영 정책
+- **RP-4H5 (`dca7f5c` 비공개 격리 재검증 7/7 PASS 보고):** 승인 고정 PDF(833,853B, SHA-256 `62fd387ef...`)의 물리 16페이지(= 표지 1p + 본문 번호 1~15p, Boyacto 15p 표기 차이 규명) 확인; RP-4H3 권리 4항목 미입력/미해결 차단 → 15개 항목 resolve·권리 입력·`sealReview` 확정 → `private-review.json` v1.0 내보내기/재불러오기 → 본문 수정 시 stale 무효화 및 발행 재차단; Reader 17표·145개 `.is-numeric` 셀·2 muted·3 기준선·단일 양수 축(`--axis-zero: 0%`)·계층형 TOC(`metrics` 제외·모바일 접힘)·360/390/768/1440px 및 200% 확대 오버플로 0 확인. **사용자 최종 수용(L5) PENDING**.
+- **C4 (`photo_url` 운영 정책):** v3.0 텍스트 약력 중심 출시 시 `sql/sfc-people-photo-candidate.sql` 미적용 유지 가능(v3.3 이관). 향후 적용 후 장애 시에도 일괄 `SET photo_url = NULL` 또는 `DROP COLUMN`을 기본 롤백으로 사용하지 않고, 백업 기반 영향 행·객체 선별 복구 원칙을 유지한다.
+- **C5 (로컬 비공개 검수 번들 v3.0 운영 정책):** PR #59의 검수·권리 게이트는 클라이언트/로컬 파일(`private-review.json`) 기반이므로 ① 직접 API 요청 우회 가능, ② 다중 관리자 중앙 이력 부재, ③ 전자서명·신원 보증 부재, ④ 타 기기 복원 필요, ⑤ 동일 URL 원격 첨부 교체 미감지 한계가 존재한다. v3.0은 최대 3명 신뢰 superadmin + 접근 제한된 외부 아카이브에 번들/권리 증빙 보관 + 소유자 명시 승인 절차로 운용하며, 서버 측 DB/RLS/트랜잭션 강제는 **v3.2 이관**한다.
+
