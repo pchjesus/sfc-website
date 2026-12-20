@@ -482,7 +482,7 @@ with sync_playwright() as p:
    expect(tabs.nth(i)).to_have_attribute('aria-selected','true')
    assert guide.evaluate('d=>d.scrollWidth<=d.clientWidth && document.documentElement.scrollWidth<=innerWidth'),width
    assert panel.evaluate('p=>p.scrollWidth<=p.clientWidth'),(width,i)
-   if i==2:expect(panel.locator('tbody tr')).to_have_count(10)
+   if i==2:expect(panel.locator('tbody tr')).to_have_count(12)
    panel.evaluate('p=>p.scrollTop=p.scrollHeight')
   for key,index in [('ArrowRight',0),('End',3),('Home',0),('ArrowLeft',3)]:
    x.keyboard.press(key);expect(tabs.nth(index)).to_be_focused()
