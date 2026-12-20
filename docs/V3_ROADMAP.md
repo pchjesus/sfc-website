@@ -1,5 +1,7 @@
 # SFC v3.x — 개발 로드맵
 
+**2026-12-20 v3.0 공식 출시 완료 (`main` `c45e3de`):** 첫 창립 전 선행 연구 공식 발행 및 실운영 익명 검증 6/6 PASS ([v3.0 공식 출시 기록](V3_LAUNCH_RECORD_2026-12-20.md)). 이제 다음 이정표는 **v3.0.1(Reader 타이포그래피 다듬기·운영 데이터 등록·MFA)** 및 **v3.1~v3.4(Library·서버 검수·실사진·SEO/도메인)**로 전환한다.
+
 **2026-12-20 v3.0 출시 전 기준선 최신화:** `main` `dca7f5c` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 PERF1 5회 공식 재측정 완료(모바일 Cold LCP `6,272ms` → `2,544ms`, -59.4%; PERF2/3은 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고, **사용자 최종 수용(L5) PENDING**. 출시 차단 잔여: RP-5A(공개 가입 차단 `FAIL` P0 · 최초 관리자 SQL bootstrap·MFA · `main` 보호 P1) → RP-5C(실 3역할 JWT/RLS/Storage/복구 L3) → RP-6(L4 권리·L6 발행). v3.1~3.4 후속 로드맵(Library, 서버 검수 강제 v3.2, 실사진 운영 v3.3, SEO/WCAG v3.4) 유지.
 
 **2026-12-19 Boyacto 실자료 추가 발견사항 — 최신 실행 기준:** [Research Harness 출시 전 보완 RP-4H1~H6](RESEARCH_HARNESS_HARDENING_ROADMAP_2026-12-19.md). 이전 #56 자동 검수 보고는 유효한 역사적 증거이나 RP-4 최종 수용을 보류한다. 기존 #54 기준선/세로 막대/muted 및 #55 편집 안전성은 유지·재검증, 신규 결함은 재현 후 최소 수정. 숫자·표·파서 안전, 저자/권리와 검토 근거 보존/발행 게이트를 출시 전 필수로 추가하고 문서 표현·목차·그래프 확장은 선별 시행. 비공개 검수 자료는 저장소/Pages/Actions에 올리지 않는다. RP-5A/C 보안 게이트와 PERF1 우선순위는 유지·병행 가능; 실제 구현 및 운영 변경·공식 발행은 별도 승인. 이 문서 반영은 개발 착수/통과가 아니다.
