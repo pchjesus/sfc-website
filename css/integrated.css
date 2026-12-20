@@ -111,25 +111,26 @@
 .archive-empty strong{font-size:18px;font-weight:550}
 .archive-empty p,.archive-error p{font-size:12px;color:#718690;margin:12px 0}
 .archive-empty button,.archive-error button{padding:11px 17px;margin-top:8px;border:1px solid #aebfc8;color:#1b3d52;background:transparent}
-/* Research Reader — balanced long-form editorial hierarchy (v3.0.1). */
-#post.reader-active .cms-post-head{padding:36px 0 24px}
-#post.reader-active .cms-post-head h1{font-size:clamp(26px,3.1vw,42px);line-height:1.28;letter-spacing:-.035em;max-width:820px;margin:0 0 18px;word-break:keep-all;text-wrap:balance}
+/* Research Reader — wide, balanced long-form editorial hierarchy (v3.0.1). */
+#post.reader-active .wrap{width:min(1320px,calc(100% - 80px))}
+#post.reader-active .cms-post-head{padding:32px 0 22px}
+#post.reader-active .cms-post-head h1{font-size:clamp(25px,2.5vw,36px);line-height:1.3;letter-spacing:-.03em;max-width:100%;margin:0 0 16px;word-break:keep-all;text-wrap:pretty}
 #post.reader-active .cms-post-head p{font-size:12px;line-height:1.7;letter-spacing:.04em}
-.reader-overview{padding:22px 0 26px;border-top:0;border-bottom:1px solid #d6e0e5;margin:0 0 32px}
+.reader-overview{padding:20px 0 24px;border-top:0;border-bottom:1px solid #d6e0e5;margin:0 0 28px}
 .reader-overview[hidden],.reader-toc[hidden],.reader-actions[hidden]{display:none!important}
 .reader-overview .eyebrow{color:#b36d51}
-.reader-overview p{font-size:clamp(15px,1.25vw,17px);line-height:1.82;font-weight:450;color:#365669;max-width:72ch;word-break:keep-all;margin:10px 0 0}
-#post.reader-active .reader-layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:clamp(28px,4vw,60px)}
-#post.reader-active .cms-post-grid{min-width:0;grid-template-columns:minmax(0,1fr) minmax(140px,210px);gap:clamp(20px,3vw,45px)}
+.reader-overview p{font-size:clamp(14.5px,1.18vw,16.5px);line-height:1.78;font-weight:450;color:#365669;max-width:1040px;word-break:keep-all;margin:9px 0 0}
+#post.reader-active .reader-layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:clamp(24px,3vw,44px)}
+#post.reader-active .cms-post-grid{min-width:0;grid-template-columns:minmax(0,1fr) minmax(150px,188px);gap:clamp(20px,2.5vw,36px)}
 .reader-toc{position:sticky;align-self:start;top:105px;max-height:calc(100vh - 125px);overflow:auto;border-top:1px solid #d4dee3;padding:19px 0;display:flex;flex-direction:column;gap:5px}
 .reader-toc>span{font-size:10px;color:#a76a50;letter-spacing:.09em;margin-bottom:10px}
 .reader-toc button{border:0;background:transparent;text-align:left;padding:9px 5px;color:#607887;font-size:11px;line-height:1.5;word-break:keep-all;transition:color .22s,background .22s}
 .reader-toc button:hover,.reader-toc button:focus-visible{background:#eff3f5;color:#1d435a}
 .reader-toc button[data-level="3"]{padding-left:19px;font-size:10px}
-#post.reader-active .cms-post-body h2{padding-top:28px;margin:30px 0 14px;border-top:1px solid #d8e2e5;font-size:clamp(21px,2.1vw,27px);line-height:1.32;letter-spacing:-.03em;text-wrap:balance}
-#post.reader-active .cms-post-body h3{font-size:clamp(17px,1.55vw,20px);margin:24px 0 10px;line-height:1.4;letter-spacing:-.02em}
+#post.reader-active .cms-post-body h2{padding-top:26px;margin:28px 0 14px;border-top:1px solid #d8e2e5;font-size:clamp(21px,2vw,26px);line-height:1.32;letter-spacing:-.03em;text-wrap:pretty}
+#post.reader-active .cms-post-body h3{font-size:clamp(17px,1.45vw,19.5px);margin:22px 0 10px;line-height:1.4;letter-spacing:-.02em}
 #post.reader-active .cms-post-body h4{font-size:15.5px;font-weight:600;margin:18px 0 8px;line-height:1.45;color:#1c3547}
-#post.reader-active .cms-post-body p,#post.reader-active .cms-post-body li{font-size:15.5px;line-height:1.88;max-width:70ch;word-break:keep-all;overflow-wrap:break-word}
+#post.reader-active .cms-post-body p,#post.reader-active .cms-post-body li{font-size:15.5px;line-height:1.86;word-break:keep-all;overflow-wrap:break-word}
 #post.reader-active .cms-post-body ul{padding-left:23px}
 #post.reader-active .cms-post-assets{border-top:1px solid #d4dee3;padding-top:17px;align-self:start}
 .reader-actions{display:flex;align-items:center;gap:18px;margin:38px 0 95px;border-top:1px solid #d4dfe3;padding-top:20px}
@@ -148,6 +149,9 @@
 .studio-research-guide button{padding:9px 12px;border:1px solid #aebfc8;background:white;color:#27475a;font-size:11px}
 .studio-research-guide button:disabled{opacity:.4}
 @media(max-width:1050px){
+  #post.reader-active .wrap{width:calc(100% - 54px)}
+  #post.reader-active .cms-post-head h1{font-size:clamp(24px,3.4vw,31px)}
+  #post.reader-active .cms-post-body p,#post.reader-active .cms-post-body li{font-size:15px;line-height:1.84}
   #post.reader-active .reader-layout{grid-template-columns:1fr;gap:0}
   .reader-toc{position:static;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;max-height:none;border-top:0;border-bottom:1px solid #d4dee3;gap:7px;margin-bottom:28px}
   .reader-toc>span{width:100%;margin-bottom:4px}
@@ -182,13 +186,16 @@
  .archive-results.grid{gap:9px}
  .archive-results.grid .archive-report h3{font-size:17px}
  .archive-results.grid .archive-report p{font-size:11px}
- #post.reader-active .cms-post-head{padding:24px 0 18px}
- #post.reader-active .cms-post-head h1{font-size:clamp(23px,6.2vw,30px);line-height:1.3}
- .reader-overview{padding:18px 0 20px;margin:0 0 24px}
- .reader-overview p{font-size:14.5px;line-height:1.78}
+ #post.reader-active .wrap{width:calc(100% - 36px)}
+ #post.reader-active .cms-post-head{padding:22px 0 16px}
+ #post.reader-active .cms-post-head h1{font-size:clamp(21px,5.4vw,26px);line-height:1.32}
+ .reader-overview{padding:16px 0 18px;margin:0 0 20px}
+ .reader-overview p{font-size:14px;line-height:1.75}
  #post.reader-active .cms-post-grid{grid-template-columns:1fr}
  #post.reader-active .cms-post-assets{position:static}
- #post.reader-active .cms-post-body p,#post.reader-active .cms-post-body li{font-size:14.5px;line-height:1.85}
+ #post.reader-active .cms-post-body h2{font-size:20px}
+ #post.reader-active .cms-post-body h3{font-size:16.5px}
+ #post.reader-active .cms-post-body p,#post.reader-active .cms-post-body li{font-size:14.5px;line-height:1.82}
 }
 @media(max-width:480px){
  .archive-search-row{gap:10px;grid-template-columns:minmax(0,1fr) auto}
