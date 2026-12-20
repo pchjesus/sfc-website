@@ -135,12 +135,15 @@
   const rightsKeys=["web","names","pdf","thirdParty"];
   function reviewBlock(record){
     const closed=v=>v.decision==="resolved"||(v.group==="info"&&v.decision==="deferred");
-    if(record.items.some(v=>!closed(v)||!v.owner.trim()||!v.note.trim()||!v.at))
-      return "미해결 차단·확인 항목이 있습니다. 담당과 근거 메모를 기록하세요. 참고만 유보할 수 있습니다.";
+    const pending=record.items.filter(v=>!closed(v)||!v.at);
+    if(pending.length)return "2단계 · 미해결 항목 "+pending.length+"건을 확인하세요. 참고만 유보할 수 있습니다.";
     const r=record.rights;
-    if(!rightsKeys.every(k=>r[k]===true)||!["full","summary"].includes(r.scope)||!r.approver.trim()||!realDate(r.date)||!r.note.trim())
-      return "네 가지 권리 승인과 공개 범위·승인자·승인일·근거를 확인하세요.";
-    if(!record.edition.trim()||!r.original)return "원본 판본과 원문 대조 여부를 확인하세요.";
+    const labels={web:"웹 공개",names:"실명 동의",pdf:"PDF",thirdParty:"제3자 자료",original:"원문 대조"};
+    const missing=[...rightsKeys,"original"].filter(k=>r[k]!==true).map(k=>labels[k]);
+    if(!["full","summary"].includes(r.scope))missing.push("공개 범위");
+    if(!r.approver.trim())missing.push("승인자");
+    if(!realDate(r.date))missing.push("승인일");
+    if(missing.length)return "3단계 · 권리 확인이 필요합니다. "+missing.join(", ");
     return "";
   }
   async function digest(data){

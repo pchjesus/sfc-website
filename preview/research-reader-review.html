@@ -1450,13 +1450,52 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
     return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url||"")
       && /^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey||"");
   }
+  // The SDK client exists before login. Route its writes using the choice made at sign-in.
+  const authKey="sb-"+String(config.url||"").split("//").pop().split(".")[0]+"-auth-token";
+  const rememberKey=authKey+"-remember";
+  let persistent=false;
+  function clearAuthStorage(){
+    persistent=false;
+    for(const name of ["sessionStorage","localStorage"]){
+      try{
+        for(const suffix of ["","-code-verifier","-user","-remember"])window[name].removeItem(authKey+suffix);
+      }catch{/* Storage may be disabled for this origin. */}
+    }
+  }
+  function selectSessionStorage(remember){
+    persistent=remember;
+  }
+  function authStore(){
+    return persistent?window.localStorage:window.sessionStorage;
+  }
+  const storage={
+    getItem:key=>authStore().getItem(key),
+    setItem(key,value){
+      authStore().setItem(key,value);
+      if(key!==authKey)return;
+      if(persistent){
+        localStorage.setItem(rememberKey,"1");
+        sessionStorage.removeItem(key);
+      }else{
+        try{localStorage.removeItem(rememberKey);localStorage.removeItem(key);}catch{}
+      }
+    },
+    removeItem:key=>authStore().removeItem(key)
+  };
+  function createClient(){
+    try{persistent=!sessionStorage.getItem(authKey)&&localStorage.getItem(rememberKey)==="1"&&Boolean(localStorage.getItem(authKey));}
+    catch{persistent=false;}
+    return window.supabase.createClient(config.url,config.publishableKey,{auth:{
+      storage,storageKey:authKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true
+    }});
+  }
   function getClient(){
     if(!configured())return Promise.resolve(null);
     if(client)return Promise.resolve(client);
     if(pending)return pending;
     pending=new Promise((resolve,reject)=>{
       if(window.supabase&&typeof window.supabase.createClient==="function"){
-        client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+        client=createClient();
         resolve(client);return;
       }
       const script=document.createElement("script");
@@ -1464,7 +1503,7 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
       script.onload=()=>{
         try{
           if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Supabase SDK is unavailable");
-          client=window.supabase.createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+          client=createClient();
           resolve(client);
         }catch(error){reject(error);}
       };
@@ -1565,7 +1604,7 @@ html{scroll-behavior:auto}body{background:var(--paper,#fff);color:var(--ink,#172
     }else if(article.excerpt){body.prepend(n("p","cms-post-deck",article.excerpt));}
     return research;
   }
-  window.SFC_CMS=Object.freeze({configured,getClient,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
+  window.SFC_CMS=Object.freeze({configured,getClient,selectSessionStorage,clearAuthStorage,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
 })();
 
 </script>

@@ -450,6 +450,60 @@ with sync_playwright() as p:
   assert x.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
   x.context.close()
  ok('P2 public and login header dimensions and login guidance at 4 widths')
+ for remember in [False,True]:
+  x=page('anonymous');x.goto(base+'/admin.html');expect(x.locator('#studioLogin')).to_be_visible()
+  expect(x.locator('#rememberSession')).not_to_be_checked()
+  x.evaluate("""async()=>{
+   const client=await SFC_CMS.getClient(),{storage,storageKey}=mock.clients[0].auth;
+   client.auth.signInWithPassword=async()=>{
+    storage.setItem(storageKey,'MOCK-SESSION');mock.mode='admin';return {error:null};
+   };
+  }""")
+  x.fill('#loginEmail','test@example.invalid');x.fill('#loginPassword','SYNTHETIC-PASSWORD')
+  x.check('#rememberEmail')
+  if remember:x.check('#rememberSession')
+  x.click('#loginForm button[type=submit]');expect(x.locator('#studioPanel')).to_be_visible()
+  stores='[sessionStorage,localStorage].map(s=>s.getItem(mock.clients[0].auth.storageKey))'
+  assert x.evaluate(stores)==([None,'MOCK-SESSION'] if remember else ['MOCK-SESSION',None])
+  assert 'SYNTHETIC-PASSWORD' not in x.evaluate('JSON.stringify([sessionStorage,localStorage])')
+  other=x.context.new_page();other.goto(base+'/admin.html');expect(other.locator('#studioLogin')).to_be_visible()
+  assert other.evaluate('mock.clients[0].auth.storage.getItem(mock.clients[0].auth.storageKey)')==('MOCK-SESSION' if remember else None)
+  other.close()
+  x.evaluate("for(const s of [sessionStorage,localStorage])s.setItem(mock.clients[0].auth.storageKey,'MOCK-SESSION')")
+  x.click('#studioLogout');expect(x.locator('#studioLogin')).to_be_visible()
+  assert x.evaluate(stores)==[None,None]
+  x.reload();expect(x.locator('#loginEmail')).to_have_value('test@example.invalid')
+  expect(x.locator('#rememberEmail')).to_be_checked()
+  x.uncheck('#rememberEmail')
+  assert x.evaluate("localStorage.getItem('sfc-admin-remember-email')") is None
+  x.context.close()
+ ok('tab-only and opt-in persistent sessions, logout cleanup and separate email memory')
+ x=page(width=360);x.goto(base+'/admin.html')
+ article=x.locator('.admin-post-item').filter(has_text='Article A');article.click()
+ x.fill('#postSchedule','2099-01-01T09:00')
+ expect(x.locator('#recoveryControls')).to_be_visible()
+ x.click('#discardRecovery');expect(x.locator('#studioMessage')).to_contain_text('먼저 선택')
+ x.select_option('#recoverySelect','a')
+ x.click('#discardRecovery');expect(x.locator('#studioMessage')).to_contain_text('현재 편집')
+ x.click('#saveDraft');expect(x.locator('#editorSavedAt')).to_have_text('서버에 저장됨')
+ expect(x.locator('#recoverySelect option')).to_have_count(2)
+ x.click('#trashPost')
+ card=x.locator('#trashedNotice')
+ expect(card).to_be_in_viewport();expect(card).to_contain_text('Article A')
+ expect(x.locator('#postForm')).to_be_hidden()
+ expect(x.locator('#recoveryControls')).to_be_hidden()
+ assert not x.evaluate("Object.keys(sessionStorage).some(k=>k.includes('sfc-editor-draft-v3:'))")
+ for width in [360,390,768,1440]:
+  x.set_viewport_size(dict(width=width,height=900))
+  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  assert card.locator('button').evaluate_all('buttons=>buttons.length===5 && buttons.every(b=>b.offsetHeight>=44)'),width
+ x.click('#showDrafts');expect(article).to_have_count(0)
+ x.click('#showTrash');expect(article).to_be_visible()
+ x.click('#newFromTrash');expect(x.locator('#postTitle')).to_have_value('')
+ article.click();expect(card).to_be_visible()
+ x.click('#restorePost');expect(x.locator('#postForm')).to_be_visible();expect(card).to_be_hidden()
+ x.context.close()
+ ok('trash clears scheduled recovery and offers list, creation and restore at four widths')
  # P2/P3 offline import and authoring, synthetic content only.
  x=page();x.goto(base+'/admin.html');expect(x.locator('#studioPanel')).to_be_visible()
  x.locator('#postSearch').fill('Article B');expect(x.locator('.admin-post-item')).to_have_count(1)
@@ -459,9 +513,15 @@ with sync_playwright() as p:
  x.locator('#validateImport').click();expect(x.locator('#applyImport')).to_be_disabled()
  payload={'schema_version':'0.1','kind':'research','source':{'filename':'TEST ONLY'},'article':{'title':'TEST ONLY imported research','body':'# Research question\nSynthetic body','research_author':'Test team'},'evidence':[{'claim':'Synthetic claim','locator':'p. 1','review_status':'unverified'}],'references':[],'issues':[]}
  import json
+ payload['article']['body']+='X'*1000+'END-OF-BODY'
  x.locator('#importText').fill(json.dumps(payload));x.locator('#validateImport').click()
+ assert 'END-OF-BODY' not in x.locator('#importFields').inner_text()
+ for width in [360,390,768,1440]:
+  x.set_viewport_size(dict(width=width,height=900))
+  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  expect(x.locator('#applyImport')).to_be_enabled();x.locator('#importFields input[data-field="research_author"]').uncheck();x.locator('#applyImport').click()
  expect(x.locator('#researchAuthor')).to_have_value('')
+ expect(x.locator('#postBody')).to_have_value(payload['article']['body'])
  expect(x.locator('#postTitle')).to_have_value(payload['article']['title'])
  expect(x.locator('#postKind')).to_have_value('research')
  expect(x.locator('#importReviewContent')).to_contain_text('Synthetic claim')
