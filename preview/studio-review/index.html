@@ -23,6 +23,7 @@
 
 
 
+
 <style>:root{--ink:#172433;--muted:#697985;--line:#dbe0e2;--coral:#df7859;--paper:#fff;--mist:#f6f8f7;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:progress}
@@ -447,6 +448,56 @@ html:has(#studioGuideDialog[open]){overflow:hidden}
   #studioGuideDialog [role=tablist]{grid-template-columns:repeat(2,1fr)}
   #studioGuideDialog :is(th,td){padding:8px 4px}
 }
+
+/* v3.1: Supabase Free-Tier Storage & DB Usage Monitor (read-only). */
+.usage-alert-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;margin:0 0 16px;border:1px solid #d9b8b4;border-left:3px solid #983f39;background:#fdf6f5;color:#5c2420;font-size:13px;line-height:1.6}
+.usage-alert-banner[hidden]{display:none!important}
+.usage-alert-banner button{border:1px solid #c99a95;background:#fff;color:#5c2420;padding:7px 12px;font-size:12px;font-weight:600;min-height:38px;cursor:pointer;white-space:nowrap}
+.usage-monitor{border:1px solid var(--line);background:#fafcfd;padding:clamp(16px,2.5vw,26px);margin:24px 0}
+.usage-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.usage-head h3{font-size:24px;font-weight:500;letter-spacing:-.04em;margin:6px 0 0}
+.usage-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.usage-head-actions a{font-size:12px;color:#27485c;border-bottom:1px solid currentColor;padding:4px 0}
+.usage-checked{font-size:11px;color:var(--muted);margin:0 0 16px}
+.usage-donut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.usage-card{border:1px solid var(--line);background:#fff;padding:18px;display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:center;min-width:0}
+.usage-donut-wrap{position:relative;width:112px;height:112px;display:grid;place-items:center}
+.usage-donut{width:112px;height:112px;transform:rotate(-90deg)}
+.usage-donut-track{fill:none;stroke:#e5edf1;stroke-width:10}
+.usage-donut-arc{fill:none;stroke:#1d435a;stroke-width:10;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:276.46;transition:stroke-dashoffset .45s ease,stroke .25s ease}
+.usage-card[data-level="warn"] .usage-donut-arc{stroke:#b7791f}
+.usage-card[data-level="danger"] .usage-donut-arc{stroke:#983f39}
+.usage-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.usage-donut-center strong{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.1}
+.usage-donut-center small{font-size:10px;font-weight:700;letter-spacing:.06em;margin-top:3px;color:#1d435a}
+.usage-card[data-level="warn"] .usage-donut-center small{color:#9a6210}
+.usage-card[data-level="danger"] .usage-donut-center small{color:#983f39}
+.usage-meta{min-width:0;overflow-wrap:anywhere}
+.usage-meta-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.usage-meta-head h4{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.usage-mode-badge{font-size:10px;font-weight:600;padding:2px 7px;border:1px solid #cdd9e0;background:#f2f6f8;color:#3d5b6e;white-space:nowrap}
+.usage-figures{margin:0 0 8px;font-size:13px;font-weight:600;color:#27485c}
+.usage-sub{margin:0;font-size:12px;line-height:1.65;color:var(--muted)}
+.usage-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.usage-chip{font-size:11px;padding:3px 8px;border:1px solid #d8e2e6;background:#f6f9fa;color:#385263}
+.usage-chip.is-warn{border-color:#e2c699;background:#fdf8ee;color:#7a4e0c}
+.usage-recs-title{margin:16px 0 10px;font-size:13px;font-weight:700;color:var(--ink)}
+.usage-rec-list{display:grid;gap:10px}
+.usage-rec{border:1px solid var(--line);border-left:3px solid #6b8799;background:#fff;padding:12px 14px;font-size:12.5px;line-height:1.65;overflow-wrap:anywhere}
+.usage-rec[data-severity="medium"]{border-left-color:#b7791f;background:#fffdf8}
+.usage-rec[data-severity="high"]{border-left-color:#983f39;background:#fff9f8}
+.usage-rec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+.usage-rec-badge{font-size:10px;font-weight:700;padding:2px 6px;background:#eaf0f3;color:#27485c}
+.usage-rec[data-severity="medium"] .usage-rec-badge{background:#f9eed7;color:#85540b}
+.usage-rec[data-severity="high"] .usage-rec-badge{background:#f7e2df;color:#8c322c}
+.usage-rec p{margin:0;color:#455a69}
+.usage-rec ul{margin:8px 0 0;padding-left:18px;color:#354c5c;font-size:12px}
+.usage-rec li{margin-bottom:3px}
+.usage-note{margin:12px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+@media(max-width:900px){.usage-donut-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.usage-card{grid-template-columns:minmax(0,1fr);justify-items:start}}
+@media(prefers-reduced-motion:reduce){.usage-donut-arc{transition:none}}
+
 
 /* SFC Research Harness — optional semantic blocks. Keep public/Studio layouts unchanged. */
 .sfc-rich-metrics,.sfc-rich-bars,.sfc-rich-formula{margin:34px 0 38px}
@@ -1011,6 +1062,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <dt>Recruitment</dt><dd>모집 일정과 신청 링크를 확인하세요. 개인정보가 작성된 지원서는 올리지 말고 반드시 빈 양식만 등록하세요.</dd>
 <dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. PDF 직접 주소는 남을 수 있습니다. 권한이 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글의 참조 여부를 확인하고 해당 파일을 삭제한 뒤 시크릿 창에서 확인하세요. 이미 내려받은 사본은 회수할 수 없습니다.</dd>
 <dt>최고관리자 교체 · 최대 3명</dt><dd>후임자 Auth 계정을 만든 뒤 [계정 관리]에서 추가하고 로그인을 확인한 다음 전임자를 해제하세요. 이미 3명이면 다른 관리자의 접속을 확인하고 전임자 한 자리만 먼저 비우세요. 본인과 마지막 관리자는 해제할 수 없습니다.</dd>
+<dt>무료 플랜 용량 관리</dt><dd>[계정 관리]의 무료 플랜 용량 현황에서 Storage(1 GB)와 DB(500 MB) 사용량과 정리 권고를 확인하세요. 휴지통 30일 이상 방치 글과 미참조(고아) 파일을 먼저 정리하고, 2년 이상 지난 대용량 PDF는 웹 본문을 남긴 채 첨부만 압축·교체하거나 외부 링크로 전환하는 방식을 권장합니다.</dd>
 </dl>
 </section>
 </dialog>
@@ -1042,6 +1094,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <button type="button" data-pane="access">계정 관리</button><button type="button" data-pane="developer" id="developerTab" hidden>Developer</button>
 </nav>
 <section data-pane-view="posts" class="studio-pane">
+<div id="usageAlertBanner" class="usage-alert-banner" role="status" hidden><span id="usageAlertText"></span><button type="button" id="usageAlertOpen">용량·정리 권고 보기 →</button></div>
 <div class="studio-section-bar"><div><span class="eyebrow">PUBLICATIONS</span><h2>Editorial desk.</h2></div><div class="studio-post-actions"><button id="openImporter" type="button" class="secondary">문서로 글 작성</button><button id="newPost" type="button" class="primary">＋ 새 글 작성</button></div></div>
 <section id="importPanel" class="studio-import-panel" hidden>
 <div class="studio-section-bar"><h3>문서로 글 작성</h3><button id="closeImporter" type="button" class="secondary">닫기</button></div>
@@ -1212,6 +1265,41 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <div class="studio-role-stats"><div><small>운영 관리자</small><strong id="superadminCount">0 / 3</strong></div><div><small>운영 권한</small><strong>Full access</strong></div></div>
 <form id="memberAddForm" class="studio-member-form"><label for="memberEmail">기존 계정 이메일</label><div class="member-input-row"><input id="memberEmail" type="email" autocomplete="off" required placeholder="manager@example.com"><button type="submit" id="memberAddButton" class="primary">최고관리자 추가 →</button></div><p id="memberCapacityNote" class="studio-filter-summary" role="status"></p></form>
 <div id="memberList" class="studio-member-list" aria-live="polite"></div>
+<section id="usageMonitor" class="usage-monitor" aria-labelledby="usageMonitorTitle">
+  <div class="usage-head">
+    <div><span class="eyebrow">SUPABASE FREE TIER / CAPACITY</span><h3 id="usageMonitorTitle">Storage &amp; Database usage.</h3></div>
+    <div class="usage-head-actions"><a href="#" target="_blank" rel="noopener noreferrer">Supabase Usage ↗</a><button type="button" class="secondary" id="usageRefresh">용량 새로고침 ↻</button></div>
+  </div>
+  <p id="usageCheckedAt" class="usage-checked" role="status">조회 전 · 계정 관리 탭 진입 시 자동 측정</p>
+  <div class="usage-donut-grid">
+    <article id="storageUsageCard" class="usage-card" data-level="ok">
+      <div class="usage-donut-wrap">
+        <svg class="usage-donut" viewBox="0 0 112 112" role="img" aria-label="파일 스토리지 사용량 확인 전"><circle class="usage-donut-track" cx="56" cy="56" r="44"></circle><circle id="storageUsageArc" class="usage-donut-arc" cx="56" cy="56" r="44"></circle></svg>
+        <div class="usage-donut-center"><strong id="storageUsagePercent">0%</strong><small id="storageUsageLevel">확인 전</small></div>
+      </div>
+      <div class="usage-meta">
+        <div class="usage-meta-head"><h4>파일 스토리지</h4><span class="usage-mode-badge">실시간 실측</span></div>
+        <p id="storageUsageFigures" class="usage-figures">— / 1.00 GB</p>
+        <p id="storageUsageSub" class="usage-sub">sfc-media 버킷 파일 합계</p>
+        <div id="storageUsageChips" class="usage-chips"></div>
+      </div>
+    </article>
+    <article id="dbUsageCard" class="usage-card" data-level="ok">
+      <div class="usage-donut-wrap">
+        <svg class="usage-donut" viewBox="0 0 112 112" role="img" aria-label="데이터베이스 사용량 확인 전"><circle class="usage-donut-track" cx="56" cy="56" r="44"></circle><circle id="dbUsageArc" class="usage-donut-arc" cx="56" cy="56" r="44"></circle></svg>
+        <div class="usage-donut-center"><strong id="dbUsagePercent">0%</strong><small id="dbUsageLevel">확인 전</small></div>
+      </div>
+      <div class="usage-meta">
+        <div class="usage-meta-head"><h4>데이터베이스</h4><span id="dbUsageMode" class="usage-mode-badge">확인 전</span></div>
+        <p id="dbUsageFigures" class="usage-figures">— / 500.0 MB</p>
+        <p id="dbUsageSub" class="usage-sub">6개 CMS 테이블 기준</p>
+      </div>
+    </article>
+  </div>
+  <h4 class="usage-recs-title">용량 유지 및 정리 권고</h4>
+  <div id="usageRecommendations" class="usage-rec-list" aria-live="polite"></div>
+  <p class="usage-note">이 화면은 읽기 전용 참고 지표이며 파일을 자동 삭제하지 않습니다. 정확한 청구·시스템 테이블 포함 용량은 상단 [Supabase Usage ↗]에서 확인하세요.</p>
+</section>
 <div class="studio-backup"><span class="eyebrow">DATA / EXPORT</span>
   <h3>Content archive.</h3><p>공개 및 비공개 게시글, 수정 이력, 설정과 운영 데이터를 JSON 파일로 내보냅니다. 관리자 이메일·임시글도 포함되니 안전하게 보관하세요.</p>
   <button type="button" class="secondary" id="exportData">데이터 백업(JSON) 내려받기 ↗</button>
@@ -1249,7 +1337,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
  const m=window.mock;
  window.supabase={createClient:(url,key,options)=>{
   m.clients.push(options);
-  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:path.startsWith("people/")?(window.SFC_CMS_CONFIG?.url||url)+"/storage/v1/object/public/"+bucket+"/"+path:"https://example.invalid/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:m.removeFail?null:paths.map(name=>({name})),error:m.removeFail?{message:"simulated removal failure"}:null};}})},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
+  const db={storage:{from:bucket=>({upload:async(path,file,options)=>{m.uploads.push({bucket,path,name:file.name,type:file.type,size:file.size});m.uploadBlobs.push(file);return {error:m.uploadFailAt===m.uploads.length?{message:"simulated upload failure"}:null};},getPublicUrl:path=>({data:{publicUrl:path.startsWith("people/")?(window.SFC_CMS_CONFIG?.url||url)+"/storage/v1/object/public/"+bucket+"/"+path:"https://example.invalid/"+path}}),remove:async paths=>{m.removed.push(...paths);return {data:m.removeFail?null:paths.map(name=>({name})),error:m.removeFail?{message:"simulated removal failure"}:null};},list:async(prefix="")=>{if(m.storageListFail)return {data:null,error:{message:"simulated storage list failure"}};const items=(m.storageFiles||[]).filter(f=>{const dir=f.path.includes("/")?f.path.slice(0,f.path.lastIndexOf("/")):"";return dir===prefix;}).map(f=>({name:f.path.includes("/")?f.path.slice(f.path.lastIndexOf("/")+1):f.path,id:"mock-"+f.path,updated_at:f.updated_at||"2026-12-20T00:00:00Z",metadata:{size:f.size}}));const subdirs=new Set();for(const f of (m.storageFiles||[])){const rel=prefix? (f.path.startsWith(prefix+"/")?f.path.slice(prefix.length+1):""):f.path;if(rel.includes("/"))subdirs.add(rel.slice(0,rel.indexOf("/")));}for(const d of subdirs)items.push({name:d,id:null,metadata:null});return {data:items,error:null};}})},rpc:async(name)=>{if(name==="sfc_db_usage_bytes"&&typeof m.dbUsageBytes==="number")return {data:m.dbUsageBytes,error:null};return {data:null,error:{code:"PGRST202",message:"function not found"}};},auth:{getUser:async()=>({data:{user:m.mode==='anonymous'?null:{id:m.mode==='developer'?'developer-test':'test-user',email:m.mode==='developer'?'developer@example.invalid':'test@example.invalid'}}}),onAuthStateChange:cb=>{m.authEvent=cb;},signOut:async()=>{m.authEvent('SIGNED_OUT');return {}; }},from:table=>{
    if(m.throwConnection)throw Error("synthetic connection failure");
    const q={table,op:'select',filters:[],payload:null,one:false};
    q.sorts=[];q.maxRows=null;q.rangeRows=null;q.orFilters=[];
@@ -4276,6 +4364,255 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
 
 ;
 "use strict";
+/* Free-tier capacity calculator and read-only retention advisor for SFC Studio.
+ * Pure logic only: never mutates database rows or deletes Storage objects. */
+(function(root){
+  const STORAGE_LIMIT_BYTES=1024*1024*1024; // 1 GiB (Supabase Free Tier Storage)
+  const DB_LIMIT_BYTES=500*1024*1024;       // 500 MiB (Supabase Free Tier Database)
+  const WARN_RATIO=0.70;
+  const DANGER_RATIO=0.85;
+  const BANNER_RATIO=0.80;
+  const TRASH_AGE_DAYS=30;
+  const REPORT_AGE_DAYS=730;                // 24 months
+  const LARGE_FILE_BYTES=10*1024*1024;      // 10 MiB
+  const MEDIA_MARKER="/storage/v1/object/public/sfc-media/";
+
+  function formatBytes(bytes){
+    const n=Number(bytes);
+    if(!Number.isFinite(n)||n<=0)return "0 B";
+    if(n<1024)return Math.round(n)+" B";
+    if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+    if(n<1024*1024*1024)return (n/(1024*1024)).toFixed(1)+" MB";
+    return (n/(1024*1024*1024)).toFixed(2)+" GB";
+  }
+
+  function extractMediaPath(url){
+    if(!url||typeof url!=="string")return "";
+    const idx=url.indexOf(MEDIA_MARKER);
+    if(idx<0)return "";
+    const raw=url.slice(idx+MEDIA_MARKER.length).split(/[?#]/)[0].replace(/^\/+/,"");
+    if(!raw)return "";
+    try{return decodeURIComponent(raw);}catch{return raw;}
+  }
+
+  function levelForRatio(ratio){
+    if(ratio>=DANGER_RATIO)return "danger";
+    if(ratio>=WARN_RATIO)return "warn";
+    return "ok";
+  }
+
+  function levelLabel(level){
+    return level==="danger"?"위험":level==="warn"?"주의":"정상";
+  }
+
+  function daysSince(iso,nowMs){
+    if(!iso)return 0;
+    const t=Date.parse(iso);
+    if(!Number.isFinite(t))return 0;
+    return Math.max(0,(nowMs-t)/(86400*1000));
+  }
+
+  function estimateJsonBytes(tables){
+    let total=0;
+    const enc=typeof TextEncoder!=="undefined"?new TextEncoder():null;
+    for(const rows of Object.values(tables||{})){
+      const str=JSON.stringify(rows||[]);
+      total+=enc?enc.encode(str).length:str.length*2;
+    }
+    return total;
+  }
+
+  function classifyUsage({files=[],posts=[],people=[],recruitment=null,dbBytes=0,dbMode="estimated",tableCounts={},storageError=null,now=Date.now()}={}){
+    const nowMs=typeof now==="number"?now:Date.parse(now)||Date.now();
+    const activePaths=new Map();
+    const trashedPaths=new Map();
+
+    const addRef=(map,path,ref)=>{
+      if(!path)return;
+      if(!map.has(path))map.set(path,[]);
+      map.get(path).push(ref);
+    };
+
+    for(const post of posts||[]){
+      const target=post.deleted_at?trashedPaths:activePaths;
+      const label=post.title||"제목 없는 글";
+      for(const field of ["attachment_url","cover_url"]){
+        const p=extractMediaPath(post[field]);
+        if(p)addRef(target,p,{type:"post",id:post.id,title:label,kind:post.kind,field,published_at:post.published_at,deleted_at:post.deleted_at});
+      }
+    }
+    for(const person of people||[]){
+      const p=extractMediaPath(person.photo_url);
+      if(p)addRef(activePaths,p,{type:"person",id:person.id,title:person.name||"운영진"});
+    }
+    if(recruitment&&typeof recruitment==="object"){
+      for(const field of ["pdf_url","docx_url","application_pdf_url","application_docx_url"]){
+        const p=extractMediaPath(recruitment[field]);
+        if(p)addRef(activePaths,p,{type:"recruitment",title:"모집 지원서 양식"});
+      }
+    }
+
+    const fileMap=new Map();
+    const breakdown={activeBytes:0,activeCount:0,trashedBytes:0,trashedCount:0,orphanBytes:0,orphanCount:0};
+    const orphanFiles=[];
+    let storageBytes=0;
+
+    for(const item of files||[]){
+      const path=String(item.path||item.name||"").replace(/^\/+/,"");
+      const size=Math.max(0,Number(item.size??item.metadata?.size??0)||0);
+      if(!path)continue;
+      storageBytes+=size;
+      fileMap.set(path,{path,size,updated_at:item.updated_at||item.created_at||null});
+      if(activePaths.has(path)){
+        breakdown.activeBytes+=size;
+        breakdown.activeCount++;
+      }else if(trashedPaths.has(path)){
+        breakdown.trashedBytes+=size;
+        breakdown.trashedCount++;
+      }else{
+        breakdown.orphanBytes+=size;
+        breakdown.orphanCount++;
+        orphanFiles.push({path,size,updated_at:item.updated_at||item.created_at||null});
+      }
+    }
+
+    const storageRatio=storageBytes/STORAGE_LIMIT_BYTES;
+    const storageLevel=levelForRatio(storageRatio);
+    const safeDbBytes=Math.max(0,Number(dbBytes)||0);
+    const dbRatio=safeDbBytes/DB_LIMIT_BYTES;
+    const dbLevel=levelForRatio(dbRatio);
+
+    const recommendations=[];
+
+    // Priority 1a: Old trashed posts (>= 30 days)
+    const oldTrashed=(posts||[]).filter(p=>p.deleted_at&&daysSince(p.deleted_at,nowMs)>=TRASH_AGE_DAYS);
+    if(oldTrashed.length){
+      let trashBytes=0;
+      const items=oldTrashed.map(p=>{
+        const att=extractMediaPath(p.attachment_url),cov=extractMediaPath(p.cover_url);
+        const sz=(att&&fileMap.get(att)?.size||0)+(cov&&fileMap.get(cov)?.size||0);
+        trashBytes+=sz;
+        return {title:p.title||"제목 없는 글",detail:Math.floor(daysSince(p.deleted_at,nowMs))+"일 경과"+(sz?" · "+formatBytes(sz):"")};
+      });
+      recommendations.push({
+        code:"trash-old",
+        severity:oldTrashed.length>=5||trashBytes>=LARGE_FILE_BYTES?"high":"medium",
+        title:"휴지통 30일 이상 방치 글 "+oldTrashed.length+"건 정리 권고",
+        detail:"게시글 탭의 [휴지통]에서 필요 없는 글을 영구 삭제하면 불필요한 데이터와 첨부파일을 정리할 수 있습니다.",
+        reclaimableBytes:trashBytes,
+        items:items.slice(0,5)
+      });
+    }
+
+    // Priority 1b: Orphan files in sfc-media
+    if(orphanFiles.length){
+      orphanFiles.sort((a,b)=>b.size-a.size);
+      recommendations.push({
+        code:"orphan-files",
+        severity:breakdown.orphanBytes>=LARGE_FILE_BYTES||storageRatio>=WARN_RATIO?"high":"medium",
+        title:"미참조(고아) 파일 "+orphanFiles.length+"개 ("+formatBytes(breakdown.orphanBytes)+") 확인 권고",
+        detail:"현재 공개·임시글, 운영진, 모집 양식 어디에서도 참조하지 않는 sfc-media 파일입니다. Supabase Storage에서 확인 후 삭제하면 즉시 용량을 확보할 수 있습니다.",
+        reclaimableBytes:breakdown.orphanBytes,
+        items:orphanFiles.slice(0,5).map(f=>({title:f.path,detail:formatBytes(f.size)}))
+      });
+    }
+
+    // Priority 2: Old (>= 24 months) or Large (>= 10 MB) published reports (or top heavy reports when >= 70%)
+    const reportCandidates=[];
+    for(const p of posts||[]){
+      if(p.deleted_at||p.kind!=="research")continue;
+      const attPath=extractMediaPath(p.attachment_url);
+      const attSize=attPath&&fileMap.get(attPath)?.size||0;
+      const ageDays=daysSince(p.published_at||p.updated_at,nowMs);
+      if(ageDays>=REPORT_AGE_DAYS||attSize>=LARGE_FILE_BYTES||(storageRatio>=WARN_RATIO&&attSize>=2*1024*1024)){
+        const reasons=[];
+        if(ageDays>=REPORT_AGE_DAYS)reasons.push(Math.floor(ageDays/365)+"년 이상 경과");
+        if(attSize>=LARGE_FILE_BYTES)reasons.push("대용량 PDF "+formatBytes(attSize));
+        else if(attSize>0)reasons.push("PDF "+formatBytes(attSize));
+        reportCandidates.push({title:p.title||"제목 없는 연구",size:attSize,ageDays,detail:reasons.join(" · ")});
+      }
+    }
+    reportCandidates.sort((a,b)=>b.size-a.size||b.ageDays-a.ageDays);
+    if(reportCandidates.length){
+      const sumBytes=reportCandidates.reduce((acc,r)=>acc+r.size,0);
+      recommendations.push({
+        code:"old-or-large-reports",
+        severity:storageRatio>=DANGER_RATIO?"high":"medium",
+        title:"장기 보관·대용량 보고서 "+reportCandidates.length+"건 용량 관리 권고",
+        detail:"웹 본문(텍스트)은 용량이 거의 없으니 학회 기록으로 유지하고, 오래되거나 큰 PDF 첨부만 압축 교체하거나 외부 아카이브(Google Drive 등) 링크로 전환하면 용량을 크게 줄일 수 있습니다.",
+        reclaimableBytes:sumBytes,
+        items:reportCandidates.slice(0,5).map(r=>({title:r.title,detail:r.detail}))
+      });
+    }
+
+    // Priority 3: Free-tier 7-day inactivity pause notice (always shown as info)
+    recommendations.push({
+      code:"free-tier-pause",
+      severity:"info",
+      title:"무료 플랜 7일 비활성 일시정지 주의",
+      detail:"Supabase 무료 플랜은 7일 이상 DB 활동이 없으면 프로젝트가 자동 일시정지될 수 있습니다. 방학 중에도 주기적으로 홈페이지와 Live public guard 동작을 확인하세요.",
+      reclaimableBytes:0,
+      items:[]
+    });
+
+    const bannerNeeded=storageRatio>=BANNER_RATIO||dbRatio>=BANNER_RATIO;
+    const bannerMessage=bannerNeeded
+      ?"무료 플랜 용량 주의 · Storage "+Math.min(999,Math.round(storageRatio*100))+"% / DB "+Math.min(999,Math.round(dbRatio*100))+"% — [계정 관리]에서 정리 권고를 확인하세요."
+      :"";
+
+    return {
+      checkedAt:new Date(nowMs).toISOString(),
+      storage:{
+        bytes:storageBytes,
+        limitBytes:STORAGE_LIMIT_BYTES,
+        ratio:storageRatio,
+        percent:Number((storageRatio*100).toFixed(1)),
+        arcPercent:Math.min(100,Math.max(0,storageRatio*100)),
+        level:storageLevel,
+        levelLabel:levelLabel(storageLevel),
+        fileCount:fileMap.size,
+        breakdown,
+        error:storageError?String(storageError):null
+      },
+      db:{
+        bytes:safeDbBytes,
+        limitBytes:DB_LIMIT_BYTES,
+        ratio:dbRatio,
+        percent:Number((dbRatio*100).toFixed(2)),
+        arcPercent:Math.min(100,Math.max(0,dbRatio*100)),
+        level:dbLevel,
+        levelLabel:levelLabel(dbLevel),
+        mode:dbMode==="actual"?"actual":"estimated",
+        modeLabel:dbMode==="actual"?"PostgreSQL 실측":"콘텐츠 추정치",
+        tableCounts:{...tableCounts}
+      },
+      recommendations,
+      bannerNeeded,
+      bannerMessage
+    };
+  }
+
+  const api=Object.freeze({
+    STORAGE_LIMIT_BYTES,
+    DB_LIMIT_BYTES,
+    WARN_RATIO,
+    DANGER_RATIO,
+    BANNER_RATIO,
+    TRASH_AGE_DAYS,
+    REPORT_AGE_DAYS,
+    LARGE_FILE_BYTES,
+    formatBytes,
+    extractMediaPath,
+    estimateJsonBytes,
+    classifyUsage
+  });
+
+  if(typeof module!=="undefined"&&module.exports)module.exports=api;
+  if(root)root.SFC_USAGE=api;
+})(typeof window!=="undefined"?window:globalThis);
+
+;
+"use strict";
 (function(){
   const $=id=>document.getElementById(id);
   const util=()=>window.SFC_STUDIO;
@@ -4854,8 +5191,146 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const link=document.createElement("a");link.href=url;link.download="sfc-diagnostic-"+new Date().toISOString().slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   $("devGoAccounts").addEventListener("click",()=>{if(util().getRole()==="developer")util().showPane("access");});
+  let usageSequence=0;
+  const DONUT_CIRC=2*Math.PI*44;
+  async function listStorageFiles(active){
+    const storage=client().storage?.from?.("sfc-media");
+    if(!storage||typeof storage.list!=="function")return {files:[],error:"Storage 목록 조회를 지원하지 않는 환경입니다."};
+    const queue=[""],visited=new Set(),files=[];
+    let folders=0;
+    while(queue.length&&folders<20&&files.length<2000){
+      if(!active())return {files:[],error:null};
+      const prefix=queue.shift();
+      if(visited.has(prefix))continue;
+      visited.add(prefix);folders++;
+      const {data,error}=await storage.list(prefix,{limit:1000});
+      if(error)return {files,error:error.message||"Storage 목록 조회 실패"};
+      for(const item of data||[]){
+        if(!item||!item.name)continue;
+        const full=prefix?prefix+"/"+item.name:item.name;
+        const isFolder=!item.id&&!item.metadata;
+        if(isFolder){
+          if(full.split("/").length<=4&&!visited.has(full))queue.push(full);
+        }else{
+          files.push({path:full,size:Number(item.metadata?.size||0)||0,updated_at:item.updated_at||item.created_at||null});
+          if(files.length>=2000)break;
+        }
+      }
+    }
+    return {files,error:null};
+  }
+  function setDonut(prefix,percent,arcPercent,level,levelLabel){
+    const card=$(prefix+"Card"),arc=$(prefix+"Arc"),pct=$(prefix+"Percent"),lvl=$(prefix+"Level");
+    if(!card||!arc)return;
+    card.dataset.level=level;
+    const offset=DONUT_CIRC*(1-Math.min(100,Math.max(0,arcPercent))/100);
+    arc.style.strokeDashoffset=offset.toFixed(2);
+    pct.textContent=(percent<0.1&&percent>0?"<0.1":String(percent))+"%";
+    lvl.textContent=levelLabel;
+    const svg=card.querySelector(".usage-donut");
+    if(svg)svg.setAttribute("aria-label",(prefix==="storageUsage"?"파일 스토리지":"데이터베이스")+" 사용량 "+pct.textContent+" ("+levelLabel+")");
+  }
+  function resetUsageMonitor(){
+    usageSequence++;
+    if(!$("usageMonitor"))return;
+    $("usageCheckedAt").textContent="조회 전 · [새로고침] 또는 계정 관리 탭 진입 시 자동 측정";
+    setDonut("storageUsage",0,0,"ok","확인 전");
+    setDonut("dbUsage",0,0,"ok","확인 전");
+    $("storageUsageFigures").textContent="— / 1.00 GB";
+    $("storageUsageSub").textContent="sfc-media 버킷 파일 합계";
+    $("storageUsageChips").replaceChildren();
+    $("dbUsageFigures").textContent="— / 500.0 MB";
+    $("dbUsageMode").textContent="확인 전";
+    $("dbUsageSub").textContent="6개 CMS 테이블 기준";
+    $("usageRecommendations").replaceChildren();
+    $("usageAlertBanner").hidden=true;
+    $("usageAlertText").textContent="";
+  }
+  async function loadUsageMonitor(silent=false){
+    const api=window.SFC_USAGE;
+    if(!api||!$("usageMonitor"))return;
+    const active=session();if(!active())return;
+    const seq=++usageSequence;
+    const still=()=>active()&&seq===usageSequence;
+    const btn=$("usageRefresh");
+    if(btn&&!silent)btn.disabled=true;
+    if(!silent)$("usageCheckedAt").textContent="실시간 사용량 조회 중…";
+    try{
+      const tables=["cms_posts","cms_post_revisions","cms_site_settings","cms_people","cms_sessions","cms_admins"];
+      const [storageRes,...tableResults]=await Promise.all([
+        listStorageFiles(still),
+        ...tables.map(t=>client().from(t).select("*").limit(1000))
+      ]);
+      if(!still())return;
+      const dataByTable={},counts={};
+      tables.forEach((t,i)=>{
+        const rows=tableResults[i]?.error?[]:(tableResults[i]?.data||[]);
+        dataByTable[t]=rows;counts[t]=rows.length;
+      });
+      let dbBytes=api.estimateJsonBytes(dataByTable),dbMode="estimated";
+      if(typeof client().rpc==="function"){
+        try{
+          const rpcRes=await client().rpc("sfc_db_usage_bytes");
+          if(still()&&!rpcRes?.error&&typeof rpcRes?.data==="number"&&rpcRes.data>=0){
+            dbBytes=rpcRes.data;dbMode="actual";
+          }
+        }catch{/* Optional RPC not installed; keep live content estimate. */}
+      }
+      if(!still())return;
+      const recruitRow=(dataByTable.cms_site_settings||[]).find(r=>r.key==="recruitment")?.value||null;
+      const summary=api.classifyUsage({
+        files:storageRes.files,
+        posts:dataByTable.cms_posts||[],
+        people:dataByTable.cms_people||[],
+        recruitment:recruitRow,
+        dbBytes,dbMode,tableCounts:counts,
+        storageError:storageRes.error
+      });
+      setDonut("storageUsage",summary.storage.percent,summary.storage.arcPercent,summary.storage.level,summary.storage.levelLabel);
+      $("storageUsageFigures").textContent=api.formatBytes(summary.storage.bytes)+" / "+api.formatBytes(summary.storage.limitBytes);
+      $("storageUsageSub").textContent=summary.storage.error
+        ?"일부 조회 오류: "+summary.storage.error
+        :"sfc-media 총 "+summary.storage.fileCount+"개 파일 실시간 집계";
+      const chips=$("storageUsageChips");chips.replaceChildren();
+      const b=summary.storage.breakdown;
+      chips.append(n("span","usage-chip","사용 중 "+b.activeCount+"개 · "+api.formatBytes(b.activeBytes)));
+      if(b.trashedCount)chips.append(n("span","usage-chip is-warn","휴지통 "+b.trashedCount+"개 · "+api.formatBytes(b.trashedBytes)));
+      if(b.orphanCount)chips.append(n("span","usage-chip is-warn","미참조(고아) "+b.orphanCount+"개 · "+api.formatBytes(b.orphanBytes)));
+
+      setDonut("dbUsage",summary.db.percent,summary.db.arcPercent,summary.db.level,summary.db.levelLabel);
+      $("dbUsageFigures").textContent=api.formatBytes(summary.db.bytes)+" / "+api.formatBytes(summary.db.limitBytes);
+      $("dbUsageMode").textContent=summary.db.modeLabel;
+      $("dbUsageSub").textContent="게시글 "+(counts.cms_posts||0)+" · 이력 "+(counts.cms_post_revisions||0)+" · 운영진 "+(counts.cms_people||0)+" · 활동 "+(counts.cms_sessions||0);
+
+      const recHost=$("usageRecommendations");recHost.replaceChildren();
+      const badgeLabel={high:"정리 필요",medium:"정리 권고",info:"운영 안내"};
+      for(const rec of summary.recommendations){
+        const box=n("div","usage-rec");box.dataset.severity=rec.severity;
+        const head=n("div","usage-rec-head");
+        head.append(n("span","usage-rec-badge",badgeLabel[rec.severity]||"안내"),n("strong","",rec.title));
+        box.append(head,n("p","",rec.detail));
+        if(rec.items?.length){
+          const ul=n("ul","");
+          for(const item of rec.items)ul.append(n("li","",item.title+(item.detail?" ("+item.detail+")":"")));
+          box.append(ul);
+        }
+        recHost.append(box);
+      }
+      $("usageCheckedAt").textContent="최근 확인: "+new Date(summary.checkedAt).toLocaleString("ko-KR")+" · 무료 플랜 기준(Storage 1 GB / DB 500 MB)";
+      $("usageAlertBanner").hidden=!summary.bannerNeeded;
+      $("usageAlertText").textContent=summary.bannerMessage;
+    }catch(e){
+      if(still()&&!silent)$("usageCheckedAt").textContent="용량 조회 실패: "+(e.message||e);
+    }finally{
+      if(still()&&btn)btn.disabled=false;
+    }
+  }
+  $("usageRefresh")?.addEventListener("click",()=>loadUsageMonitor(false));
+  $("usageAlertOpen")?.addEventListener("click",()=>util().showPane("access"));
+  window.addEventListener("sfc:admin-ready",()=>{loadUsageMonitor(true);});
   window.addEventListener("sfc:admin-cleared",()=>{
     generation++;diagnosticSequence++;lastDiagnostic=null;for(const id of ["siteLoadState","peopleLoadState","sessionLoadState","recruitLoadState"])$(id).textContent="조회 전";clearInspection();$("inspectBackupFile").value="";
+    resetUsageMonitor();
     state.site={};state.recruitment={};state.people=[];state.sessions=[];state.admins=[];
     for(const [key,id] of Object.entries(formIds)){
       settingVersions[key]=null;dirtyForms[key]=false;lockForm(key,false);$(id).reset();
@@ -4876,7 +5351,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       if(pane==="site"||pane==="recruitment")await fetchSettings(pane);
       if(pane==="people")await loadPeople();
       if(pane==="sessions")await loadSessions();
-      if(pane==="access")await loadAdmins();
+      if(pane==="access"){await Promise.all([loadAdmins(),loadUsageMonitor(false)]);}
       if(pane==="developer")await developerDiagnostic();
       if(active()&&id)$(id).textContent=(pane==="people"&&!state.people.length||pane==="sessions"&&!state.sessions.length)?"등록된 자료 없음":"조회 완료 · 미저장 입력은 유지";
     }catch(e){if(active()){if(id)$(id).textContent="조회 실패 · 기존 화면의 정보가 최신이 아닐 수 있습니다.";toast("데이터를 불러오지 못했습니다: "+(e.message||e),true);}}

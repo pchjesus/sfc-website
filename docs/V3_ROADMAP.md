@@ -1,5 +1,7 @@
 # SFC v3.x — 개발 로드맵
 
+**2026-12-20 v3.0.1 배포 완료 (`main` `61eb501`) · v3.1 무료 플랜 용량 모니터 구현:** PR #66(v3.0 출시 기록), PR #67(v3.0.1 Reader 가로 확장·부제 자동 줄바꿈·홈페이지 이동 시 임시 세션 자동 로그아웃) 병합 및 Pages 배포 SUCCESS(`#50653391352`). v3.1 첫 기능으로 Studio `계정 관리` 탭에 Supabase 무료 플랜(Storage 1 GB 실시간 실측 / DB 500 MB 콘텐츠 추정치 + 선택 미적용 SQL 후보 `sql/sfc-usage-rpc-candidate.sql`) 원형 게이지 및 3단계 정리 권고(`js/cms-usage.js`)를 구현함.
+
 **2026-12-20 v3.0 공식 출시 완료 (`main` `c45e3de`):** 첫 창립 전 선행 연구 공식 발행 및 실운영 익명 검증 6/6 PASS ([v3.0 공식 출시 기록](V3_LAUNCH_RECORD_2026-12-20.md)). 이제 다음 이정표는 **v3.0.1(Reader 타이포그래피 다듬기·운영 데이터 등록·MFA)** 및 **v3.1~v3.4(Library·서버 검수·실사진·SEO/도메인)**로 전환한다.
 
 **2026-12-20 v3.0 출시 전 기준선 최신화:** `main` `dca7f5c` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 PERF1 5회 공식 재측정 완료(모바일 Cold LCP `6,272ms` → `2,544ms`, -59.4%; PERF2/3은 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고, **사용자 최종 수용(L5) PENDING**. 출시 차단 잔여: RP-5A(공개 가입 차단 `FAIL` P0 · 최초 관리자 SQL bootstrap·MFA · `main` 보호 P1) → RP-5C(실 3역할 JWT/RLS/Storage/복구 L3) → RP-6(L4 권리·L6 발행). v3.1~3.4 후속 로드맵(Library, 서버 검수 강제 v3.2, 실사진 운영 v3.3, SEO/WCAG v3.4) 유지.

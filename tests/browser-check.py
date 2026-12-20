@@ -549,6 +549,39 @@ with sync_playwright() as p:
   assert x.evaluate("localStorage.getItem('sfc-admin-remember-email')") is None
   x.context.close()
  ok('tab-only and opt-in persistent sessions, homepage-nav logout cleanup and separate email memory')
+ x=page(width=1440);x.goto(base+'/admin.html')
+ x.evaluate("""()=>{
+  const base='https://example.supabase.co/storage/v1/object/public/sfc-media/';
+  mock.storageFiles=[
+   {path:'reports/heavy.pdf',size:860*1024*1024,updated_at:'2024-01-01T00:00:00Z'},
+   {path:'reports/orphan.pdf',size:18*1024*1024,updated_at:'2026-01-01T00:00:00Z'}
+  ];
+  mock.rows[0].kind='research';
+  mock.rows[0].attachment_url=base+'reports/heavy.pdf';
+  mock.rows[0].published_at='2023-06-01T00:00:00Z';
+  mock.rows.push({id:'old-trash',kind:'research',status:'draft',title:'Old Trashed Draft',excerpt:'',body:'',updated_at:'2026-09-01T00:00:00Z',deleted_at:'2026-09-01T00:00:00Z'});
+  window.dispatchEvent(new Event('sfc:admin-ready'));
+ }""")
+ expect(x.locator('#usageAlertBanner')).to_be_visible()
+ expect(x.locator('#usageAlertText')).to_contain_text('Storage 86%')
+ x.click('#usageAlertOpen')
+ expect(x.locator('#usageMonitor')).to_be_visible()
+ expect(x.locator('#storageUsageCard')).to_have_attribute('data-level','danger')
+ expect(x.locator('#storageUsagePercent')).to_contain_text('85.7%')
+ expect(x.locator('#storageUsageChips')).to_contain_text('미참조(고아) 1개')
+ expect(x.locator('#dbUsageMode')).to_have_text('콘텐츠 추정치')
+ expect(x.locator('#usageRecommendations')).to_contain_text('휴지통 30일 이상 방치 글 1건')
+ expect(x.locator('#usageRecommendations')).to_contain_text('미참조(고아) 파일 1개')
+ expect(x.locator('#usageRecommendations')).to_contain_text('장기 보관·대용량 보고서 1건')
+ x.evaluate('mock.dbUsageBytes=360*1024*1024')
+ x.click('#usageRefresh')
+ expect(x.locator('#dbUsageMode')).to_have_text('PostgreSQL 실측')
+ expect(x.locator('#dbUsageCard')).to_have_attribute('data-level','warn')
+ for width in [360,390,768,1440]:
+  x.set_viewport_size(dict(width=width,height=900))
+  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+ x.context.close()
+ ok('v3.1 free-tier Storage/DB donut gauges, 3-tier retention advisor, 80%+ banner and RPC fallback at 4 widths')
  x=page(width=360);x.goto(base+'/admin.html')
  article=x.locator('.admin-post-item').filter(has_text='Article A');article.click()
  x.fill('#postSchedule','2099-01-01T09:00')
