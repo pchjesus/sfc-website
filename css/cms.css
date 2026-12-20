@@ -353,3 +353,37 @@ textarea{resize:vertical;line-height:1.8}input[type=file]{font-size:12px;backgro
 .review-queue p,#reviewState{white-space:pre-line;font-size:13px;line-height:1.6}
 .review-queue .review-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px}
 #importReview input:not([type=checkbox]),#importReview select,.review-queue input,.review-queue select{min-width:0;max-width:100%;width:100%;padding:8px;border:1px solid var(--line);background:white;color:inherit}
+
+/* Studio sign-in, import, review and trash */
+.studio-login-options{margin:0 0 10px}
+#rightsReview label,#importReview fieldset label,#importFields label,.studio-login-options label{
+  display:flex;align-items:flex-start;gap:10px;line-height:1.55;min-height:44px;margin:0;min-width:0;padding:10px 0;cursor:pointer
+}
+#rightsReview label:not(:has(input[type=checkbox])){flex-direction:column;align-items:stretch;cursor:default;gap:6px}
+#rightsReview input:not([type=checkbox]),#rightsReview select{margin:0}
+#rightsReview input[type=checkbox],#importReview fieldset input[type=checkbox],#importFields input[type=checkbox],.studio-login-options input[type=checkbox]{
+  width:18px;height:18px;min-height:18px;flex:none;margin:2px 0 0;padding:0;accent-color:#254962
+}
+#importReview fieldset,.review-advanced,.import-step,#trashedNotice{
+  background:#f8faf9;border:1px solid var(--line);padding:clamp(12px,2vw,22px);margin:16px 0;min-width:0;border-radius:6px;overflow-wrap:anywhere
+}
+#importReview .review-advanced,#importReview .review-advanced fieldset{background:white;padding:10px 12px}
+#importReview legend,.import-step h4,#trashedNotice h3{font-size:16px;line-height:1.55;color:var(--ink);margin:0;max-width:100%}
+#importReview p,.import-step p,#trashedNotice p{font-size:13px;color:#536670;line-height:1.65;margin:8px 0 14px}
+.step-badge{display:inline-block;padding:2px 7px;background:#e8eeee;color:#3d5865;font-size:11px;border-radius:4px;vertical-align:middle}
+.step-badge.required{background:#f5e8df;color:#864023}
+#importReview :is(button,summary),#importPanel :is(button,summary),#trashedNotice button,#recoveryControls button{min-height:44px;max-width:100%;white-space:normal}
+#importReview summary,#importPanel summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600;line-height:1.65}
+#importReview :is(input,select),#importPanel :is(input,select,textarea),#recoveryControls select{max-width:100%;min-width:0}
+#importReview :is(input:not([type=checkbox]),select),#importPanel :is(input:not([type=checkbox]),select){min-height:44px}
+#importReview .review-controls>*{min-width:0}
+#importReview .editor-toolbar,.import-step .editor-toolbar,#trashedNotice .editor-toolbar{justify-content:flex-start;margin-top:16px}
+#importReview #reviewState,#importReview #sealFeedback{color:#81422f;font-weight:600}
+#trashedNotice,#adminPostList,#importReview,#postTitle{scroll-margin-top:98px}
+#trashedNotice #deletePost{color:#983f39;border-color:#983f39}
+#studioMessage{pointer-events:none;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .studio-import-panel,.studio-import-review{padding:12px}
+  #trashedNotice .editor-toolbar button,.import-step .editor-toolbar button,#rightsReview .editor-toolbar button{width:100%;justify-content:center;margin:0}
+  #importReview .review-controls{grid-template-columns:minmax(0,1fr)}
+}

@@ -146,3 +146,18 @@ assert.equal((await ri.readBundle(reviewFile,"TEST",draft,[file(2)])).stale,true
 await assert.rejects(ri.readBundle(reviewFile,"COPY",draft,[file(1)]));
 await assert.rejects(ri.readBundle(reviewFile.replace("resolved","deferred"),"TEST",draft,[file(1)]));
 console.log("PASS RP-4H3 status, precise dates, private review roundtrip and invalidation");
+
+const minimal=structuredClone(record);
+minimal.edition="";minimal.rights.note="";
+for(const item of minimal.items){item.note="";item.owner="";}
+assert.equal(ri.reviewBlock(minimal),"");
+for(const key of ["web","names","pdf","thirdParty","original","approver","date"]){
+ const rights={...minimal.rights,[key]:key==="date"?"2030-02-30":key==="approver"?" ":false};
+ assert.ok(ri.reviewBlock({...minimal,rights}),key);
+}
+for(const group of ["block","check"]){
+ for(const decision of ["pending","deferred"]){
+  assert.match(ri.reviewBlock({...minimal,items:[{...minimal.items[0],group,decision}]}),/미해결/);
+ }
+}
+console.log("PASS optional review notes, mandatory decisions and publication rights");
