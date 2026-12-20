@@ -21,6 +21,23 @@
       }catch{/* Storage may be disabled for this origin. */}
     }
   }
+  function isSessionPersistent(){
+    if(persistent)return true;
+    try{return localStorage.getItem(rememberKey)==="1"&&Boolean(localStorage.getItem(authKey));}
+    catch{return false;}
+  }
+  function clearTemporarySession(){
+    try{
+      if(localStorage.getItem(rememberKey)==="1"&&Boolean(localStorage.getItem(authKey)))return false;
+      let cleared=false;
+      for(const suffix of ["","-code-verifier","-user","-remember"]){
+        if(sessionStorage.getItem(authKey+suffix)!==null)cleared=true;
+        sessionStorage.removeItem(authKey+suffix);
+      }
+      if(cleared)persistent=false;
+      return cleared;
+    }catch{return false;}
+  }
   function selectSessionStorage(remember){
     persistent=remember;
   }
@@ -163,5 +180,5 @@
     }else if(article.excerpt){body.prepend(n("p","cms-post-deck",article.excerpt));}
     return research;
   }
-  window.SFC_CMS=Object.freeze({configured,getClient,selectSessionStorage,clearAuthStorage,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
+  window.SFC_CMS=Object.freeze({configured,getClient,selectSessionStorage,isSessionPersistent,clearTemporarySession,clearAuthStorage,getPublicClient,safeUrl,renderBody,renderArticle,kindNames,dateText});
 })();

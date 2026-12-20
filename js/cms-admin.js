@@ -781,6 +781,21 @@
       notify("로그아웃했습니다.");
     }
   });
+  document.querySelectorAll('a[href^="index.html"]').forEach(link=>link.addEventListener("click",async event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+    if(!user||cms.isSessionPersistent?.())return;
+    event.preventDefault();
+    if(busy)return;
+    const owner=user.id,structured=window.SFC_STUDIO_FORMS;
+    const hasUnsaved=dirty||hasPending()||componentEditor?.pending()||snapshots(owner).length||structured?.hasUnsaved()||structured?.hasPendingWrite();
+    if(hasUnsaved&&!confirm("홈페이지로 이동하면 자동 로그아웃되며 저장하지 않은 변경사항과 이 기기 복구본이 삭제됩니다. 이동할까요?"))return;
+    clearTimeout(autosaveTimer);clearTimeout(stashTimer);
+    try{await signOut();}catch{}
+    cms.clearTemporarySession?.();
+    for(const v of snapshots(owner))forget(v.workId,owner);
+    clearSession(false);
+    location.href=link.href;
+  }));
   document.querySelectorAll("[data-pane]").forEach(button=>button.addEventListener("click",()=>{
     if(busy||!user||(button.dataset.pane==="developer"&&role!=="developer"))return;
     if((dirty||hasPending())&&button.dataset.pane!=="posts"){
