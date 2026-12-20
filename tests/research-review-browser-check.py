@@ -29,10 +29,21 @@ try:
   ri={"schema_version":"0.1","kind":"research","source":{"filename":"PRIVATE-TEST"},
       "article":{"title":"TEST ONLY local review","body":"Synthetic body"},
       "evidence":[{"claim":"PRIVATE-TEST evidence","review_status":"unverified"}],
-      "references":[{"citation":"PRIVATE-TEST reference"}],
+      "references":[{"citation":"TEST citation","locator":"PRIVATE-TEST locator"},{"citation":"PRIVATE-TEST reference"}],
       "issues":[{"severity":"info","category":"Synthetic","message":"PRIVATE-TEST issue"}]}
   page.click('#openImporter');page.fill('#importText',json.dumps(ri));page.click('#validateImport')
-  page.click('#applyImport');page.click('#saveDraft')
+  page.click('#applyImport')
+  expect(page.locator('#limitationsHint')).to_be_visible()
+  expect(page.locator('#postBody')).to_have_value('Synthetic body')
+  expect(page.locator('#insertReferences')).to_be_disabled()
+  page.locator('#importReviewContent fieldset input').first.check()
+  with page.expect_event('dialog') as confirmation:
+   page.click('#insertReferences')
+  assert 'TEST citation' in confirmation.value.message and 'PRIVATE-TEST' not in confirmation.value.message
+  expect(page.locator('#postBody')).to_have_value('Synthetic body\n\n# 참고문헌\n- TEST citation')
+  page.click('#undoFormat')
+  expect(page.locator('#postBody')).to_have_value('Synthetic body')
+  page.click('#saveDraft')
   expect(page.locator('#editorSavedAt')).to_have_text('서버에 저장됨')
   def blocked():
    page.click('#publishPost');expect(page.locator('#publicationReview')).to_be_hidden()

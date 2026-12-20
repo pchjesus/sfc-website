@@ -96,3 +96,9 @@
 @media(prefers-reduced-motion:reduce){
  .header-login,.application-cta-button{transition:none}
 }
+
+.reader-toc .reader-contents{width:100%;min-width:0}
+.reader-contents summary{cursor:pointer;color:#83523d;letter-spacing:.06em;font-size:12px}
+.reader-toc .reader-contents button{display:block;width:100%;margin-top:5px}
+.reader-toc .reader-contents button[data-level="3"]{padding-left:22px}
+.reader-toc .reader-contents button[data-level="4"]{padding-left:38px;font-size:11px}

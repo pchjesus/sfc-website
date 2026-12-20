@@ -112,7 +112,9 @@ try:
   expect(page.locator('#richPreview')).to_be_hidden();expect(page.locator('#richPreviewIssues')).to_contain_text('2번 항목 값')
   page.locator('#richApply').click();expect(page.locator('#richEditorStatus')).to_contain_text('유한 숫자')
   expect(cell(1,1)).to_be_focused();expect(cell(1,1)).to_have_value('12.5%');assert text()==article
-  cell(1,1).fill('1,250');expect(page.locator('#richNote-1-1')).to_contain_text('쉼표 없이 숫자만 입력하세요. 예: 1250')
+  cell(1,1).fill('1,25');expect(page.locator('#richNote-1-1')).to_contain_text('천 단위')
+  cell(1,1).fill('1,250');expect(page.locator('#richNote-1-1')).to_be_hidden()
+  expect(page.locator('#richPreview .sfc-rich-bar-value').nth(1)).to_have_text('1,250')
   cell(1,1).fill('2.4');expect(page.locator('#richNote-1-1')).to_be_hidden();expect(page.locator('#richEditorStatus')).to_have_text('')
   expect(page.locator('#richPreview .sfc-rich-bar-row')).to_have_count(4)
   cell(2,0).focus();page.locator('#richRowUp').click()

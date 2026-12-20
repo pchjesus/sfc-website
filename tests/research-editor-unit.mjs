@@ -127,7 +127,8 @@ assert.equal(editor.components('| A | B |\n| text | text |\n| 1 | 2 |').length,0
 const advice=value=>plain(editor.problems({type:'bars',title:'',values:[{label:'TEST',value,detail:''}]}));
 for(const value of ['-0.25','.5','+3.','0','12'])same(advice(value),[],value);
 assert.match(advice('12.5%')[0].message,/12\.5 만 남기고, 단위\(%\)는 제목이나 설명/);
-assert.match(advice('1,200')[0].message,/쉼표 없이.*1200/);
+same(advice('1,200'),[]);
+assert.match(advice('1,20')[0].message,/천 단위/);
 assert.match(advice('−3.2')[0].message,/빼기/);
 assert.match(advice('NaN')[0].message,/0으로 바꾸지 말고/);
 same(advice('12.5%').map(v=>[v.row,v.col]),[[0,1]]);
@@ -269,3 +270,28 @@ const removedRp3=editor.removeRow(insertedRp3,0);
 assert.equal(editor.encode(removedRp3),unusualRaw);
 assert.equal(editor.encode(editor.moveRow(editor.moveRow(unusualRp3,0,1),1,-1)),unusualRaw);
 console.log("PASS RP-3 reference escaping, legacy labels and insert/delete/move metadata");
+
+for(const kind of ["bars","bars-vertical"]){
+ const source=":::"+kind+" TEST\n::ref | 1,111 | limit | reference\nA | 22,222\nB | -3,333.5 | TEST | muted\n:::end";
+ const graph=editor.components(source)[0].block;
+ assert.equal(graph.reference.value,1111);
+ assert.equal(graph.values[1].value,-3333.5);
+ assert.equal(graph.values[1].rawValue,"-3,333.5");
+ same(rich.parse(editor.encode(graph)).blocks[0],graph);
+ for(const bad of ["1,23","1,000,","12,3456","1,,234","1,000%","Infinity","1,000e900"]){
+  assert.equal(rich.parse(source.replace("22,222",bad)).ok,false,bad);
+  assert.equal(rich.parse(source.replace("1,111",bad)).ok,false,bad);
+ }
+}
+for(const kind of ["table","table-column"]){
+ const source=":::"+kind+"\n::caption TEST\n::source TEST ONLY\n::highlight 2\n| A | B |\n| --- | --- |\n| X | 1 |\n| Y | 2 |\n:::end";
+ const part=editor.components("before\n"+source+"\nafter")[0];
+ assert.equal(part.line,2);assert.equal(part.endLine,10);
+ const table=part.block;
+ assert.equal(editor.encode(table),source);
+ same(editor.insertRow(table,0).highlight,[3]);
+ same(editor.removeRow(table,0).highlight,[1]);
+ same(editor.moveRow(table,1,-1).highlight,[1]);
+ assert.equal(rich.parse(source.replace("highlight 2","highlight 3")).ok,false);
+}
+console.log("PASS RP-4H4 grouped numbers and explicit table metadata roundtrip");

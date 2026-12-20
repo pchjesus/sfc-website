@@ -62,7 +62,7 @@
       const heading=/^(#{1,3})\s+(.+)$/.exec(trimmed);
       if(heading){
         flush();
-        const h=document.createElement(heading[1].length===1?"h2":"h3");
+        const h=document.createElement("h"+(heading[1].length+1));
         h.textContent=heading[2];element.appendChild(h);
       }else if(/^[-*]\s+/.test(trimmed)){
         if(paragraph.length)flush();
@@ -96,14 +96,31 @@
       for(const [label,value] of [["분석 방법",article.research_method],["가정과 한계",article.research_limitations]]){
         const valueText=String(value||"").trim();
         const normalized=value=>String(value||"").normalize("NFKC").replace(/\s+/g," ").trim();
-        const alreadyPresent=valueText&&[...body.querySelectorAll("p,blockquote,pre")].some(el=>normalized(el.textContent)===normalized(valueText));
+        const display=window.SFC_RESEARCH_RICH?.plainText(valueText)??valueText;
+        const alreadyPresent=valueText&&[...body.querySelectorAll("p,blockquote,pre")].some(el=>normalized(el.textContent)===normalized(display));
         if(valueText&&!alreadyPresent){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
       }
       if(!body.children.length)body.append(n("p","","연구 본문은 아직 등록되지 않았습니다. 원문 파일을 확인해 주세요."));
-      toc.append(n("span","","CONTENTS / RESEARCH"));
-      const add=(label,target,level)=>{const button=n("button","",label);button.type="button";if(level)button.dataset.level=level;button.addEventListener("click",()=>scroll(target));toc.append(button);};
+      const contents=n("details","reader-contents");
+      contents.open=!window.matchMedia("(max-width: 768px)").matches;
+      contents.append(n("summary","","목차 / CONTENTS"));
+      toc.append(contents);
+      const add=(label,target,level)=>{
+        const button=n("button","",label);button.type="button";
+        if(level)button.dataset.level=level;
+        button.addEventListener("click",()=>scroll(target));contents.append(button);
+      };
       add("01 / 연구 개요",overview);
-      [...body.querySelectorAll("h2,h3")].forEach((h,i)=>{h.id=idPrefix+"-heading-"+i;add(String(i+2).padStart(2,"0")+" / "+h.textContent,h,h.tagName.slice(1));});
+      let order=1;
+      body.querySelectorAll("h2,h3,h4").forEach((h,i)=>{
+        // Preserve historical deep-link offsets even for skipped component titles.
+        h.id=idPrefix+"-heading-"+i;
+        if(h.parentElement!==body&&!h.parentElement.classList.contains("cms-research-notes"))return;
+        const label=h.textContent.trim();
+        const numbered=/^(?:(?:[IVXLCDM]+|\d+(?:\.\d+)*)(?:[.)]|\s*\/)|\d+(?:\.\d+)+)\s+/i.test(label);
+        order++;
+        add(numbered?label:String(order).padStart(2,"0")+" / "+label,h,h.tagName.slice(1));
+      });
     }else if(article.excerpt){body.prepend(n("p","cms-post-deck",article.excerpt));}
     return research;
   }
