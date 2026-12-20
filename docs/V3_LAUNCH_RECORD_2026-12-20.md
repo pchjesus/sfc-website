@@ -23,7 +23,7 @@
 
 ---
 
-## 2. L0~L6 출시 게이트 최종 판정
+## 2. L0~L6 최초 발행 당시 판정 (후속 보안 시험 미완료)
 
 | 게이트 | 판정 | 실증 근거 / 비고 |
 |---|---|---|
@@ -39,6 +39,15 @@
 
 ## 3. 출시 후 후속 과제 (v3.0.1 및 v3.1~v3.4)
 
-- **v3.0.1 (출시 직후 UX 다듬기 후보):** Research Reader 타이포그래피 계층 개선(긴 한국어 보고서 `h1` 크기 축소, `.cms-post-head`/`.reader-overview` 이중 구분선 정리, 본문 `p/li` 가독성 크기 상향 등 — 별도 승인 후 PR).
+- **v3.0.1:** #67 Reader 타이포그래피/부제 분리·자동 로그아웃 및 #68 공통 스크롤 진행선·Studio 용량 안내 완료. 아래 후속 기록 참조.
+- **v3.0.2 후보:** [관리자 전용 용량 계기판](STUDIO_CAPACITY_MONITORING.md) 설계 완료, 구현/운영 RPC 미승인. MFA 및 비관리자 JWT·권한 회수 검증 우선.
 - **운영 마무리:** 운영진(People)·교육과정(Activities)·모집(Recruitment) 실데이터 등록, GitHub·Supabase 2단계 인증(MFA) 활성화, 비관리자 인증 JWT/권한 회수 보완 점검.
 - **v3.1~v3.4 로드맵 유지:** v3.1 Library 검색/필터 확장 및 PERF2/3, v3.2 서버 측 검수 강제·다중 관리자 감사로그·격리 백업 복원(H3), v3.3 운영진 실사진(`sql/sfc-people-photo-candidate.sql` 승인 적용), v3.4 개별 연구 SEO·자체 도메인(D0~D7)·WCAG 2.2 AA.
+
+## 4. v3.0.1 통합 배포 기록 (2026-12-21 확인)
+
+- #66 출시 기록 문서 병합 `ca3329d849f812665e6dfde8f65385e0c4c49591`.
+- #67 Reader PC 1320px/본문 883px, 본문 PC 15.5px/태블릿 15px/모바일 14.5px, 이중 구분선 정리, 명시적 부제 분리(원문 보존). 기본 임시 로그인에서 홈페이지 이동 시 자동 로그아웃, 로그인 유지 선택 시 세션 유지. 병합 `61eb5013afc0f2a854ccdcb20f9a96d7140498f1`, [CI](https://github.com/pchjesus/sfc-website/actions/runs/50653392585), [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50653391352) SUCCESS.
+- #68 공통 7탭/Reader 2px 스크롤 표시 및 ResizeObserver/rAF 갱신, 짧은 페이지 숨김. Studio 계정 관리 → Storage & database에 무료 DB 500 MB / Storage 1 GB 별도 한도, 분기/학기 점검·70/85/95% 내부 권고, 보존 우선·백업/참조 확인·공식 대시보드 링크 추가. 이전 #68 CI 실패는 숨김 진행선 computed transform 판정 오류; 최신 #67 기반 통합 및 테스트 수정 후 최종 후보 `d5c995f785283952ab40fd6f59943714b9c7fe97` [전체 CI](https://github.com/pchjesus/sfc-website/actions/runs/50654555713) / [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50654555702) SUCCESS. 병합 `7dcf56df48ca3857fbf4100cb65402bdb59c348e`과 후보 파일 diff 0, main 보호 유지, [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS.
+- 실제 운영 DB/Auth/Storage/게시물 변경은 #68 및 이번 문서 정리에서 수행하지 않음. 직전 읽기 전용 관측: Auth 1/관리자 1/공개 연구 1/PDF 1, People/Activities 0, 사진 컬럼 미적용, CMS RLS 6/6. 용량 관측: DB 클러스터 약 27.87 MB, 프로젝트 파일 0.833853 MB; 공식 조직/기간 평균 아님. 새 조회 때만 현재 수치로 사용. Security Advisor 유출 비밀번호 보호 비활성화 경고 1건 보고, 플랜 지원 및 완화책 검토. 공개 가입 차단/익명 로그인 OFF는 기존 출시 보고 기준이며 이번 문서 작업에서 설정 자체 재조회하지 않음. 브랜치 보호 활성은 재확인, 규칙 세부는 이전 기록 기준.
+- RP-5A/C 잔여 보안과 복구는 완료 처리 금지. 실제 사용자 현장 smoke #67/#68 이후 신규 실행은 이번 docs 범위 밖; 기존 출시 당시 6/6과 구분. v3.0.2 계기판은 최소 권한·실 JWT 시험·별도 migration 승인 필요. PERF2/3, v3.1~3.4 유지. 공개된 첫 연구는 창립 전 선행 연구이며 다른 실자료/검수 JSON은 비공개.

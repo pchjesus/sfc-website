@@ -1,6 +1,6 @@
 # SFC Studio — 용량 운영 권고 및 사용량 계기판 설계
 
-기준: `61eb5013afc0f2a854ccdcb20f9a96d7140498f1` v3.0.1 (#66/#67 병합). 사용자 요청에 따른 공개 7탭/Reader 스크롤 표시 및 Studio 안내는 코드 후보; 실시간 DB 계량은 아래 후속 설계이며 운영 schema/설정/데이터 변경 금지. #67 Reader 타이포그래피/세션 로그아웃과 충돌하는 HTML·생성 프리뷰는 최신 main 기준으로 재통합했다. 기존 #68 브라우저 검사의 숨김 요소 computed transform 판정 오류를 수정하고 실제 scroll 및 높이·viewport 변경 검사를 유지한다.
+**2026-12-21 적용 상태:** #68 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e` 및 Pages SUCCESS. 공개 7탭/Reader 진행선과 Studio 용량 안내 배포 완료. 최종 후보 전체 CI/Preview SUCCESS. 실시간 계기판은 v3.0.2 후보(미구현/운영 RPC 미적용); 직전 읽기 전용 관측은 DB 클러스터 27.87 MB, 프로젝트 파일 0.833853 MB. 공식 청구기간/조직 사용량과 다르며 현재값 보장 아님. [출시 기록](V3_LAUNCH_RECORD_2026-12-20.md).
 
 ## 1. 현재 운영 권고
 

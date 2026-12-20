@@ -1,5 +1,7 @@
 # SFC — 현재 구현 및 검증 기준선
 
+**2026-12-21 운영 기준 — v3.0 공식 출시 및 v3.0.1 통합 완료:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) 우선. 기능 기준 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e`, #66/#67/#68 MERGED, #68 최종 후보 CI/Preview SUCCESS, [Pages #50655123530](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI #50655125058](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS. Reader 타이포그래피/부제 분리, 기본 임시 세션의 홈페이지 이동 로그아웃(로그인 유지 선택 시 유지), 공개 7탭/Reader 스크롤 진행선, Studio 계정 관리 용량 안내 적용. 첫 선행 연구 1건 및 PDF 발행 완료. RP-4/L4~L6 수용·발행은 출시 기록 기준; RP-5A/C는 일부 완료, MFA·비관리자 JWT·권한 회수·격리 복원 잔여. 용량 계기판은 설계만 완료, 별도 승인 후 v3.0.2 후보. PERF1 실배포 측정 완료, PERF2/3 v3.1+ 이관. 실제 운영진/교육/모집 등록·사진 컬럼·도메인 선택 별도 승인. 아래 출시 전 기록·SHA·미착수/차단 표기는 당시 이력이며 현황은 본 기준과 live HEAD 우선.
+
 **2026-12-20 v3.0 공식 출시 완료 (`main` `c45e3de`):** PR #58~#65 병합·Pages 배포(`#50643527018`) SUCCESS, 첫 창립 전 선행 연구 공식 발행 및 실운영 익명 현장 검증 6/6 PASS. 상세 증거 및 후속 과제(MFA, 비관리자 JWT 보완, v3.0.1 Reader 타이포그래피, v3.1~3.4)는 [v3.0 공식 출시 기록](V3_LAUNCH_RECORD_2026-12-20.md) 참조.
 
 **2026-12-20 v3.0 출시 전 기준선 최신화:** `main` `dca7f5c25c74e4cdc4d26a63cb3caaec2c914b21` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) `qa`+`browser` 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 Pages 5회 공식 재측정 완료(모바일 Cold LCP `6,272ms` → `2,544ms` -59.4%, Desktop Cold LCP `428ms`; PERF2/3 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고 — **사용자 최종 수용(L5) PENDING**. 운영 보안 설정(RP-5A: 공개 가입 차단 `FAIL`, 최초 관리자·MFA, `main` 보호), 실환경 3역할 JWT/RLS/Storage(RP-5C/L3), 권리 확정(L4) 및 공식 발행(RP-6/L6)은 **NOT RUN**.
@@ -38,7 +40,7 @@ PR #48 이후 main `f0149c0e5133133f8125f925f163ec98292ccb1f`의 [CI](https://gi
 - 실제 보고서/운영 변경 없음. H0~H4 문서 계획 승인, 실제 작업 및 이관 미착수. PR #25 문서 병합 `c919af047004df161c1ca13c20f65714d5251d78`, [병합 후 QA](https://github.com/pchjesus/sfc-website/actions/runs/46698772663) 및 [Pages](https://github.com/pchjesus/sfc-website/actions/runs/46698770471) SUCCESS; 소스 변경 없음.
 - PERF0~PERF4 문서 계획 승인. [성능·경량화 로드맵](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md)의 사전 소스 인벤토리(공개 HTML/CSS/JS 300,205 bytes, Studio 198,168 bytes; 비압축, 외부 리소스 제외)는 실측 성능이나 PERF0 완료를 뜻하지 않음. 모든 PERF 단계 미착수. 보고서 수령 또는 12월 9일 자문 후 실행 범위 재확정.
 
-## 현재 상태
+## 과거 상태 (2026-11~12 초기 개발 스냅샷; 최신 상단 기준 우선)
 
 | 영역 | 코드 반영 상태 | 검증/제약 |
 |---|---|---|
