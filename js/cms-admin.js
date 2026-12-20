@@ -171,7 +171,15 @@
     const revision=epoch;
     splitPreviewTimer=setTimeout(()=>{splitPreviewTimer=null;if(revision===epoch)renderSplitPreview();},160);
   }
-  function updateCounts(){ $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+$("postBody").value.length.toLocaleString()+"/50,000";componentEditor?.refresh();queueSplitPreview(); }
+  const limitsHint=node("p","editor-hint","본문에 연구 한계가 있는지 확인하세요. 별도 한계 필드는 본문과 중복되지 않을 때 말미에 표시됩니다.");
+  limitsHint.id="limitationsHint";limitsHint.hidden=true;$("editorCounts").after(limitsHint);
+  function updateCounts(){
+    const body=$("postBody").value,limits=$("researchLimitations").value.trim();
+    $("editorCounts").textContent="제목 "+$("postTitle").value.length+"/180 · 요약 "+$("postExcerpt").value.length+"/350 · 본문 "+body.length.toLocaleString()+"/50,000";
+    limitsHint.hidden=$("postKind").value!=="research"||Boolean(limits&&body.includes(limits))||
+      /(?:^|\n)#{1,3}\s+[^\n]*(?:한계|limitations?\b)[^\n]*\n\s*[^#\s]/i.test(body);
+    componentEditor?.refresh();queueSplitPreview();
+  }
   function markChanged(schedule=true){
     if(reviewTicket)closePublication();
     updateCounts();
@@ -903,6 +911,35 @@
     const file=e.target.files[0];e.target.value="";
     if(file)void bundleAction("read",file);
   };
+  function offerReferences(container,references){
+    const choices=node("fieldset"),insert=node("button","secondary","참고문헌을 본문 말미에 선택 삽입");
+    choices.append(node("legend","","공개할 인용문 선택 · 비공개 위치 정보는 제외됩니다."));
+    insert.type="button";insert.id="insertReferences";insert.disabled=true;
+    const selected=()=>[...choices.querySelectorAll("input:checked")].map(el=>el.value);
+    for(const ref of references){
+      const citation=ref.citation.trim().replace(/\s+/g," ");
+      if(!citation)continue;
+      const label=node("label"),check=node("input");
+      check.type="checkbox";check.value=citation;
+      label.append(check,document.createTextNode(citation));choices.append(label);
+    }
+    if(!choices.querySelector("input"))return;
+    choices.addEventListener("change",()=>{insert.disabled=!selected().length;});
+    insert.addEventListener("click",()=>{
+      if(!user||busy||reviewTicket||current?.deleted_at||$("postKind").value!=="research")return;
+      const field=$("postBody"),lines=selected().map(value=>"- "+value);
+      if(!lines.length)return;
+      const addition="# 참고문헌\n"+lines.join("\n");
+      const next=field.value+(field.value?"\n\n":"")+addition;
+      if(next.length>field.maxLength){notify("본문 글자 수 제한을 초과합니다.",true);return;}
+      if(!confirm("본문 끝에 아래 내용을 공개용으로 추가할까요? 기존 검수는 만료됩니다.\n\n"+addition))return;
+      formatUndo.push(bodySnapshot());if(formatUndo.length>30)formatUndo.shift();formatRedo=[];
+      field.value=next;field.setSelectionRange(next.length,next.length);
+      updateFormatButtons();markChanged();field.focus();
+      if(!$("previewPanel").hidden)preview();
+    });
+    choices.append(insert);container.append(choices);
+  }
   function reviewLines(container,result,items=null){
     container.replaceChildren();
     function line(text){container.append(node("p","",text));}
@@ -914,6 +951,7 @@
     for(const info of result.info||[])line("안내: "+info);
     if(result.source?.filename)line("원본: "+result.source.filename);
     queue(container,result,items);
+    if(items&&!current?.deleted_at)offerReferences(container,result.references);
     for(const v of result.references||[])line("참고자료: "+[v.citation,v.locator].filter(Boolean).join(" · "));
   }
   $("openImporter").addEventListener("click",()=>{if(!user||busy)return;closeImport();$("importPrompt").value=importer.promptFor($("importType").value);$("importPanel").hidden=false;$("closeImporter").focus();});

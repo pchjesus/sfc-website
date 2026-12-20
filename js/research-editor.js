@@ -62,7 +62,12 @@
       const row=values=>"| "+values.map(escape).join(" | ")+" |";
       text=[row(block.head),row(block.head.map(()=>"---")),...block.rows.map(row)].join("\n");
       if(![undefined,"row","column"].includes(block.layout))throw Error("표 강조 방향이 올바르지 않습니다.");
-      if(block.layout==="column")text=":::table-column\n"+text+"\n:::end";
+      const meta=[];
+      for(const key of ["caption","source"])if(block[key])meta.push("::"+key+" "+scalar(block[key],key));
+      if(block.highlight?.length)meta.push("::highlight "+block.highlight.join(","));
+      if(block.layout==="column"||meta.length){
+        text=[block.layout==="column"?":::table-column":":::table",...meta,text,":::end"].join("\n");
+      }
     }else if(series(type)){
       if(!Array.isArray(block.values))throw Error("항목과 값이 필요합니다.");
       const lines=[];
@@ -94,7 +99,7 @@
   }
   const pipe=line=>/^\s*\|.+\|\s*$/.test(line);
   const quoting=line=>/^>\s?(.*)$/.test(line.trim());
-  const opener=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/;
+  const opener=/^:::(metrics|bars|bars-vertical|note|formula|table|table-column)(?:\s+(.+))?$/;
   function scan(raw){
     const lines=raw.split("\n"),found=[];let offset=0;
     for(let i=0;i<lines.length;i++){
@@ -147,6 +152,11 @@
       if(block.type==="bars"&&block.values?.[i]?.muted)item.muted=true;
       return item;
     })};
+  function remapRows(block,indices){
+    if(!block.highlight)return block;
+    const highlight=indices.flatMap((old,i)=>block.highlight.includes(old)?[i+1]:[]);
+    return {...block,highlight};
+  }
   function insertRow(block,at){
     const matrix=matrixOf(block),head=block.type==="table"?1:0,limit=rowLimit(block.type);
     if(matrix.length-head>=limit)throw Error(names[block.type]+"는 최대 "+limit+(head?"행":"개 항목")+"입니다. 더 늘리지 않았고"+kept);
@@ -154,6 +164,11 @@
     if(block.type==="bars"){
       const nextValues=(block.values||[]).slice();nextValues.splice(at,0,{label:"",value:"",detail:""});
       return withMatrix({...block,values:nextValues},matrix);
+    }
+    if(block.highlight){
+      const indices=block.rows.map((_,i)=>i+1);
+      indices.splice(at,0,null);
+      block=remapRows(block,indices);
     }
     return withMatrix(block,matrix);
   }
@@ -165,6 +180,11 @@
       const nextValues=(block.values||[]).slice();nextValues.splice(at,1);
       return withMatrix({...block,values:nextValues},matrix);
     }
+    if(block.highlight){
+      const indices=block.rows.map((_,i)=>i+1);
+      indices.splice(at,1);
+      block=remapRows(block,indices);
+    }
     return withMatrix(block,matrix);
   }
   function moveRow(block,at,delta){
@@ -174,6 +194,11 @@
     if(block.type==="bars"){
       const nextValues=(block.values||[]).slice();[nextValues[at],nextValues[at+delta]]=[nextValues[at+delta],nextValues[at]];
       return withMatrix({...block,values:nextValues},matrix);
+    }
+    if(block.highlight){
+      const indices=block.rows.map((_,i)=>i+1);
+      [indices[at],indices[at+delta]]=[indices[at+delta],indices[at]];
+      block=remapRows(block,indices);
     }
     return withMatrix(block,matrix);
   }
@@ -266,20 +291,20 @@
     if(caret===0||raw[caret-1]==="\n")return caret;
     const next=raw.indexOf("\n",caret);return next<0?raw.length:next;
   }
+  function removeEmptyRows(block){
+    const indices=block.rows.flatMap((row,i)=>row.some(v=>v.trim())?[i+1]:[]);
+    return {...remapRows(block,indices),rows:indices.map(i=>block.rows[i-1])};
+  }
   const hollowEntry=entry=>!(entry.label||"").trim()&&!String(entry.rawValue??entry.value??"").trim()&&!(entry.detail||"").trim();
   function compact(block){
     if(!series(block.type))return block;
     const values=block.values.filter(entry=>!hollowEntry(entry));
     return values.length&&values.length<block.values.length?{...block,values}:block;
   }
-  function numeric(value){
-    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))return false;
-    const number=Number(value);
-    return Number.isFinite(number)&&Math.abs(number)<=Number.MAX_SAFE_INTEGER&&(number!==0||!/[1-9]/.test(value));
-  }
+  const numeric=value=>rich().numeric(value);
   function numberAdvice(value){
     if(/[−–—]/.test(value))return "음수 기호는 키보드의 빼기(-)로 입력하세요.";
-    if(/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(value))return "쉼표 없이 숫자만 입력하세요. 예: "+value.replace(/,/g,"");
+    if(value.includes(","))return "천 단위 쉼표는 세 자리씩 구분하세요. 단위는 설명에 적어 주세요.";
     const found=/^([^\d+\-.]*)([+-]?(?:\d+(?:\.\d*)?|\.\d+))(.*)$/.exec(value);
     if(found&&(found[1].trim()||found[3].trim())&&numeric(found[2]))return "그래프 값은 단위 없는 숫자만 됩니다. "+found[2]+" 만 남기고, 단위("+(found[1]+found[3]).trim()+")는 제목이나 설명에 적어 주세요.";
     return "그래프 값은 숫자여야 합니다. 음수(-3.2)와 소수(0.25)는 쓸 수 있습니다. 값이 없으면 0으로 바꾸지 말고 이 항목을 지운 뒤 사유를 본문에 적어 주세요.";
@@ -422,7 +447,7 @@
     }
     const sign=block=>JSON.stringify([
       block.type,block.title||"",gridded(block.type)?matrixOf(block):block.text,
-      block.type==="table"?(block.layout||"row"):block.type==="bars"?[block.orientation||"horizontal",block.reference?.rawValue??"",block.reference?.label??"",block.values.map(v=>Boolean(v.muted))]:""
+      block.type==="table"?[block.layout||"row",block.highlight]:block.type==="bars"?[block.orientation||"horizontal",block.reference?.rawValue??"",block.reference?.label??"",block.values.map(v=>Boolean(v.muted))]:""
     ]);
     const signature=()=>sign(read());
     const unapplied=()=>Boolean(model)&&signature()!==pristine;
@@ -574,7 +599,7 @@
       rowAbove.setAttribute("aria-label","선택한 칸 위에 "+unit()+" 추가");rowBelow.setAttribute("aria-label","선택한 칸 아래에 "+unit()+" 추가");
       rowUp.setAttribute("aria-label","선택한 항목을 위로 이동");rowDown.setAttribute("aria-label","선택한 항목을 아래로 이동");rowDrop.setAttribute("aria-label","선택한 칸의 "+unit()+" 삭제");
       gridHint.textContent=tab
-        ?"스프레드시트에서 복사한 범위를 칸에 붙여넣으면 그 칸부터 채우고 모자란 행·열을 늘립니다. Tab·Enter·화살표로 칸을 옮기고, 마지막 칸에서 Tab을 누르면 행이 늘어납니다. Ctrl(⌘)+Enter는 본문에 적용입니다."
+        ?"본문에서 :::table 또는 :::table-column과 :::end 사이에 표를 넣고 제목 행 앞에 ::caption 제목, ::source 출처, ::highlight 1,3을 각각 한 줄로 적을 수 있습니다. 스프레드시트에서 복사한 범위를 칸에 붙여넣으면 그 칸부터 채우고 모자란 행·열을 늘립니다. Tab·Enter·화살표로 칸을 옮기고, 마지막 칸에서 Tab을 누르면 행이 늘어납니다. Ctrl(⌘)+Enter는 본문에 적용입니다."
         :kind==="bars"
           ?"그래프 값은 단위 없는 숫자만 받습니다. 음수(-3.2)와 소수(0.25)를 쓸 수 있고, 단위와 기준 기간은 제목이나 설명에 적습니다. 스프레드시트의 2~3열을 그대로 붙여넣을 수 있습니다."
           :"값에는 단위를 함께 적을 수 있습니다(예: 12.5%). 스프레드시트의 2~3열을 그대로 붙여넣을 수 있습니다.";
@@ -619,7 +644,7 @@
       if(mutate("열 삭제",block=>removeColumn(block,at.col),{row:at.row,col:Math.min(at.col,at.cols-2)},question))say((at.col+1)+"열을 지웠습니다. '되돌리기'로 복구할 수 있습니다.");
     }
     function dropHollow(){
-      if(mutate("빈 "+unit()+" 지우기",block=>block.type==="table"?{...block,rows:block.rows.filter(row=>row.some(v=>v.trim()))}:compact(block),null))say("빈 "+object(unit())+" 지웠습니다. '되돌리기'로 복구할 수 있습니다.");
+      if(mutate("빈 "+unit()+" 지우기",block=>block.type==="table"?removeEmptyRows(block):compact(block),null))say("빈 "+object(unit())+" 지웠습니다. '되돌리기'로 복구할 수 있습니다.");
     }
     function undo(){
       const last=history[history.length-1];

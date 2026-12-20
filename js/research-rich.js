@@ -19,9 +19,10 @@
     }
     result.push(cell.trim());return result;
   }
+  const numberOf=value=>Number(value.replace(/,/g,""));
   function numeric(value){
-    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value))return false;
-    const number=Number(value);
+    if(!/^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(value))return false;
+    const number=numberOf(value);
     return Number.isFinite(number)&&Math.abs(number)<=Number.MAX_SAFE_INTEGER
       &&(number!==0||!/[1-9]/.test(value));
   }
@@ -68,7 +69,7 @@
     for(let i=0;i<lines.length;i++){
       const line=lines[i],trim=line.trim();startLine=i+1;
       if(!trim){flush();continue;}
-      const directive=/^:::(metrics|bars|bars-vertical|note|formula|table-column)(?:\s+(.+))?$/.exec(trim);
+      const directive=/^:::(metrics|bars|bars-vertical|note|formula|table|table-column)(?:\s+(.+))?$/.exec(trim);
       if(directive){
         let end=i+1;
         while(end<lines.length&&lines[end].trim()!==":::end")end++;
@@ -78,17 +79,33 @@
         i=end;
         if(title.length>MAX_TITLE){invalid(original,"블록 제목은 "+MAX_TITLE+"자 이하여야 합니다.");continue;}
         if(linesInBlock.some(x=>x.trim().startsWith(":::"))){invalid(original,"콘텐츠 블록은 중첩할 수 없습니다. 각 블록을 따로 닫아 주세요.");continue;}
-        if(type==="table-column"){
-          // Explicit layout wrapper. Old Markdown tables keep their original appearance.
-          if(title||linesInBlock.length<3||linesInBlock.some(row=>!isPipe(row))){
-            invalid(original,"좌측 강조 표는 :::table-column 다음에 표 제목 행, | --- | 구분선, 본문 행을 넣고 :::end로 닫아야 합니다.");continue;
+        if(type==="table"||type==="table-column"){
+          // Only explicit wrapper metadata belongs to this table.
+          const meta={};
+          let first=0;
+          for(const line of linesInBlock){
+            const match=/^::(caption|source|highlight)\s+(.+)$/.exec(line.trim());
+            if(!match||Object.hasOwn(meta,match[1]))break;
+            meta[match[1]]=match[2];first++;
           }
-          const head=cells(linesInBlock[0]),dashes=cells(linesInBlock[1]),body=linesInBlock.slice(2).map(cells);
-          if(!separator(linesInBlock[1])||head.length<2||head.length>MAX_TABLE_COLS||dashes.length!==head.length
+          const table=linesInBlock.slice(first);
+          if(title||table.length<3||table.some(row=>!isPipe(row))){
+            invalid(original,"표 블록에 제목 행, | --- | 구분선, 본문 행을 넣고 :::end로 닫아 주세요.");continue;
+          }
+          const head=cells(table[0]),body=table.slice(2).map(cells);
+          if(!separator(table[1])||head.length<2||head.length>MAX_TABLE_COLS||cells(table[1]).length!==head.length
             ||body.length>MAX_TABLE_ROWS||body.some(row=>row.length!==head.length)){
-            invalid(original,"좌측 강조 표는 2~"+MAX_TABLE_COLS+"열, 최대 "+MAX_TABLE_ROWS+"행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
+            invalid(original,"표는 2~"+MAX_TABLE_COLS+"열, 최대 "+MAX_TABLE_ROWS+"행이며 제목·구분선·각 행의 열 수가 일치해야 합니다.");continue;
           }
-          flush();blocks.push({type:"table",head,rows:body,layout:"column"});continue;
+          if(meta.highlight){
+            const ids=meta.highlight.split(",").map(x=>x.trim());
+            if(ids.some(x=>!/^\d+$/.test(x)||Number(x)<1||Number(x)>body.length)){
+              invalid(original,"::highlight에는 강조할 본문 행 번호를 1부터 쉼표로 구분해 입력하세요.");continue;
+            }
+            meta.highlight=[...new Set(ids.map(Number))];
+          }
+          if(type==="table-column")meta.layout="column";
+          flush();blocks.push({type:"table",head,rows:body,...meta});continue;
         }
         if(type==="metrics"||type==="bars"||type==="bars-vertical"){
           const limit=type==="metrics"?MAX_METRICS:MAX_BARS;
@@ -108,7 +125,7 @@
               if(refParts.length!==2||!numeric(refParts[0])||!refParts[1]||refParts[1].length>80){
                 refError="기준선은 '::ref | 숫자 | 설명(80자 이하) | reference' 형식이어야 합니다.";break;
               }
-              reference={value:Number(refParts[0]),rawValue:refParts[0],label:refParts[1]};
+              reference={value:numberOf(refParts[0]),rawValue:refParts[0],label:refParts[1]};
             }else dataRows.push(row);
           }
           if(refError){invalid(original,refError);continue;}
@@ -132,7 +149,7 @@
             }
             flush();
             const graph={type:"bars",title,values:entries.map(x=>{
-              const item={label:x[0],value:Number(x[1]),rawValue:x[1],detail:x[2]||""};
+              const item={label:x[0],value:numberOf(x[1]),rawValue:x[1],detail:x[2]||""};
               if(x[3]==="muted")item.muted=true;
               return item;
             })};
@@ -183,6 +200,20 @@
     flush();
     return {version:VERSION,source:raw,ok:issues.length===0,blocks,issues,diagnostics};
   }
+  // Delimiters must be isolated pairs on one line. Keep statistical suffixes literal.
+  const emphasis=/(?<![\\*\d])\*\*(?!\s)([^*\r\n]+?)(?<![\s\\])\*\*(?!\*)/g;
+  const plainText=text=>text.replace(emphasis,"$1");
+  function inline(parent,tag,cls,text){
+    const node=add(parent,tag,cls);
+    let start=0;
+    for(const match of text.matchAll(emphasis)){
+      node.append(text.slice(start,match.index));
+      add(node,"strong","",match[1]);
+      start=match.index+match[0].length;
+    }
+    node.append(text.slice(start));
+    return node;
+  }
   function render(target,raw){
     if(!target||!target.ownerDocument)throw Error("DOM target required");
     const result=parse(typeof raw==="string"?raw:raw?.source);
@@ -200,15 +231,15 @@
       if(block.type==="item"||block.type==="ordered-item"){
         const tag=block.type==="item"?"ul":"ol";
         if(!list||listType!==tag){list=add(target,tag,"sfc-rich-list");listType=tag;}
-        add(list,"li","",block.text);continue;
+        inline(list,"li","",block.text);continue;
       }
       list=null;listType="";
-      if(block.type==="heading")add(target,block.level===1?"h2":"h3","",block.text);
-      else if(block.type==="paragraph")add(target,"p","",block.text);
-      else if(block.type==="quote")add(target,"blockquote","sfc-rich-quote",block.text);
+      if(block.type==="heading")inline(target,"h"+(block.level+1),"",block.text);
+      else if(block.type==="paragraph")(result.ok?inline:add)(target,"p","",block.text);
+      else if(block.type==="quote")inline(target,"blockquote","sfc-rich-quote",block.text);
       else if(block.type==="note"){
         const box=add(target,"aside","sfc-rich-note");
-        add(box,"strong","",block.title);add(box,"p","",block.text);
+        add(box,"strong","",block.title);inline(box,"p","",block.text);
       }else if(block.type==="formula"){
         const box=add(target,"figure","sfc-rich-formula");
         if(block.title)add(box,"figcaption","",block.title);
@@ -226,21 +257,29 @@
         const box=add(target,"div","sfc-rich-table-scroll");
         box.setAttribute("role","region");box.setAttribute("aria-label","연구 데이터 표");box.tabIndex=0;
         const isColumn=block.layout==="column";
-        const table=add(box,"table","sfc-rich-table"+(isColumn?" is-column-highlight":"")),thead=add(table,"thead");
-        const tr=add(thead,"tr");block.head.forEach(x=>add(tr,"th",tableNumber.test(x)?"is-numeric":"",x).setAttribute("scope","col"));
+        const table=add(box,"table","sfc-rich-table"+(isColumn?" is-column-highlight":""));
+        if(block.caption)add(table,"caption","",block.caption);
+        const thead=add(table,"thead");
+        const tr=add(thead,"tr");block.head.forEach(x=>inline(tr,"th",tableNumber.test(x)?"is-numeric":"",x).setAttribute("scope","col"));
         const tbody=add(table,"tbody");
-        for(const data of block.rows){
-          const row=add(tbody,"tr");
-          data.forEach((x,i)=>{const cell=add(row,isColumn&&i===0?"th":"td",tableNumber.test(x)?"is-numeric":"",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
+        for(const [index,data] of block.rows.entries()){
+          const row=add(tbody,"tr",block.highlight?.includes(index+1)?"is-highlighted":"");
+          data.forEach((x,i)=>{const cell=inline(row,isColumn&&i===0?"th":"td",tableNumber.test(x)?"is-numeric":"",x);if(isColumn&&i===0)cell.setAttribute("scope","row");});
         }
+        if(block.source)add(box,"p","sfc-rich-table-source","출처: "+block.source);
       }else if(block.type==="bars"){
         const vertical=block.orientation==="vertical";
         const ref=block.reference||null;
         const figure=add(target,"figure","sfc-rich-bars"+(vertical?" is-vertical":"")+(ref?" has-reference":""));
         if(block.title)add(figure,"figcaption","",block.title);
         if(ref)add(figure,"p","sfc-rich-ref-legend","점선 기준선: "+ref.label+" ("+ref.rawValue+")");
-        const max=Math.max(...block.values.map(x=>Math.abs(x.value)),ref?Math.abs(ref.value):0)||1;
-        const refPos=ref?(50+(ref.value/max)*49.5).toFixed(2)+"%":null;
+        const values=block.values.map(x=>x.value);
+        if(ref)values.push(ref.value);
+        const max=Math.max(...values.map(Math.abs))||1;
+        const zero=Math.min(...values)>=0?0:Math.max(...values)<=0?100:50;
+        const span=zero===50?49.5:99.5;
+        figure.style.setProperty("--axis-zero",zero+"%");
+        const refPos=ref?(zero+(ref.value/max)*span).toFixed(2)+"%":null;
         if(vertical){
           const scroller=add(figure,"div","sfc-rich-vertical-scroll");
           scroller.setAttribute("role","region");scroller.setAttribute("aria-label","세로 막대그래프");scroller.tabIndex=0;
@@ -255,7 +294,7 @@
             add(track,"span","sfc-rich-vertical-zero");
             if(refPos){const line=add(track,"span","sfc-rich-vertical-ref");line.style.bottom=refPos;}
             const bar=add(track,"span","sfc-rich-vertical-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
-            bar.style.height=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            bar.style.height=(Math.abs(item.value)/max*span).toFixed(2)+"%";
             add(col,"span","sfc-rich-vertical-label",item.label);
             if(item.detail||item.muted)add(col,"small","sfc-rich-vertical-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
@@ -269,7 +308,7 @@
             add(track,"span","sfc-rich-bar-mid");
             if(refPos){const line=add(track,"span","sfc-rich-bar-ref");line.style.left=refPos;}
             const bar=add(track,"span","sfc-rich-bar "+(item.value<0?"is-negative":"is-positive")+(item.muted?" is-muted":""));
-            bar.style.width=(Math.abs(item.value)/max*49.5).toFixed(2)+"%";
+            bar.style.width=(Math.abs(item.value)/max*span).toFixed(2)+"%";
             add(row,"span","sfc-rich-bar-value",item.rawValue);
             if(item.detail||item.muted)add(row,"small","sfc-rich-bar-detail",(item.muted?"[비강조] ":"")+(item.detail||""));
           }
@@ -277,11 +316,12 @@
         const hasMuted=block.values.some(x=>x.muted);
         const scaleNote=ref?"표시된 항목과 비교 기준선 중 절댓값이 가장 큰 값":"표시된 항목 중 절댓값이 가장 큰 값";
         add(figure,"p","sfc-rich-chart-note",(vertical?"막대 높이는 ":"막대 길이는 ")+scaleNote+"을 기준으로 비교합니다. "
-          +(vertical?"가운데 기준선은 0이며 위쪽은 양수, 아래쪽은 음수입니다. 정확한 값은 각 막대 위의 숫자를 참조하세요.":"정확한 값은 각 행 오른쪽 숫자를 참조하세요.")
+          +(zero===50?"가운데":vertical?(zero===0?"아래쪽":"위쪽"):(zero===0?"왼쪽":"오른쪽"))+" 기준선은 0입니다. "
+          +(vertical?"정확한 값은 각 막대 위의 숫자를 참조하세요.":"정확한 값은 각 행 오른쪽 숫자를 참조하세요.")
           +(hasMuted?" 회색 막대는 작성자가 비강조한 항목입니다. 구체적인 의미는 항목 설명을 참조하세요.":""));
       }
     }
     return result;
   }
-  root.SFC_RESEARCH_RICH=Object.freeze({version:VERSION,parse,render,tableEnd,limits:Object.freeze({MAX_BODY,MAX_TABLE_COLS,MAX_TABLE_ROWS,MAX_BARS,MAX_METRICS})});
+  root.SFC_RESEARCH_RICH=Object.freeze({version:VERSION,parse,render,plainText,numeric,tableEnd,limits:Object.freeze({MAX_BODY,MAX_TABLE_COLS,MAX_TABLE_ROWS,MAX_BARS,MAX_METRICS})});
 })(typeof window==="object"?window:globalThis);

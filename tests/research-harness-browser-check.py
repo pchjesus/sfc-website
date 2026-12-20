@@ -56,6 +56,49 @@ try:
         for width in (360, 390, 768, 1440):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), f"overflow {width}px"
+        # RP-4H4: component titles reserve their old ID offsets but are not TOC entries.
+        sample=r"""# I. TEST
+:::metrics INTERNAL
+A | 1
+:::end
+## 1. Second
+### 01 / Detail
+**TEST ONLY** * ** *** p<0.01 \* **unpaired
+:::table
+::caption TEST CAPTION
+::source TEST SOURCE
+::highlight 1
+| A | B |
+| --- | --- |
+| **TEST** | 11 |
+:::end
+# End
+TEST limitation"""
+        for width in (768,1440):
+            page.set_viewport_size({"width":width,"height":900})
+            page.evaluate("body=>SFC_READER.render({kind:'research',title:'TEST',body,research_limitations:'TEST limitation'},SFC_CMS)",sample)
+            toc=page.locator('#readerToc')
+            assert toc.locator('details').evaluate('el=>el.open')==(width>768)
+            if width==768:
+                toc.locator('summary').press('Enter')
+            expect(toc.locator('button')).to_have_text(['01 / 연구 개요','I. TEST','1. Second','01 / Detail','05 / End'])
+            expect(page.locator('#reader-heading-2')).to_have_text('1. Second')
+            expect(page.locator('#cmsPostBody > h4')).to_have_text('01 / Detail')
+            expect(page.locator('#cmsPostBody > p strong')).to_have_text('TEST ONLY')
+            expect(page.locator('#cmsPostBody > p').first).to_have_text(r'TEST ONLY * ** *** p<0.01 \* **unpaired')
+            expect(page.locator('#cmsPostBody caption')).to_have_text('TEST CAPTION')
+            expect(page.locator('#cmsPostBody tr.is-highlighted strong')).to_have_text('TEST')
+            expect(page.locator('#cmsPostBody .sfc-rich-table-source')).to_contain_text('TEST SOURCE')
+            expect(page.locator('#cmsPostBody .cms-research-notes')).to_have_count(0)
+        for kind in ('bars','bars-vertical'):
+            for val,ref,zero in [('1,111','2,222','0%'),('-1,111','-2,222','100%'),('-1,111','2,222','50%')]:
+                chart=f':::{kind} TEST\n::ref | {ref} | TEST | reference\nA | {val}\n:::end'
+                page.evaluate('body=>SFC_RESEARCH_RICH.render(document.querySelector("#cmsPostBody"),body)',chart)
+                figure=page.locator('#cmsPostBody .sfc-rich-bars')
+                assert figure.evaluate("e=>e.style.getPropertyValue('--axis-zero')")==zero
+                bar=figure.locator('.sfc-rich-bar,.sfc-rich-vertical-bar')
+                assert bar.evaluate('e=>parseFloat(e.style.height||e.style.width)')==(24.75 if zero=='50%' else 49.75)
+        print('PASS RP-4H4 TOC, literal statistics, markup and signed axes',flush=True)
         assert not errors, errors
         assert all(x.startswith(f"http://127.0.0.1:{server.server_port}/") for x in requests), requests
         context=browser.new_context(reduced_motion="reduce")
