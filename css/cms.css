@@ -475,5 +475,5 @@ html:has(#studioGuideDialog[open]){overflow:hidden}
 .usage-note{margin:12px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
 @media(max-width:900px){.usage-donut-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.usage-card{grid-template-columns:minmax(0,1fr);justify-items:start}}
-@media(prefers-reduced-motion:reduce){.usage-donut-arc{transition:none}}
+@media(prefers-reduced-motion:reduce){.usage-donut-arc{transition:none!important}}
 

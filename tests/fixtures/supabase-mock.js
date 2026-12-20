@@ -65,6 +65,7 @@
      return {data:clone(saved),error:null};
     }
     if(m.readDelay&&table==='cms_site_settings')await new Promise(r=>setTimeout(r,m.readDelay));
+    if(q.rangeRows&&q.withCount)(m.monitorReads??=[]).push({table,columns:q.columns,range:q.rangeRows,sorts:q.sorts});
     if(m.readFailTable===table)return {data:null,error:{message:'synthetic read failure'},count:null};
     if(table==='cms_people'&&q.columns?.split(',').includes('photo_url')){
       m.peoplePhotoReads++;
@@ -96,7 +97,7 @@
     if(q.rangeRows)data=data.slice(q.rangeRows[0],q.rangeRows[1]+1);
     if(q.columns&&q.columns!=='*'){
       const keys=q.columns.split(',').map(k=>k.trim());
-      data=data.map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])));
+      data=data.map(r=>Object.fromEntries(keys.map(k=>[k,q.withCount&&q.rangeRows?r[k]??null:r[k]])));
     }
     const result={data:clone(q.one?(data[0]||null):data),error:null,count:q.withCount?count:null};
     // Test delayed response captured before a session change, rather than a new query.

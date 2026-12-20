@@ -15,7 +15,7 @@
   const DANGER_RATIO=0.85;
   const CRITICAL_RATIO=0.95;
   const TRASH_AGE_DAYS=30;
-  const REPORT_AGE_DAYS=730;                // 24 months
+  const REPORT_AGE_MONTHS=24;
   const LARGE_FILE_BYTES=10*1000*1000;      // 10 MB (decimal SI)
   const MEDIA_PREFIXES=[
     "/storage/v1/object/public/sfc-media/",
@@ -24,7 +24,7 @@
   ];
 
   function formatBytes(bytes){
-    const n=Number(bytes);
+    const n=parseByteCount(bytes);
     if(!Number.isFinite(n)||n<0)return "—";
     if(n===0)return "0 B";
     if(n<1000)return Math.round(n)+" B";
@@ -35,7 +35,7 @@
 
   function parseByteCount(value){
     if(typeof value==="number"){
-      return Number.isFinite(value)&&value>=0?Math.floor(value):null;
+      return Number.isSafeInteger(value)&&value>=0?value:null;
     }
     if(typeof value==="string"){
       const trimmed=value.trim();
@@ -48,7 +48,7 @@
 
   function normalizeOrigin(projectUrl){
     if(!projectUrl||typeof projectUrl!=="string")return "";
-    try{return new URL(projectUrl).origin.toLowerCase();}catch{return "";}
+    try{const url=new URL(projectUrl);return /^https?:$/.test(url.protocol)?url.origin:"";}catch{return "";}
   }
 
   function extractMediaPath(url,projectUrl=""){
@@ -57,7 +57,7 @@
     try{parsed=new URL(url.trim());}catch{return "";}
     if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return "";
     const expectedOrigin=normalizeOrigin(projectUrl);
-    if(expectedOrigin&&parsed.origin.toLowerCase()!==expectedOrigin)return "";
+    if(!expectedOrigin||parsed.origin.toLowerCase()!==expectedOrigin)return "";
     for(const prefix of MEDIA_PREFIXES){
       if(parsed.pathname.startsWith(prefix)){
         const raw=parsed.pathname.slice(prefix.length).replace(/^\/+/,"");
@@ -69,36 +69,42 @@
   }
 
   function extractMediaPathsFromText(text,projectUrl=""){
-    const out=[];
-    if(!text||typeof text!=="string")return out;
-    const matches=text.match(/https?:\/\/[^\s"'<>)\]]+/g);
-    if(!matches)return out;
-    for(const raw of matches){
-      const cleaned=raw.replace(/[.,;:!?]+$/,"");
-      const path=extractMediaPath(cleaned,projectUrl);
-      if(path)out.push(path);
+    const paths=new Set();
+    if(typeof text!=="string")return [];
+    for(const match of text.matchAll(/https?:\/\/[^\s"'<>]+/gi)){
+      const raw=match[0];
+      // Keep literal punctuation as well as the common Markdown/sentence form.
+      let end=raw.length;
+      while(end&&".,;:!?])".includes(raw[end-1]))end--;
+      for(const url of [raw,raw.slice(0,end)]){
+        const path=extractMediaPath(url,projectUrl);
+        if(path)paths.add(path);
+      }
     }
-    return out;
+    return [...paths];
   }
 
-  function extractMediaPathsFromJson(value,projectUrl="",depth=0,out=[]){
-    if(depth>6||value===null||value===undefined)return out;
-    if(typeof value==="string"){
-      const direct=extractMediaPath(value,projectUrl);
-      if(direct)out.push(direct);
-      else if(value.includes("sfc-media/")){
-        for(const p of extractMediaPathsFromText(value,projectUrl))out.push(p);
+  const scanBudget=()=>({nodes:100000,chars:12000000});
+  function extractMediaPathsFromJson(value,projectUrl="",budget=scanBudget()){
+    const stack=[value],out=new Set();
+    while(stack.length&&!budget.incomplete){
+      const item=stack.pop();
+      if(--budget.nodes<0){budget.incomplete=true;break;}
+      if(typeof item==="string"){
+        if(item.length>2000000||(budget.chars-=item.length)<0){budget.incomplete=true;break;}
+        if(!item.includes("sfc-media/"))continue;
+        const direct=extractMediaPath(item,projectUrl);
+        if(direct)out.add(direct);
+        for(const path of extractMediaPathsFromText(item,projectUrl))out.add(path);
+      }else if(item&&typeof item==="object"){
+        for(const key in item){
+          if(!Object.hasOwn(item,key))continue;
+          if(stack.length>=budget.nodes){budget.incomplete=true;break;}
+          stack.push(item[key]);
+        }
       }
-      return out;
     }
-    if(Array.isArray(value)){
-      for(const item of value)extractMediaPathsFromJson(item,projectUrl,depth+1,out);
-      return out;
-    }
-    if(typeof value==="object"){
-      for(const v of Object.values(value))extractMediaPathsFromJson(v,projectUrl,depth+1,out);
-    }
-    return out;
+    return [...out];
   }
 
   function levelForRatio(ratio){
@@ -131,7 +137,7 @@
     let total=0;
     const enc=typeof TextEncoder!=="undefined"?new TextEncoder():null;
     for(const rows of Object.values(tables||{})){
-      const str=JSON.stringify(rows||[]);
+      let str;try{str=JSON.stringify(rows||[]);}catch{return null;}
       total+=enc?enc.encode(str).length:str.length*2;
     }
     return total;
@@ -177,43 +183,41 @@
 
     const bumpShare=path=>sharedCounts.set(path,(sharedCounts.get(path)||0)+1);
 
-    for(const post of posts||[]){
-      const paths=collectPostMediaPaths(post,projectUrl);
-      const target=post.deleted_at?trashedPaths:activePaths;
-      for(const p of paths){target.add(p);bumpShare(p);}
+    const budget=scanBudget();
+    refsIssues=[...refsIssues];
+    if(!normalizeOrigin(projectUrl))refsIssues.push("프로젝트 주소 확인 불가");
+    function protect(value,target){
+      for(const path of extractMediaPathsFromJson(value,projectUrl,budget)){
+        target.add(path);bumpShare(path);
+      }
     }
-    for(const rev of revisions||[]){
-      const snap=rev?.snapshot&&typeof rev.snapshot==="object"?rev.snapshot:rev;
-      for(const p of collectPostMediaPaths(snap,projectUrl))revisionPaths.add(p);
-    }
-    for(const person of people||[]){
-      const p=extractMediaPath(person?.photo_url,projectUrl);
-      if(p){activePaths.add(p);bumpShare(p);}
-    }
-    if(recruitment&&typeof recruitment==="object"){
-      for(const p of extractMediaPathsFromJson(recruitment,projectUrl)){activePaths.add(p);bumpShare(p);}
-    }
-    for(const row of settings||[]){
-      for(const p of extractMediaPathsFromJson(row?.value??row,projectUrl)){activePaths.add(p);bumpShare(p);}
-    }
+    for(const post of posts)protect(post,post.deleted_at?trashedPaths:activePaths);
+    for(const rev of revisions)protect(rev.snapshot??rev,revisionPaths);
+    for(const person of people)protect(person.photo_url,activePaths);
+    for(const row of settings)protect(row.value??row,activePaths);
+    if(recruitment)protect(recruitment,activePaths);
+    if(budget.incomplete)refsIssues.push("참조 탐색 한도 도달");
 
     // Deduplicate storage files by path and detect invalid/missing metadata sizes.
     const fileMap=new Map();
-    let missingSize=Math.max(0,Number(storageMissingSizeCount)||0);
+    let missingSize=0,confirmedStorageBytes=0;
+    const storageIssues=[...storageTruncatedReasons];
+    let overflow=false;
     for(const item of files||[]){
       const path=String(item?.path||item?.name||"").replace(/^\/+/,"");
-      if(!path||fileMap.has(path))continue;
+      if(!path){storageIssues.push("객체 경로 누락");continue;}
+      if(fileMap.has(path))continue;
       const rawSize=item.size!==undefined?item.size:item.metadata?.size;
-      const parsed=parseByteCount(rawSize);
-      if(parsed===null){
-        missingSize++;
-        fileMap.set(path,{path,size:null,updated_at:item.updated_at||item.created_at||null});
-      }else{
-        fileMap.set(path,{path,size:parsed,updated_at:item.updated_at||item.created_at||null});
-      }
+      let size=parseByteCount(rawSize);
+      if(size===null)missingSize++;
+      else if(!Number.isSafeInteger(confirmedStorageBytes+size)){
+        overflow=true;size=null;
+      }else confirmedStorageBytes+=size;
+      fileMap.set(path,{path,size});
     }
 
-    const storageIssues=[...(storageTruncatedReasons||[])];
+    if(overflow)storageIssues.push("합산 범위 초과");
+    missingSize=Math.max(missingSize,parseByteCount(storageMissingSizeCount)||0);
     if(missingSize>0)storageIssues.push("파일 크기 메타데이터 누락 "+missingSize+"건");
     if(storageError)storageIssues.push(String(storageError));
 
@@ -221,7 +225,7 @@
     const isRefsComplete=Boolean(refsComplete)&&(!refsIssues||refsIssues.length===0);
     const canClassifyUnreferenced=isStorageComplete&&isRefsComplete;
 
-    let confirmedStorageBytes=0;
+
     const breakdown={
       activeBytes:0,activeCount:0,
       revisionBytes:0,revisionCount:0,
@@ -233,7 +237,7 @@
 
     for(const f of fileMap.values()){
       const sz=f.size||0;
-      confirmedStorageBytes+=sz;
+
       if(activePaths.has(f.path)){
         breakdown.activeBytes+=sz;breakdown.activeCount++;
       }else if(revisionPaths.has(f.path)){
@@ -249,6 +253,7 @@
     }
 
     const storageRatio=confirmedStorageBytes/STORAGE_LIMIT_BYTES;
+    const floorPercent=Math.floor(confirmedStorageBytes/(STORAGE_LIMIT_BYTES/100));
     let storageState="complete";
     let storageLevel=levelForRatio(storageRatio);
     let storagePercent=Number((storageRatio*100).toFixed(1));
@@ -267,8 +272,8 @@
       storageState="partial";
       storageLevel=storageRatio>=WARN_RATIO?levelForRatio(storageRatio):"partial";
       storagePercent=null; // Never present partial bytes as full bucket percentage
-      storageArcPercent=storageRatio>=WARN_RATIO?Math.min(100,storageRatio*100):0;
-      storageDisplayCenter=storageRatio>=WARN_RATIO?"≥"+Math.floor(storageRatio*100)+"%":"—";
+      storageArcPercent=storageRatio>=WARN_RATIO?Math.min(100,floorPercent):0;
+      storageDisplayCenter=storageRatio>=WARN_RATIO?"≥"+floorPercent+"%":"—";
       storageRemainingBytes=null;
     }
 
@@ -277,7 +282,7 @@
     const validActualDb=dbStatus==="actual"&&parsedDbActual!==null;
     const safeEstimate=parseByteCount(dbContentEstimateBytes);
 
-    let dbFinalStatus=validActualDb?"actual":(dbStatus==="error"?"error":(dbStatus==="partial"?"partial":"unmeasured"));
+    let dbFinalStatus=validActualDb?"actual":(dbStatus==="error"||dbStatus==="actual"?"error":(dbStatus==="partial"?"partial":"unmeasured"));
     let dbRatio=validActualDb?parsedDbActual/DB_LIMIT_BYTES:null;
     let dbLevel=validActualDb?levelForRatio(dbRatio):(dbFinalStatus==="error"?"error":"unmeasured");
     let dbPercent=validActualDb?Number((dbRatio*100).toFixed(1)):null;
@@ -310,7 +315,6 @@
     const oldTrashed=(posts||[]).filter(p=>p.deleted_at&&daysSince(p.deleted_at,nowMs)>=TRASH_AGE_DAYS);
     if(oldTrashed.length){
       const countedPaths=new Set();
-      let refBytes=0;
       const items=oldTrashed.map(p=>{
         let sz=0;
         for(const mp of collectPostMediaPaths(p,projectUrl)){
@@ -318,7 +322,6 @@
             countedPaths.add(mp);sz+=fileMap.get(mp).size;
           }
         }
-        refBytes+=sz;
         return {title:p.title||"제목 없는 글",detail:Math.floor(daysSince(p.deleted_at,nowMs))+"일 경과"+(sz?" · 참조 파일 "+formatBytes(sz):"")};
       });
       recommendations.push({
@@ -337,7 +340,7 @@
         code:"unreferenced-files",
         severity:breakdown.unreferencedBytes>=LARGE_FILE_BYTES||storageRatio>=WARN_RATIO?"high":"medium",
         title:"확인된 참조 없는 파일 "+unreferencedFiles.length+"개 ("+formatBytes(breakdown.unreferencedBytes)+") 검토 후보",
-        detail:"현재 게시글·수정 이력·운영진·사이트 설정에서 확인된 참조가 없는 sfc-media 파일입니다. 외부 직접 링크·로컬 검수 자료·백업 여부를 먼저 확인한 뒤 필요 시 Supabase Storage에서 직접 정리하세요.",
+        detail:"현재 게시글·수정 이력·운영진·사이트 설정에서 확인된 참조가 없는 sfc-media 파일입니다. 삭제 가능 용량이 아닙니다. 외부 링크·권리·백업과 복원 가능성을 재확인한 뒤 담당자가 결정하세요.",
         items:unreferencedFiles.slice(0,5).map(f=>({title:f.path,detail:formatBytes(f.size)}))
       });
     }
@@ -346,18 +349,20 @@
     const reportCandidates=[];
     const seenReportPaths=new Set();
     for(const p of posts||[]){
-      if(p.deleted_at||p.kind!=="research")continue;
+      if(p.deleted_at||p.kind!=="research"||p.status!=="published"||
+        !(Date.parse(p.published_at)<=nowMs)||(p.scheduled_at&&!(Date.parse(p.scheduled_at)<=nowMs)))continue;
       const attPath=extractMediaPath(p.attachment_url,projectUrl);
       const attSize=attPath&&fileMap.has(attPath)&&fileMap.get(attPath).size!==null?fileMap.get(attPath).size:0;
-      const ageDays=daysSince(p.published_at||p.updated_at,nowMs);
-      const isPublished=p.status==="published";
-      if(ageDays>=REPORT_AGE_DAYS||attSize>=LARGE_FILE_BYTES||(isStorageComplete&&storageRatio>=WARN_RATIO&&attSize>=2*1000*1000)){
-        const reasons=[];
-        if(isPublished)reasons.push("공개 연구(웹 본문 보존 권장)");
-        else reasons.push("초안/비공개");
-        if(ageDays>=REPORT_AGE_DAYS)reasons.push(Math.floor(ageDays/365)+"년 이상 경과");
-        if(attSize>=LARGE_FILE_BYTES)reasons.push("대용량 PDF "+formatBytes(attSize));
-        else if(attSize>0)reasons.push("PDF "+formatBytes(attSize));
+      const ageDays=daysSince(p.published_at,nowMs);
+      const anniversary=new Date(p.published_at);
+      const month=anniversary.getUTCMonth();
+      anniversary.setUTCMonth(month+REPORT_AGE_MONTHS);
+      if(anniversary.getUTCMonth()!==month)anniversary.setUTCDate(0);
+      const old=anniversary.getTime()<=nowMs;
+      if(old||attSize>=LARGE_FILE_BYTES){
+        const reasons=["공개 연구(웹 본문 보존 권장)"];
+        if(old)reasons.push("24개월 이상 경과");
+        if(attSize>0&&!seenReportPaths.has(attPath))reasons.push((attSize>=LARGE_FILE_BYTES?"대용량 ":"")+"PDF "+formatBytes(attSize));
         if(attPath&&(sharedCounts.get(attPath)||0)>1)reasons.push("공유 파일");
         if(attPath)seenReportPaths.add(attPath);
         reportCandidates.push({title:p.title||"제목 없는 연구",size:attSize,ageDays,detail:reasons.join(" · ")});
@@ -369,7 +374,7 @@
         code:"old-or-large-reports",
         severity:storageRatio>=DANGER_RATIO?"high":"medium",
         title:"장기 보관·대용량 PDF 보고서 "+reportCandidates.length+"건 압축·아카이브 검토 후보",
-        detail:"공식 공개 연구의 웹 본문과 학회 기록은 기본 보존하세요. 오래됐다는 이유만으로 공개 연구를 삭제하지 말고, 원본 백업·공개 권리·기존 직접 링크·복구 가능성을 확인한 뒤 PDF 압축 또는 외부 아카이브 전환을 검토하세요.",
+        detail:"공식 공개 연구의 웹 본문과 원본은 기본 보존하세요. 오래됐다는 이유만으로 공개 연구를 삭제하지 말고, 원본 백업·공개 권리·기존 직접 링크·복구 가능성을 확인한 뒤 PDF 압축 또는 외부 아카이브 전환을 검토하세요.",
         items:reportCandidates.slice(0,5).map(r=>({title:r.title,detail:r.detail}))
       });
     }
@@ -388,8 +393,8 @@
     const dbBanner=validActualDb&&dbRatio>=BANNER_RATIO;
     const bannerNeeded=storageBanner||dbBanner;
     const bannerParts=[];
-    if(storageBanner)bannerParts.push("Storage "+(isStorageComplete?"":"최소 ")+Math.round(storageRatio*100)+"%");
-    if(dbBanner)bannerParts.push("DB "+Math.round(dbRatio*100)+"%");
+    if(storageBanner)bannerParts.push("Storage "+(isStorageComplete?"":"최소 ")+(isStorageComplete?storagePercent:floorPercent)+"%");
+    if(dbBanner)bannerParts.push("DB "+dbPercent+"%");
     const bannerMessage=bannerNeeded
       ?"무료 플랜 용량 주의 · "+bannerParts.join(" / ")+" — [계정 관리]에서 백업 및 정리 권고를 확인하세요."
       :"";
@@ -450,7 +455,7 @@
     DANGER_RATIO,
     CRITICAL_RATIO,
     TRASH_AGE_DAYS,
-    REPORT_AGE_DAYS,
+    REPORT_AGE_MONTHS,
     LARGE_FILE_BYTES,
     formatBytes,
     parseByteCount,

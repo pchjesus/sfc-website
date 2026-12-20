@@ -1,8 +1,8 @@
 # SFC — 현재 구현 및 검증 기준선
 
-**2026-12-20 v3.0.1 라이브 (`main` `7dcf56d`) · v3.0.2 운영 편의성 패치(PR #70, Draft):** PR #66(v3.0 출시 기록)·#67(Reader 가로 확장·부제 자동 줄바꿈·홈페이지 이동 시 임시 세션 자동 로그아웃)·#68(전체 공개 탭 스크롤 진행선·Studio 용량 안내) 병합 및 Pages 배포(`#50655123530`) SUCCESS. **v3.0.2 운영 편의성 패치(PR #70)**는 수동 조회 기반 무료 플랜 용량 모니터(`js/cms-usage.js`, Storage 페이지네이션·수정 이력 참조 보호·DB RPC 미적용 시 `—`/`미측정`·미적용 SQL 후보 `sql/sfc-usage-rpc-candidate.sql`) 프런트엔드 구현 및 합성 검증 완료 상태이며, 운영 RPC 적용·실 5역할 JWT 권한 시험·main 병합은 별도 승인 대기(`NOT RUN`).
-
 **2026-12-20 v3.0 공식 출시 완료 (`main` `c45e3de`):** PR #58~#65 병합·Pages 배포(`#50643527018`) SUCCESS, 첫 창립 전 선행 연구 공식 발행 및 실운영 익명 현장 검증 6/6 PASS. 상세 증거 및 후속 과제(MFA, 비관리자 JWT 보완, v3.0.1 Reader 타이포그래피, v3.1~3.4)는 [v3.0 공식 출시 기록](V3_LAUNCH_RECORD_2026-12-20.md) 참조.
+
+**2026-12-20 v3.0.1 라이브 (`main` `7dcf56d`) · v3.0.2 운영 편의성 패치(PR #70, Draft):** PR #66(v3.0 출시 기록)·#67(Reader 가로 확장·부제 자동 줄바꿈·홈페이지 이동 시 임시 세션 자동 로그아웃)·#68(전체 공개 탭 스크롤 진행선·Studio 용량 안내) 병합 및 Pages 배포(`#50655123530`) SUCCESS. **v3.0.2 운영 편의성 패치(PR #70)**는 수동 조회 기반 무료 플랜 용량 모니터(`js/cms-usage.js`, Storage 페이지네이션·수정 이력 참조 보호·DB RPC 미적용 시 `—`/`미측정`·미적용 SQL 후보 `sql/sfc-usage-rpc-candidate.sql`) 프런트엔드 구현 및 합성 검증 완료 상태이며, 운영 RPC 적용·실 6가지 JWT 권한 시험·main 병합은 별도 승인 대기(`NOT RUN`). [검증 범위와 운영 차단 조건](STUDIO_CAPACITY_MONITORING.md#4-v302-운영-편의성-패치-구현-현황-pr-70-draft)을 확인한다. 운영 배포와 격리 검증을 구분하며 PERF2/3, RP-5C, H0~H4 및 v3.1 Research Library와 v3.2~3.4 계획은 유지한다.
 
 **2026-12-20 v3.0 출시 전 기준선 최신화:** `main` `dca7f5c25c74e4cdc4d26a63cb3caaec2c914b21` ([CI #50586786174](https://github.com/pchjesus/sfc-website/actions/runs/50586786174) `qa`+`browser` 17종 Playwright SUCCESS, [Pages #50586784773](https://github.com/pchjesus/sfc-website/actions/runs/50586784773) SUCCESS). PR #58(RP-4H2)·#59(RP-4H3)·#60(PERF1)·#61(RP-4H4 선별) **코드 구현·합성 테스트·배포 완료**. 실배포 Pages 5회 공식 재측정 완료(모바일 Cold LCP `6,272ms` → `2,544ms` -59.4%, Desktop Cold LCP `428ms`; PERF2/3 v3.1+ 이관). 비공개 `dca7f5c` 격리 RP-4H5 7/7 PASS 보고 — **사용자 최종 수용(L5) PENDING**. 운영 보안 설정(RP-5A: 공개 가입 차단 `FAIL`, 최초 관리자·MFA, `main` 보호), 실환경 3역할 JWT/RLS/Storage(RP-5C/L3), 권리 확정(L4) 및 공식 발행(RP-6/L6)은 **NOT RUN**.
 
