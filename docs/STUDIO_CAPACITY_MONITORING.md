@@ -18,3 +18,11 @@
 ## 3. 스크롤 공통 UX
 
 기존 주황 2px 헤더 하단 선 유지. 공개 7탭 및 공용 Reader에서 실제 document scroll position / scrollable range를 사용한다. 스크롤 여유 1px 이하는 숨김, 0~100% clamp, 탭 전환/복원/리사이즈/비동기 본문 높이 변경에 갱신. rAF 병합 및 ResizeObserver 사용. 모바일 메뉴, Hero 진행바, 일정 단계 표시 및 Reader 레이아웃 변경 없음. 합성 4폭 회귀로 각 경로 상/중/하단·높이 변경 검사.
+
+## 4. v3.0.2 운영 편의성 패치 구현 현황 (PR #70, Draft)
+
+- **분류:** v3.0.2 운영 편의성 패치 (v3.1 Research Library 및 v3.2~3.4 로드맵 유지).
+- **프런트엔드 구현 (`js/cms-usage.js`, `js/cms-studio.js`, `admin.html`, `css/cms.css`):** 완료 — 로그인·탭 진입 시 자동 대량 조회 없음(수동 `[용량 조회 · 새로고침]` 우선), Storage 페이지네이션(`limit: 100`, `offset`, `sortBy`) + 완전/부분/오류 상태 구분, DB RPC 미적용 시 `—`/`미측정` 표시(콘텐츠 직렬화 용량은 보조 참고로만 표시하며 500 MB 사용률·경고 배너에 미사용), 10진 SI 단위(500 MB / 1 GB), 수정 이력(`cms_post_revisions.snapshot`)·본문 URL·프로젝트 origin 검증 포함 5단계 파일 참조 분류, 부분 집계 시 미참조 파일 정리 권고 차단.
+- **SQL 후보 (`sql/sfc-usage-rpc-candidate.sql`):** 작성 완료 — 비공개 `sfc_private.db_cluster_size_bytes()`(`SECURITY DEFINER`, `sum(pg_database_size(datname))`) + 공개 `public.sfc_db_usage_bytes()`(`SECURITY INVOKER`) 분리, 고정 `search_path`, `auth.uid()` + `sfc_private.is_superadmin()` 이중 검사, 비파괴 롤백 SQL 포함. **운영 DB 미적용.**
+- **합성 검증:** `tests/usage-monitor-unit.mjs`, `tests/browser-check.py`, `tests/v29-structured-studio-check.py`, `tests/nav-ux-browser-check.py` PASS.
+- **실운영 RPC 적용 및 5역할 JWT 권한 시험(익명·비관리자·관리자·권한회수·만료):** **NOT RUN** (별도 사용자 승인 및 RP-5C 잔여 보안 시험과 연계).
