@@ -845,7 +845,9 @@ button:disabled{cursor:not-allowed;opacity:.55}
 /* Research Reader — wide, balanced long-form editorial hierarchy (v3.0.1). */
 #post.reader-active .wrap{width:min(1320px,calc(100% - 80px))}
 #post.reader-active .cms-post-head{padding:32px 0 22px}
-#post.reader-active .cms-post-head h1{font-size:clamp(25px,2.5vw,36px);line-height:1.3;letter-spacing:-.03em;max-width:100%;margin:0 0 16px;word-break:keep-all;text-wrap:pretty}
+#post.reader-active .cms-post-head h1{font-size:clamp(25px,2.5vw,36px);line-height:1.3;letter-spacing:-.03em;max-width:100%;margin:0 0 16px;word-break:keep-all;text-wrap:balance}
+.reader-title-main{display:block;max-width:24em;text-wrap:balance}
+.reader-title-sub{display:block;font-size:.74em;font-weight:450;color:#3d5b6e;margin-top:.28em;letter-spacing:-.02em}
 #post.reader-active .cms-post-head p{font-size:12px;line-height:1.7;letter-spacing:.04em}
 .reader-overview{padding:20px 0 24px;border-top:0;border-bottom:1px solid #d6e0e5;margin:0 0 28px}
 .reader-overview[hidden],.reader-toc[hidden],.reader-actions[hidden]{display:none!important}
@@ -1505,7 +1507,15 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   function renderArticle(article,{title,meta,body,overview,overviewText,toc,idPrefix="reader",scroll}){
     const n=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;};
     const research=article.kind==="research";
-    title.textContent=article.title||"제목 없음";
+    const rawTitle=String(article.title||"제목 없음");
+    const splitTitle=/^(.*\S)\s+([—–])\s+(\S.*)$/.exec(rawTitle);
+    if(splitTitle){
+      title.replaceChildren(
+        n("span","reader-title-main",splitTitle[1]),
+        document.createTextNode(" "),
+        n("span","reader-title-sub",splitTitle[2]+" "+splitTitle[3])
+      );
+    }else{title.textContent=rawTitle;}
     meta.textContent=[kindNames[article.kind]||article.kind,article.research_sector,article.research_company,article.research_author,dateText(article.published_at)].filter(Boolean).join(" / ");
     if(research&&window.SFC_RESEARCH_RICH){window.SFC_RESEARCH_RICH.render(body,article.body||"");}
     else renderBody(body,article.body||"");
