@@ -19,7 +19,6 @@
 | **#72 운영 DB 용량 RPC** | `public.sfc_db_usage_bytes()` 운영 설치, 실운영 JWT strict 8/8 PASS, Studio 두 게이지 정상 확인 | 완료 (`#72`) |
 | **D4 역할 분리 활성화** | `sql/sfc-developer-access.sql` 운영 적용 및 소유자 개발자 이전, 실제 2계정(소유자·운영진) Studio 정상 확인 *(과잉 `pg_dump`/임시 JWT 재시험은 소유자 결정으로 면제 — 테스트 PASS로 표기하지 않음)* | 완료 (`#73`, `#76`, `#80`) |
 | **v3.0.4 라벨 통일·안정화** | 공개 `Research` → `연구 기록(ARCHIVE)` 및 `#archive` 별칭, 초기 DEMO 번쩍임 제거, `소식(Updates)`·Studio `연구 기록` 통일, `research-rich.js` 캐시 버스터(`3.5-rp4h4`) 및 `plainText?.()` 방어 호출 | 완료 (`#74`, `#75`, `#79`) |
-
 | **v3.0.5** | 검수 체크 유지, 새로고침 경고, 분실 검수 파일 수동 재검수, AGENTS.md 압축 및 STATUS 단일화 | 완료 (`#81`, `#82`) |
 
 ## 3. 다음 우선순위 (실운영 중심)
