@@ -32,11 +32,12 @@ const identity=id=>`set role authenticated;set request.jwt.claims='{"sub":"${id}
 const count=()=>Number(sql('select count(*) from cms_admins'));
 function pass(label){console.log('PASS',stage,label);}
 function denied(query,reason){sql(query,'P0001',reason);}
-function rollbackSql(original,returnOwner){
+function rollbackSql(original,returnOwner,originalCreatedAt){
+  if(returnOwner)check(typeof originalCreatedAt==='string'&&originalCreatedAt.length>0,'original administrator timestamp required');
   return `begin;
     ${lock}
     delete from cms_developers;
-    ${returnOwner?add(returnOwner):''}
+    ${returnOwner?`insert into cms_admins(user_id,created_at) values ('${returnOwner}','${originalCreatedAt}');`:''}
     ${original}
     drop table public.cms_developers;
     drop function sfc_private.guard_developer();
@@ -139,21 +140,24 @@ async function partA([owner,a,b,c,other,unverified]){
   check(sql(`select count(*) from cms_posts where author_id='${a}'`)==='2');
   const posts=sql(postState);pass('22 policies and author preservation');
   stage='A13';
-  sql('delete from cms_developers;'+add(owner)+remove(a));
+  sql(`delete from cms_developers;insert into cms_admins(user_id,created_at) values ('${owner}','2000-01-01T00:00:00Z');`+remove(a));
   const move=target=>`begin;${lock}${remove(owner)}${dev(target)}commit;`;
   denied(move(owner),'마지막');
   check(count()===1);sql(add(a));denied(move(unverified),'verified');
   check(count()===2&&sql('select count(*) from cms_developers')==='0');
+  const adminRows='select jsonb_agg(to_jsonb(a) order by user_id) from cms_admins a';
+  const originalAdmins=sql(adminRows);
+  const originalOwnerCreatedAt=sql(`select created_at from cms_admins where user_id='${owner}'`);
   sql(move(owner));check(count()===1&&sql(identity(owner)+'select count(user_id) from cms_developers')==='1');
   pass('atomic transfer, zero-admin and failed transfer rollback');
   stage='A14';
-  sql(rollbackSql(original,owner));verifyRestored();
-  check(count()===2&&sql(postState)===posts);
+  sql(rollbackSql(original,owner,originalOwnerCreatedAt));verifyRestored();
+  check(count()===2&&sql(adminRows)===originalAdmins&&sql(postState)===posts,'R1 full administrator rows including original created_at');
   sql(migration);sql(move(owner)+add(b)+add(c));
-  const members=sql('select array_agg(user_id order by user_id) from cms_admins');
-  denied(rollbackSql(original,owner),'최대 3명');
+  const members=sql(adminRows);
+  denied(rollbackSql(original,owner,originalOwnerCreatedAt),'최대 3명');
   sql(rollbackSql(original));verifyRestored();
-  check(count()===3&&sql('select array_agg(user_id order by user_id) from cms_admins')===members&&sql(postState)===posts);
+  check(count()===3&&sql(adminRows)===members&&sql(postState)===posts,'R2 full retained administrator rows');
   sql(migration);sql(dev(owner));pass('R1 R2 preservation and reinstall · 14/14');
   return original;
 }

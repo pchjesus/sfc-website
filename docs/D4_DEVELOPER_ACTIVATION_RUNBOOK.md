@@ -2,7 +2,7 @@
 
 **통합 상태 (2026-12-21):** #72 운영 RPC 설치·strict 8/8·계정 원복 완료, [실제 검증 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md) 참조. #72 병합 여부 및 #73 최신 통합 CI는 live PR에서 확인. D4 운영 SQL 및 실제 소유자 역할 이전은 미실행. 실제 운영진 등록과 별도 운영 승인 전 실행 금지.
 
-**준비 후보 · 운영 SQL 및 실계정 이전 NOT RUN.** 이 문서는 운영 실행 승인이 아니다. 승인 전에는 로컬 합성 검증만 한다.
+**2026-12-21 재검증:** #73 병합 및 Pages SUCCESS, 최신 main `17675a7` 기준 Codex `npm test` PASS, 격리 D4 SQL A01~A14 및 Auth/REST B01~B08 PASS, 추가 합성 pg_dump/pg_restore·등록 시각 보존 리허설 PASS 보고. PostgREST 12.2.3의 404/42P01 대 PGRST205는 PARTIAL 유지. 실제 첫 운영진 인증·관리 권한·로그인 확인, 용량 조회 사용자 확인. 운영 기준선 읽기 점검 완료. **운영 DB 백업/Storage 파일 백업, 실제 JWT 시험 준비 및 운영 SQL/실계정 이전은 NOT RUN 또는 미확인.** MFA는 사용자 결정으로 후속 과제, 복구 수단·백업은 생략하지 않는다. 이 문서는 운영 실행 승인이 아니다.
 
 ## 권한 경계
 
@@ -50,7 +50,10 @@
 
 - [ ] ChatGPT 독립 검수 완료, 승인된 커밋과 CI·Preview QA 확인. 아래 버전별 응답 차이를 명시적으로 검토한다.
 - [ ] A와 C 완료, 사용자 별도 운영 승인, 담당자·입회자·점검 시간·중단 기준·임시 계정 정리 범위 확정. 쓰기를 중지하고 복구 리허설과 DB 백업을 확인한다.
-- [ ] Dashboard에서 API 노출 스키마에 sfc_private가 없고, 임의 가입이 닫혔으며 관리 계정 MFA·복구 수단이 작동하는지 확인한다. 역할 상속·추가 ACL도 검토한다.
+- [ ] Dashboard에서 API 노출 스키마에 sfc_private가 없고, 임의 가입이 닫혔으며 관리 계정 복구 수단이 작동하는지 확인한다. MFA는 사용자 명시 결정으로 후속 과제로 기록(검증 완료가 아님). 역할 상속·추가 ACL도 검토한다.
+- [ ] 실제 운영 DB 논리 백업(스키마, 데이터, 필요한 Auth/Storage 메타데이터와 역할/권한 범위) 및 Storage 파일 사본을 비공개로 보관하고 복구 가능성을 확인한다. Free 플랜은 자동 백업에 의존하지 않는다. Studio JSON 또는 카탈로그 해시만으로 완료 처리하지 않는다. [공식 백업 안내](https://supabase.com/docs/guides/platform/backups).
+- [ ] 이전 직전 원본 관리자 전체 행, 원본 created_at 및 비교용 행 해시를 비공개로 보존하고 원복 시 정확히 복원한다. 기존 두 private 함수의 정의·소유자·ACL 및 RPC/정책/기본 ACL/데이터 기준선을 보존한다.
+- [ ] 실제 JWT 시험용 임시 계정과 자연 만료 E1 준비, 새 활성 JWT는 적용 직후 발급. 전용 Secret key는 시험 종료 후 폐기하고 공개 저장소/로그에 기록하지 않는다.
 - [ ] 다음 읽기 전용 조회를 대상 DB에서 검토한다. D4 객체 둘은 NULL, USAGE는 참, 기존 함수 및 활성 BEFORE ROW 트리거(31)가 존재해야 한다. 위 22개 정책의 대상·동작·조건, 승인한 #72 RPC 정의와 권한, 운영진 수와 인증 수의 일치도 확인한다. 불일치하면 중지한다.
 
 ```sql
@@ -97,7 +100,7 @@ select r, has_column_privilege(r,'cms_developers','user_id','SELECT'),
 from unnest(array['anon','authenticated','service_role']) as t(r);
 ```
 
-psql 전용 예시다. 로깅과 이력을 끈 보안 세션에서 별도로 대조한 owner_id와 C의 operator_id를 비공개 변수로 주입한다. 실패하면 ROLLBACK 후 양쪽 명부를 재확인한다.
+psql 전용 예시다. 로깅과 이력을 끈 보안 세션에서 별도로 대조한 owner_id와 C의 operator_id를 비공개 변수로 주입한다. 이전 직전 잠금 아래 원본 소유자 행 전체 및 created_at, 동일 시간대/직렬화 기준의 md5(row_to_json(a)::text)를 확인하여 비공개 보관본과 대조한다. MCP에서는 psql 메타 명령을 제외하고 검증된 SQL을 한 트랜잭션으로 실행한다. 실패하면 ROLLBACK 후 양쪽 명부를 재확인한다.
 
 ```sql
 \set ON_ERROR_STOP on
@@ -141,10 +144,10 @@ Content-Profile sfc_private 거부(406 PGRST106)도 확인한다. 응답 상태�
 
 권한 누출, 운영진 로그인 실패, RPC·정원 이상이면 쓰기를 중지하고 승인된 복구 담당자가 진행한다. 이전 전이라면 개발자 0명과 소유자 운영진 잔류를 확인하고 아래에서 mode를 pre로 둔다. 이전 후에는 소유자와 현 개발자가 일치할 때만 진행한다.
 
-- **R1** 운영진 1~2명이면 개발자 삭제 후 같은 트랜잭션에서 인증된 소유자를 운영진으로 복귀시킨다.
+- **R1** 운영진 1~2명이면 개발자 삭제 후 같은 트랜잭션에서 인증된 소유자를 운영진으로 복귀시킨다. 최초 관리자 등록 시각을 명시하고 원본 관리자 행 전체 해시를 대조한다. 불일치하면 커밋하지 않는다.
 - **R2** 운영진 3명이면 세 명을 유지한다. 소유자를 추가하지 않고 개발자 권한을 해제한다. 추후 승인된 교체 시점까지 소유자의 Studio 접근은 중단된다.
 
-보호된 작업 디렉터리에서 owner_id와 mode(pre/R1/R2)를 비공개로 지정한다. restore-private.sql에는 트랜잭션 제어문이 없어야 한다. 오류나 검증 불일치 시 즉시 ROLLBACK한다.
+보호된 작업 디렉터리에서 owner_id와 mode(pre/R1/R2), 이전 직전 확보한 original_created_at 및 original_owner_row_md5를 비공개로 지정한다. 기존 행의 해시는 UTC 및 동일 DateStyle에서 md5(row_to_json(a)::text)로 계산한다. restore-private.sql에는 트랜잭션 제어문이 없어야 한다. MCP는 psql 메타 명령을 제거하고 복구 DDL과 검증을 단일 트랜잭션으로 실행한다. 오류나 검증 불일치 시 즉시 ROLLBACK한다.
 
 ```sql
 \set ON_ERROR_STOP on
@@ -152,6 +155,10 @@ begin;
 select pg_advisory_xact_lock(8820,3);
 set local d4.owner_id = :'owner_id';
 set local d4.mode = :'mode';
+set local timezone = 'UTC';
+set local datestyle = 'ISO, YMD';
+set local d4.original_created_at = :'original_created_at';
+set local d4.original_owner_row_md5 = :'original_owner_row_md5';
 do $$
 declare target uuid := current_setting('d4.owner_id')::uuid;
   n int := (select count(*) from public.cms_admins);
@@ -163,7 +170,14 @@ begin
   if not ((m='R1' and n<3) or (m='R2' and n=3)) then raise exception 'wrong case'; end if;
   delete from public.cms_developers where user_id=target;
   if not found then raise exception 'developer mismatch'; end if;
-  if m='R1' then insert into public.cms_admins(user_id) values(target); end if;
+  if m='R1' then
+    insert into public.cms_admins(user_id, created_at)
+      values(target, current_setting('d4.original_created_at')::timestamptz);
+    if (select md5(row_to_json(a)::text) from public.cms_admins a where user_id=target)
+       is distinct from current_setting('d4.original_owner_row_md5') then
+      raise exception 'original owner row mismatch';
+    end if;
+  end if;
 end $$;
 \i restore-private.sql
 drop table public.cms_developers;
