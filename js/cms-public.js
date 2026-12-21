@@ -43,7 +43,7 @@
     const link=element("a","cms-card"+(compact?" compact":""));
     link.href="#post-"+post.id;
     link.dataset.motionKey="post-"+post.id;
-    const kind=element("span","cms-card-type",(cms.kindNames[post.kind]||post.kind)+" / SFC");
+    const kind=element("span","cms-card-type",(post.kind==="research"?"연구 기록":(cms.kindNames[post.kind]||post.kind))+" / SFC");
     const h=element("h3","",post.title);
     const details=[post.kind==="research"&&post.research_sector,post.kind==="research"&&post.research_company].filter(Boolean).join(" · ");
     const p=element("p","",details||post.excerpt||"본문에서 내용을 확인해 주세요.");
@@ -80,7 +80,7 @@
     }
     featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
     featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
-    const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;
+    const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ REPORT ↗"]:featuredDefaults.text;
     featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
   }
   function renderHomeUpdates(){
@@ -117,7 +117,7 @@
       category.setAttribute("role","group");category.setAttribute("aria-label","산업별 연구 필터");
       const input=element("input","cms-research-search");
       input.type="search";input.value=researchSearch;input.placeholder="기업·제목·작성자 검색";
-      input.setAttribute("aria-label","공개 리서치 검색");
+      input.setAttribute("aria-label","공개 연구 기록 검색");
       input.addEventListener("input",()=>{
         researchSearch=input.value;
         renderResearchResults(root.querySelector(".cms-live-list"));
@@ -138,7 +138,7 @@
     if(!wrap)return;
     const matched=matchingResearch(),nodes=matched.map(p=>card(p,true));
     if(!nodes.length){
-      const empty=element("p","cms-empty","검색된 리서치가 없습니다.");empty.dataset.motionKey="empty";nodes.push(empty);
+      const empty=element("p","cms-empty","검색된 연구 기록이 없습니다.");empty.dataset.motionKey="empty";nodes.push(empty);
     }
     motion.reconcile(wrap,nodes,{reuse:"equal"});
     const count=$("liveResearch")?.querySelector(".cms-research-total");
@@ -148,7 +148,7 @@
   function renderUpdates(){
     const filters=$("updatesFilters"),root=$("updatesList");
     if(!filters||!root)return;
-    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research","리서치"]],activeFilter,value=>{
+    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research","연구 기록"]],activeFilter,value=>{
       if(value===activeFilter)return;activeFilter=value;renderUpdates();
     });
     const chosen=posts.filter(p=>activeFilter==="all"||p.kind===activeFilter),nodes=chosen.map(p=>card(p));

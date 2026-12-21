@@ -122,8 +122,13 @@ with sync_playwright() as p:
     assert "불러오는 중" in loading_text and "예시 자료" not in loading_text and "DEMO /" not in loading_text and "SAMPLE" not in loading_text, loading_text
     expect(page.locator("#archiveMode")).to_have_text("OFFICIAL / PUBLISHED")
     expect(page.locator("#archiveResults")).to_contain_text("합성 공개 연구 — 로딩 테스트")
+    page.evaluate("navigate('updates')")
+    expect(page.locator("#updates")).to_be_visible()
+    expect(page.locator("#updatesFilters")).to_contain_text("연구 기록")
+    expect(page.locator("#updatesFilters")).not_to_contain_text("리서치")
+    expect(page.locator("#updatesList .cms-card-type").first).to_have_text("연구 기록 / SFC")
     assert not errors, errors
-    print("PASS ARCHIVE: 연구 기록/ARCHIVE label, #archive alias, and zero DEMO flash on load")
+    print("PASS ARCHIVE: 연구 기록/ARCHIVE label, #archive alias, zero DEMO flash, and Updates label sync")
     context.close()
 
     browser.close()
