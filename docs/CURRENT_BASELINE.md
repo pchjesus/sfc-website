@@ -1,13 +1,17 @@
 # SFC — 현재 구현 및 검증 기준선
 
 <a id="d4-status"></a>
-## D4 운영 전환 보류
+## D4 운영 활성화 완료 — 2026-12-21 KST
 
-[#76](https://github.com/pchjesus/sfc-website/pull/76) 병합본 `5c840a9`은 R1 원복 시 소유자의 원본 관리자 행과 등록 시각을 보존한다. D4 및 #72 운영 SQL에는 변경이 없다. 소유자와 첫 운영진의 Studio 접근·용량 조회는 사용자 확인 기준이다. 역할 이전은 실행하지 않았다.
+**종결: PASS (소유자 승인 최소 절차).** 기능 기준 main `d238a47` (#72·#73·#76·#77 병합). 승인된 `sql/sfc-developer-access.sql` (blob `065f344fb9772b0d48c66637a4b6c672b61efcca`) 설치와 최초 소유자의 독립 개발자 이전을 단일 트랜잭션으로 완료했다. 기존 #72 RPC 재설치 금지.
 
-- **격리 검증 통과** — #76 후보 `960f797`에서 PostgreSQL 17.12 A 14/14, GoTrue·PostgREST B 8/8, 비공개 스키마 406/PGRST106. 만료 사례는 로컬 합성 토큰을 사용했다. 원복 후 GET·OPTIONS 404와 테이블 부재를 확인했다. PostgREST 12.2.3의 42P01과 PGRST205 코드 일치만 PARTIAL이다.
-- **운영 백업 차단** — Studio JSON 다운로드는 완료했다. 전체 DB 백업과 그 백업의 격리 복구는 미확인이다. 합성 복원 결과는 [운영 전환 조건](D4_DEVELOPER_ACTIVATION_RUNBOOK.md)을 충족하지 않는다.
-- **운영 시험 미실행** — D4 설치·이전, 실제 JWT 시험, 최종 권한·데이터·Advisor 비교가 남아 있다. [#72 검증 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md)은 기존 RPC의 이력으로 유지한다. [개발 우선순위](V3_ROADMAP.md#next-scope)를 함께 확인한다.
+- 운영 DB 확인: 개발자 1/1, 운영 관리자 1/3, 교집합 0, 기존 Auth 2명, 게시물 1건, 수정 이력 17건, Storage PDF 1건(833,853 bytes 메타데이터), 기존 정책 22개. 게시물·이력·Storage 메타데이터와 RPC 정의/ACL 변경 전후 해시 일치. 기존 작성자 및 잔류 관리자 행 보존. PDF 실파일 재다운로드 시험은 미실행.
+- 개발자 RLS 활성, 테이블 ACL 소유자 전용, authenticated는 본인 user_id SELECT 및 helper EXECUTE만 허용; guard EXECUTE와 anon/service_role 접근 거부 확인. 신규 Security Advisor 경고 0, 기존 leaked-password WARN 1 유지.
+- **실사용 수용 완료:** 소유자가 실제 두 계정 Studio 확인 완료 보고(개발자 탭·용량 정상, 운영진 Developer 탭 비노출·편집·용량 정상).
+- 소유자 결정으로 기존 Studio JSON과 로컬 PDF 보관을 대체 백업으로 승인. 운영 전체 pg_dump/격리 복원, 신규 전용 Secret, 임시 계정·실 HTTP JWT 재시험·자연 만료 대기는 **미실행/공식 면제**, PASS로 기록하지 않는다. 기존 PG17.12 A14/14·B8/8, #76 원복 행 보존 및 #72 실 RPC8/8 검증 재사용. 오류 코드 차이 PARTIAL 유지.
+- #78 CLOSED(중복), #79 별도 UI 작업 변경 없음. D4 재개/재설치/추가 게이트 금지. 향후 서비스 규모·실제 위험에 맞춰 검증하며 소유자 별도 요청 없이 전체 복원 리허설·임시 JWT 시험을 자동 요구하지 않는다. MFA/정기 백업/계정 복구는 후속 과제. [후속 개발 범위](V3_ROADMAP.md#next-scope) 우선.
+
+아래 과거 D4 미적용·백업 차단·승인 대기 표기는 당시 이력이며 현재 상태가 아니다.
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
