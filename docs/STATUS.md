@@ -7,7 +7,7 @@
 - **저장소:** `pchjesus/sfc-website` (GitHub Pages + Supabase, Cloudflare 이전 계획 없음)
 - **운영 홈페이지:** https://pchjesus.github.io/sfc-website/
 - **운영 Studio:** https://pchjesus.github.io/sfc-website/admin.html
-- **확인된 운영 배포:** **v3.0.6** · 기능 기준 main `d50bad8` (#83) · [PR CI](https://github.com/pchjesus/sfc-website/actions/runs/50835399096) / [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50835398777) / [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50837733809) 성공.
+- **확인된 운영 배포:** **v3.0.6** · 기능 기준 main `6e4a5d4` (Release 표기 수정) · [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50840358712) 성공, [해당 CI](https://github.com/pchjesus/sfc-website/actions/runs/50840361192) 확인 시 진행 중. #83의 [PR CI](https://github.com/pchjesus/sfc-website/actions/runs/50835399096) / [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50835398777) 및 [기능 배포](https://github.com/pchjesus/sfc-website/actions/runs/50837733809)는 성공.
 - **권한 구조:** 개발자 1명(`public.cms_developers`) + 운영 관리자 1명(`public.cms_admins`, 최대 3명 정원) · 교집합 0 · 공개 가입 차단
 
 ## 2. 완료된 주요 마일스톤
@@ -21,6 +21,7 @@
 | **v3.0.4 라벨 통일·안정화** | 공개 `Research` → `연구 기록(ARCHIVE)` 및 `#archive` 별칭, 초기 DEMO 번쩍임 제거, `소식(Updates)`·Studio `연구 기록` 통일, `research-rich.js` 캐시 버스터(`3.5-rp4h4`) 및 `plainText?.()` 방어 호출 | 완료 (`#74`, `#75`, `#79`) |
 | **v3.0.5** | 검수 체크 유지, 새로고침 경고, 분실 검수 파일 수동 재검수, AGENTS.md 압축 및 STATUS 단일화 | 완료 (`#81`, `#82`) |
 | **v3.0.6** | 검수 이탈 경고·권리 재확인·파일 안내, 매일 읽기 전용 공개 상태 점검 | 병합·Pages 배포 완료 (`#83`) |
+| **v3.0.6 Release 표기 보완** | Studio 진단 시 이 문서의 운영 버전·기능 기준 커밋을 캐시 없이 조회하고 진단 JSON과 일치시킴. 미리보기는 MOCK ONLY, 조회 실패 시 확인 불가로 표시. 현재 페이지의 정확한 배포 SHA는 자동 검증하지 않음. | Pages 배포 완료 (`6e4a5d4`); 실제 로그인 화면 미확인 |
 
 ## 3. 다음 우선순위 (실운영 중심)
 
@@ -43,4 +44,5 @@
 ## 5. 운영 작업 원칙
 
 - 소유자 명시 요청 없이 엔터프라이즈급 전체 `pg_dump`/격리 복원 리허설, 임시 계정 JWT 재시험 게이트, 다중 문서 동기화 PR을 자동으로 추가하지 않는다.
+- 릴리스 변경 시 배포 확인 후 이 문서의 `확인된 운영 배포` 행을 갱신한다. Studio가 읽는 `**vX.Y.Z** · 기능 기준 main` 및 백틱으로 감싼 7~40자리 커밋 SHA 형식은 유지한다. 문서만 변경한 커밋은 기능 기준선을 바꾸지 않는다.
 - 과거 감사·QA 기록은 `docs/`에 이력으로 보존하며, 최신 현황 판단은 이 문서(`docs/STATUS.md`)와 live `main` 코드·CI를 기준으로 한다.
