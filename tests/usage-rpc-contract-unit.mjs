@@ -16,8 +16,9 @@ assert.match(sql, /create\s+function\s+public\.sfc_db_usage_bytes\(\)\s*\nreturn
 assert.match(sql, /pg_catalog\.has_schema_privilege\('authenticated','sfc_private','USAGE'\)/);
 assert.match(sql, /pg_catalog\.has_function_privilege\('authenticated','sfc_private\.is_superadmin\(\)','EXECUTE'\)/);
 assert.ok(!/grant\s+usage\s+on\s+schema/i.test(sql), 'Must not expand schema USAGE grants');
+assert.ok(!/alter\s+default\s+privileges/i.test(sql), 'Must not alter shared DEFAULT PRIVILEGES');
 assert.ok(!/(alter|drop)\s+table|create\s+policy|drop\s+policy/i.test(sql), 'Must not alter tables or RLS policies');
-assert.ok(!/service_role/i.test(sql), 'Must not reference service_role');
+assert.ok(!/grant\s+[^;]*\bservice_role\b/i.test(sql), 'Must never grant privileges to service_role');
 
 // 3. Least-privilege split: private SECURITY DEFINER + public SECURITY INVOKER + empty search_path
 const privBlock = sql.slice(sql.indexOf('create function sfc_private.db_cluster_size_bytes'), sql.indexOf('create function public.sfc_db_usage_bytes'));
@@ -29,15 +30,20 @@ assert.match(privBlock, /auth\.sessions/i);
 assert.match(privBlock, /claims->>'session_id'/);
 assert.match(privBlock, /pg_catalog\.pg_database_size\(/);
 assert.match(privBlock, /incomplete database measurement/);
-assert.match(privBlock, /revoke\s+all\s+on\s+function\s+sfc_private\.db_cluster_size_bytes\(\)\s+from\s+public,\s*anon,\s*authenticated;/i);
+assert.match(privBlock, /revoke\s+all\s+on\s+function\s+sfc_private\.db_cluster_size_bytes\(\)\s+from\s+public,\s*anon,\s*authenticated,\s*service_role;/i);
 assert.match(privBlock, /grant\s+execute\s+on\s+function\s+sfc_private\.db_cluster_size_bytes\(\)\s+to\s+authenticated;/i);
 
 assert.match(pubBlock, /security\s+invoker/i);
 assert.match(pubBlock, /set\s+search_path\s*=\s*''/i);
 assert.match(pubBlock, /auth\.uid\(\)\s+is\s+null\s+or\s+sfc_private\.is_superadmin\(\)\s+is\s+not\s+true/i);
 assert.match(pubBlock, /return\s+sfc_private\.db_cluster_size_bytes\(\);/i);
-assert.match(pubBlock, /revoke\s+all\s+on\s+function\s+public\.sfc_db_usage_bytes\(\)\s+from\s+public,\s*anon,\s*authenticated;/i);
+assert.match(pubBlock, /revoke\s+all\s+on\s+function\s+public\.sfc_db_usage_bytes\(\)\s+from\s+public,\s*anon,\s*authenticated,\s*service_role;/i);
 assert.match(pubBlock, /grant\s+execute\s+on\s+function\s+public\.sfc_db_usage_bytes\(\)\s+to\s+authenticated;/i);
+
+// 3b. Fail-closed post-install explicit ACL check inside transaction
+assert.match(pubBlock, /pg_catalog\.aclexplode\(fn\.proacl\)/);
+assert.match(pubBlock, /unexpected explicit EXECUTE ACL/);
+assert.match(pubBlock, /missing explicit authenticated EXECUTE ACL/);
 
 // 4. Rollback SQL order: drop public wrapper before private helper
 const dropPubIdx = sql.indexOf('drop function public.sfc_db_usage_bytes();');

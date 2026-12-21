@@ -57,8 +57,8 @@
 - **PR #69 (`379ee5b`)**: 운영 기준선 문서 동기화 병합 완료.
 - **PR #70 (`7726a9f`, v3.0.2)**: Supabase 무료 플랜 Storage/DB 수동 용량 모니터·수정 이력 포함 참조 보호·읽기 전용 정리 권고 프런트엔드 배포 완료 ([CI #50664465197](https://github.com/pchjesus/sfc-website/actions/runs/50664465197), [Pages #50664463847](https://github.com/pchjesus/sfc-website/actions/runs/50664463847) SUCCESS).
 - **PR #71 (`34595d0`, v3.0.3)**: Studio 빠른 안내 3카드·기능 중심 사용 가이드(12개 오류표)·`운영 · 용량 · 계정` 탭 UI 개편 배포 완료 ([CI #50668253512](https://github.com/pchjesus/sfc-website/actions/runs/50668253512), [Pages #50668252086](https://github.com/pchjesus/sfc-website/actions/runs/50668252086) SUCCESS).
-- **운영 RPC 준비 상태 (`feat/v3.0.2-production-rpc-readiness`)**:
-  - `sql/sfc-usage-rpc-candidate.sql` 무변경 유지, 격리 PostgreSQL 17.12 SQL 9종 및 로컬 GoTrue v2.164.0 + PostgREST v12.2.3 서명 JWT 6사례+경계 3사례 검증 PASS, [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) 작성 완료.
-  - 실운영 익명 프로브: `public.sfc_db_usage_bytes` 미설치(`404 PGRST202`), `sfc_private` Data API 비노출(`406 PGRST106`), `npm run guard:public` 공개 가입 차단 재확인.
-  - **운영 DB SQL 적용 및 실운영 JWT 6사례 시험: `NOT RUN`** (ChatGPT 독립 검수 및 별도 사용자 승인 대기). v3.0.2 전체 운영 검증 완료로 표기하지 않으며, RP-5C 잔여 보안 시험·MFA·v3.1~3.4 로드맵 유지.
+- **운영 RPC 준비 상태 (`feat/v3.0.2-production-rpc-readiness`, Draft PR #72, 2026-12-21 독립 검수 보완):**
+  - P1-01~03 및 P2 보완 완료: `sql/sfc-usage-rpc-candidate.sql`에 `service_role` 명시적 ACL 회수 및 커밋 전 `aclexplode(proacl)` fail-closed 검사 추가(기존 `DEFAULT PRIVILEGES`·RLS·프런트엔드 4종 무변경), `scripts/verify-usage-rpc-jwt.mjs` 기본 strict/명시 `--partial` 종료 정책·동일 JWT 사전/사후 상태 전환 증거(`--record-pre-state`)·타임아웃·리다이렉트 차단·비밀정보 미출력 및 11종 단위 테스트(`tests/verify-usage-rpc-jwt-unit.mjs`) 추가, `scripts/verify-usage-rpc-local-docker.sh`(`postgres:17.12-alpine`, `127.0.0.1` 바인딩, 실행별 난수)에서 운영 `DEFAULT PRIVILEGES` 재현 포함 PG 17.12 10종 + 로컬 GoTrue/PostgREST strict 6사례 + 경계 3사례 + 롤백 캐시 복귀 PASS.
+  - 2026-12-21 ChatGPT 독립 읽기 전용 운영 기준선(PG 17.12, 클러스터 3개 DB 합계 `27,867,857 bytes`, 현재 DB `12,596,915 bytes`, `sfc-media` 1건 `833,853 bytes`, 기존 `auth_leaked_password_protection` WARN 1건, 관리자 1명) 및 15개 적용 전 최종 게이트를 [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)에 반영.
+  - **운영 DB SQL 적용 및 실운영 JWT 6사례 시험: `NOT RUN`** (ChatGPT 재검수 및 별도 사용자 승인 대기). v3.0.2 전체 운영 검증 완료로 표기하지 않으며, RP-5C 잔여 보안 시험·MFA·백업/격리 복원·v3.1~3.4/PERF2·3/H0~H4 로드맵 유지.
 

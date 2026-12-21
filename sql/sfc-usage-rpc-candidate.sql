@@ -2,8 +2,8 @@
 -- Before installation verify sfc_private is NOT in Data API exposed schemas.
 -- Use a trusted owner with visibility of auth.sessions(id,user_id), auth helpers
 -- and CONNECT to every database or pg_read_all_stats. Never grant these to clients.
--- Require existing CMS grants; refuse to replace unrelated objects or expand
--- schema visibility. Roll back the old candidate first if it was installed.
+-- Require existing CMS grants; refuse to replace unrelated objects, alter shared
+-- default privileges, or leave unexpected explicit function ACLs.
 begin;
 
 do $$
@@ -51,7 +51,7 @@ begin
 end;
 $$;
 
-revoke all on function sfc_private.db_cluster_size_bytes() from public, anon, authenticated;
+revoke all on function sfc_private.db_cluster_size_bytes() from public, anon, authenticated, service_role;
 grant execute on function sfc_private.db_cluster_size_bytes() to authenticated;
 
 create function public.sfc_db_usage_bytes()
@@ -68,8 +68,52 @@ begin
 end;
 $$;
 
-revoke all on function public.sfc_db_usage_bytes() from public, anon, authenticated;
+revoke all on function public.sfc_db_usage_bytes() from public, anon, authenticated, service_role;
 grant execute on function public.sfc_db_usage_bytes() to authenticated;
+
+-- Fail closed inside the install transaction if default privileges or custom ACLs
+-- left any unexpected explicit EXECUTE grantee (e.g. PUBLIC, anon, service_role, or other).
+do $$
+declare
+  fn record;
+  bad_grantee text;
+  auth_oid oid := 'authenticated'::pg_catalog.regrole;
+begin
+  for fn in
+    select p.oid, n.nspname, p.proname, p.proowner, p.proacl
+    from pg_catalog.pg_proc as p
+    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
+    where p.oid in (
+      'sfc_private.db_cluster_size_bytes()'::pg_catalog.regprocedure,
+      'public.sfc_db_usage_bytes()'::pg_catalog.regprocedure
+    )
+  loop
+    if fn.proacl is null then
+      raise exception 'unexpected default PUBLIC ACL on %.%', fn.nspname, fn.proname;
+    end if;
+
+    select case when a.grantee = 0 then 'PUBLIC' else pg_catalog.pg_get_userbyid(a.grantee) end
+      into bad_grantee
+      from pg_catalog.aclexplode(fn.proacl) as a
+      where a.privilege_type = 'EXECUTE'
+        and a.grantee not in (fn.proowner, auth_oid)
+      limit 1;
+
+    if bad_grantee is not null then
+      raise exception 'unexpected explicit EXECUTE ACL for % on %.%', bad_grantee, fn.nspname, fn.proname;
+    end if;
+
+    if not exists (
+      select 1
+      from pg_catalog.aclexplode(fn.proacl) as a
+      where a.privilege_type = 'EXECUTE'
+        and a.grantee = auth_oid
+    ) then
+      raise exception 'missing explicit authenticated EXECUTE ACL on %.%', fn.nspname, fn.proname;
+    end if;
+  end loop;
+end;
+$$;
 
 commit;
 
