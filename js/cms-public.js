@@ -148,7 +148,7 @@
   function renderUpdates(){
     const filters=$("updatesFilters"),root=$("updatesList");
     if(!filters||!root)return;
-    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research","연구 기록"]],activeFilter,value=>{
+    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research",cms.kindNames.research]],activeFilter,value=>{
       if(value===activeFilter)return;activeFilter=value;renderUpdates();
     });
     const chosen=posts.filter(p=>activeFilter==="all"||p.kind===activeFilter),nodes=chosen.map(p=>card(p));

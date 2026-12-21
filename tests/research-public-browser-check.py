@@ -43,7 +43,14 @@ try:
   page.evaluate("history.pushState({},'', '?sfcq=TEST#research');dispatchEvent(new PopStateEvent('popstate'))")
   expect(page.locator('#archiveSearch')).to_have_value('TEST');expect(page.locator('#archiveTools')).to_be_visible()
   ok('small-library active queries remain visible and history-compatible')
-  page.evaluate(seed,1);page.evaluate("navigate('home')")
+  page.evaluate(seed,1);page.evaluate("navigate('updates')")
+  research_filter=page.locator('#updatesFilters button[data-value="research"]')
+  expect(research_filter).to_have_text('연구 기록')
+  research_filter.click()
+  expect(page.locator('#updatesList .cms-card')).to_have_count(1)
+  expect(page.locator('#updatesList .cms-card-type')).to_have_text('연구 기록 / SFC')
+  ok('Updates research filter and published badge use the same Archive terminology')
+  page.evaluate("navigate('home')")
   page.locator('.featured-work').click();expect(page.locator('#cmsPostTitle')).to_contain_text('TEST ONLY report')
   assert page.locator('#cmsPostBody').inner_text().count('TEST ONLY method')==1
   assert page.locator('#cmsPostBody').inner_text().count('TEST ONLY caveat')==1
