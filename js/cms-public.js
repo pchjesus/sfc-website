@@ -57,12 +57,27 @@
   const featuredDefaults=featuredHome?{href:featuredHome.getAttribute("href"),label:featuredHome.getAttribute("aria-label"),text:featuredSelectors.map(selector=>featuredHome.querySelector(selector)?.textContent||"")}:null;
   // NAV-7: Home highlights one actual report (if published), never a second grid.
   // The public archive is the canonical place for the full Research library.
+  function renderHomeLoading(){
+    if(!featuredHome||!cms?.configured?.()||loaded)return;
+    featuredHome.setAttribute("href","#research");
+    featuredHome.setAttribute("aria-label","연구 기록 불러오는 중");
+    const text=["SFC / ARCHIVE","공개 연구 기록을 불러오는 중입니다.","잠시만 기다려 주세요.","VIEW ARCHIVE ↗"];
+    featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
+  }
+  renderHomeLoading();
   function renderHome(){
     const first=posts.find(post=>post.kind==="research");
     const home=$("homeLiveResearch");
     if(home){home.replaceChildren();home.hidden=true;}
     if(!featuredHome||!featuredDefaults)return;
     featuredHome.hidden=false;
+    if(!first&&loadError){
+      featuredHome.setAttribute("href","#research");
+      featuredHome.setAttribute("aria-label","연구 기록으로 이동");
+      const text=["SFC / ARCHIVE","공개 연구 기록을 불러오지 못했습니다.","연구 기록 탭에서 다시 시도해 주세요.","VIEW ARCHIVE ↗"];
+      featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
+      return;
+    }
     featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
     featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
     const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;

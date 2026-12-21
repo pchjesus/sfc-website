@@ -231,6 +231,20 @@
     if(state.page*limit<total){state.page++;refresh(true);}
   });
   window.addEventListener("popstate",()=>{clearTimeout(debounce);const next=readState();if(JSON.stringify(next)===JSON.stringify(state))return;pendingLiveState=null;Object.assign(state,next);search.value=state.search;refresh();});
+  function showLoading(){
+    root.hidden=false;
+    const legacy=document.getElementById("demoResearchBlock");
+    const oldLive=document.getElementById("liveResearch");
+    if(legacy)legacy.hidden=true;if(oldLive)oldLive.hidden=true;
+    $("archiveMode").textContent="불러오는 중";
+    $("archiveToolsToggle").hidden=true;
+    $("archiveTools").hidden=true;
+    $("archiveCount").textContent="공개 연구를 불러오는 중…";
+    results.setAttribute("aria-busy","true");
+    results.replaceChildren(node("p","archive-empty","공개 연구 기록을 불러오는 중입니다."));
+    pager.hidden=true;
+    $("archiveDisclosure").textContent="";
+  }
   function activate(isLive){
     mode=isLive?"live":"demo";
     root.hidden=false;
@@ -242,12 +256,17 @@
       ?"PUBLIC RESEARCH / 각 연구의 방법·가정·한계와 원문을 확인할 수 있습니다."
       :"DEMO / 모든 제목과 날짜는 시연을 위한 예시이며 실제 SFC 연구 성과가 아닙니다.";
   }
+  let awaitingConnect=Boolean(window.SFC_CMS?.configured?.());
+  function activateDemo(){
+    sectors=[...new Set(demos.map(item=>item.category))];
+    activate(false);refresh();
+  }
   function startDemo(items,open){
     demos=items.map((item,index)=>({...item,index}));
     openDemo=open;
     if(mode==="live")return;
-    sectors=[...new Set(demos.map(item=>item.category))];
-    activate(false);refresh();
+    if(awaitingConnect){showLoading();return;}
+    activateDemo();
   }
   function unavailable(){
     results.replaceChildren(node("p","archive-error","공개 연구 조회에 실패했습니다. 다시 시도해 주세요."));$("archiveCount").textContent="RESEARCH / UNAVAILABLE";pager.hidden=true;results.setAttribute("aria-busy","false");
@@ -255,7 +274,13 @@
   }
   async function connect(db){
     client=db;const version=++connectVersion;requestVersion++;
-    if(!db){if(mode==="live"){sectors=[];groups=[];controls();unavailable();}else $("archiveDisclosure").textContent="DEMO / 공개 연구 연결 확인에 실패했습니다. 아래 내용은 시연 자료입니다.";return;}
+    const configured=Boolean(window.SFC_CMS?.configured?.());
+    awaitingConnect=false;
+    if(!db){
+      if(mode==="live"||configured){sectors=[];groups=[];controls();$("archiveMode").textContent="연결 확인 필요";$("archiveDisclosure").textContent="";unavailable();}
+      else $("archiveDisclosure").textContent="DEMO / 공개 연구 연결 확인에 실패했습니다. 아래 내용은 시연 자료입니다.";
+      return;
+    }
     const now=new Date().toISOString(),active=()=>version===connectVersion;
     try{
       const probe=await db.from("cms_posts").select("id",{count:"exact"})
@@ -264,7 +289,12 @@
       if(!active())return;
       if(probe.error)throw probe.error;
       catalogCount=Number.isFinite(probe.count)?probe.count:null;
-      if(!(probe.data?.length||probe.count>0)){pendingLiveState=null;if(mode==="live"){sectors=[];groups=[];sectorsComplete=true;state.page=1;activate(true);refresh();}return;}
+      if(!(probe.data?.length||probe.count>0)){
+        pendingLiveState=null;
+        if(mode==="live"){sectors=[];groups=[];sectorsComplete=true;state.page=1;activate(true);refresh();}
+        else if(demos.length){activateDemo();}
+        return;
+      }
       const values=[];const batch=400,cap=10000;let scanned=0;
       for(let from=0;from<cap;from+=batch){
         const response=await db.from("cms_posts").select("id,research_sector")
@@ -282,8 +312,13 @@
       refresh();
     }catch(error){
       if(!active())return;
-      if(mode==="live"){results.replaceChildren(node("p","archive-error","공개 연구 조회에 실패했습니다. 다시 시도해 주세요."));$("archiveCount").textContent="RESEARCH / UNAVAILABLE";pager.hidden=true;results.setAttribute("aria-busy","false");const retry=node("button","","다시 시도");retry.type="button";retry.addEventListener("click",()=>connect(db));results.append(retry);}
-      else $("archiveDisclosure").textContent="DEMO / 공개 연구 연결 확인에 실패했습니다. 아래 내용은 시연 자료입니다.";
+      if(mode==="live"||configured){
+        $("archiveMode").textContent="조회 오류";
+        $("archiveDisclosure").textContent="";
+        results.replaceChildren(node("p","archive-error","공개 연구 조회에 실패했습니다. 다시 시도해 주세요."));
+        $("archiveCount").textContent="RESEARCH / UNAVAILABLE";pager.hidden=true;results.setAttribute("aria-busy","false");
+        const retry=node("button","","다시 시도");retry.type="button";retry.addEventListener("click",()=>connect(db));results.append(retry);
+      }else $("archiveDisclosure").textContent="DEMO / 공개 연구 연결 확인에 실패했습니다. 아래 내용은 시연 자료입니다.";
     }
   }
   window.SFC_PLATFORM=Object.freeze({startDemo,connect,refresh,get mode(){return mode;},get state(){return {...state};}});
