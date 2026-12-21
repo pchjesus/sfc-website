@@ -5,8 +5,8 @@
 이 항목은 아래의 과거 승인 대기/미등록 상태보다 우선한다. 사용자가 A안 전체 논리 백업, #76 최종 검증 및 조건부 병합·배포, 백업 및 선행 조건 충족 후 D4 운영 SQL·역할 이전·실 JWT 검증·필요시 원복·시험 자료 정리, 최종 기준선/로드맵 최신화를 명시적으로 승인했다. 동일 범위 재승인 요구 금지. 백업 미확보 상태에서 운영 SQL 실행 금지. 다른 AI는 최신 main/PR/Actions 및 실제 운영 상태를 확인하여 진행한다.
 
 ### 현재 상태와 증거
-- 기능 기준 main `17675a793cbf86143ef222d53b60bfffdaa45d18`; #72 운영 RPC strict 8/8 완료, #72/#73 병합. RPC 재설치 금지.
-- [#76](https://github.com/pchjesus/sfc-website/pull/76) HEAD `960f797ca818abc221a5884d06bb19ca185946c5`: Draft, 미병합. [필수 CI](https://github.com/pchjesus/sfc-website/actions/runs/50814512228), [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50814512838) SUCCESS. 수정된 Docker 검증기는 CI에 포함되지 않으므로 해당 HEAD에서 최종 실행 필요.
+- 이전 기능 기준 main `17675a793cbf86143ef222d53b60bfffdaa45d18`; 최신 확인 main `5c840a9ad466247a780f674f3bb9fd4a15e214db` (#76 병합, 14:27 UTC). #72 운영 RPC strict 8/8 완료, #72/#73 병합. RPC 재설치 금지.
+- [#76](https://github.com/pchjesus/sfc-website/pull/76) HEAD `960f797ca818abc221a5884d06bb19ca185946c5`: MERGED (2026-12-21 14:27 UTC). [필수 CI](https://github.com/pchjesus/sfc-website/actions/runs/50814512228), [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50814512838) SUCCESS. 수정된 Docker 검증기는 CI에 포함되지 않음. 실제 실행 결과는 아직 독립 확인하지 못했으므로 Codex 결과를 확보하고, 없다면 해당 HEAD에서 실행. [병합 후 CI](https://github.com/pchjesus/sfc-website/actions/runs/50822204459)는 조회 시 진행 중, Pages 미확인.
 - 기존 main 격리 SQL 14/14, Auth/JWT/REST 8/8, 합성 pg_dump/restore 및 created_at 보존 리허설 PASS 보고. PostgREST 12.2.3의 404/42P01 대 PGRST205는 PARTIAL 유지. 실제 D4 운영 JWT 및 전체 운영 백업 NOT RUN.
 - 읽기 전용 운영 확인: Supabase ACTIVE_HEALTHY, PG17.12, Auth/인증/관리자 각 2명, 게시물 1건, Storage 파일 1건, 기존 관리자 판정 정책 22개, private 함수 2개, D4 테이블·guard 미생성, 현재 DB 12,646,067 bytes. 수정 이력 17건 및 첫 운영진 Studio 로그인/용량 조회는 이전 사용자/작업 보고 기준. 최신 Pages 실응답, Dashboard 설정과 전체 ACL 대조는 실행 직전 확인.
 - Studio JSON 다운로드는 사용자 완료 보고. PDF 실파일 보관 및 신규 전용 Secret 등록은 사용자 완료 보고 전까지 PENDING. 이전 시험용 Secret 폐기 완료 보고. DB 비밀번호 미확보, 기존 값 재조회 불가, 재설정 보류.
@@ -18,7 +18,7 @@
 - 신규 Secret은 실제 HTTP 시험과 계정·세션·자료 정리 완료 후 폐기. 비밀 값, 계정 식별자, 백업 원본은 공개 저장소 금지.
 
 ### 단일 작업 패키지와 완료 조건
-1. #76 최종 HEAD 및 main 차이 확인, `./scripts/verify-d4-developer-role-local-docker.sh` 실행. 통과 후 Draft 해제·병합·CI/Pages 확인. 기존 검증 재사용.
+1. #76은 이미 병합되었으므로 중복 병합 금지. 최종 HEAD의 `./scripts/verify-d4-developer-role-local-docker.sh` 실행 증거 확인(없으면 실행), 병합 후 CI/Pages 확인. 기존 검증 재사용.
 2. A안 실제 전체 논리 백업: 스키마·데이터·필요한 역할/권한·Auth/Storage 메타데이터 범위 및 제한 확인, 실제 복구 가능성 격리 검증. Studio JSON·PDF 실파일 별도 보존. 기존 관리자 전체 행/created_at, 두 private 함수 정의·소유자·ACL, 정책·기본 ACL·#72 RPC 기준선 및 restore-private.sql 확보. 원본/manifest는 보호된 저장소에 보관. 운영 SQL 전 백업 필수.
 3. Dashboard 가입 차단/private schema 비노출/복구 수단 및 계정 기준선 확인, 운영 쓰기 중지. 임시 시험 계정·자연 만료 JWT 준비를 가능한 병행. 승인된 최종 SQL 설치 및 ACL 점검 후 기존 소유자 원자적 개발자 역할 이전. 실제 두 계정 Studio 확인.
 4. 운영 JWT/RLS/RPC/정원(최대 3 운영진)/중복/회수/로그아웃/자연 만료/private schema 거부 및 기존 자료 보존 시험. 일반 RLS와 RPC 활성 세션 효과 구분. 심각한 실패시 검증된 원복. 실제 운영진을 시험 위해 제거하지 않음.
