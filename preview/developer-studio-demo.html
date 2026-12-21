@@ -1084,7 +1084,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <tr><th scope="row">파일 형식·용량 오류</th><td>원본을 JPG·PNG·WebP 또는 PDF로 다시 저장하고 각 파일을 20MiB 이하로 줄이세요.</td></tr>
 <tr><th scope="row">다른 곳에서 수정 (저장 충돌)</th><td>[서버 최신본 비교]로 차이를 확인하세요. 필요한 내용을 복사한 뒤 새로고침하고 최신본에 반영해 저장하세요.</td></tr>
 <tr><th scope="row">편집 중 복구본 삭제</th><td>필요한 내용을 저장하고 [＋ 새 글 작성]으로 이동한 뒤 복구본을 선택해 삭제하세요.</td></tr>
-<tr><th scope="row">DB 용량이 '미측정(—)'으로 표시됨</th><td>실측 SQL RPC가 아직 적용되지 않은 정상 상태입니다. 정확한 DB 사용량은 상단 [Supabase 공식 Usage ↗]에서 확인하세요.</td></tr>
+<tr><th scope="row">DB 용량이 '미측정(—)'으로 표시됨</th><td>일시적인 조회 오류이거나 RPC 권한 확인이 필요한 상태입니다. 정확한 DB 사용량은 상단 [Supabase 공식 Usage ↗]에서도 확인할 수 있습니다.</td></tr>
 <tr><th scope="row">홈페이지 갔다 오면 로그아웃됨</th><td>보안을 위해 [로그인 유지] 미체크 시 홈페이지로 이동하거나 탭을 닫으면 자동 로그아웃됩니다. 개인 기기에서만 [로그인 유지]를 체크하세요.</td></tr>
 </tbody></table>
 </section>
@@ -1094,7 +1094,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <dt>공지 · 홈페이지 · Activities</dt><dd>공지는 일정·대상·문의처를 확인하고 개인 연락처 노출을 피하세요. [홈페이지]와 [Activities] 탭에서는 소개 문구·연간 커리큘럼·공개 순서를 바로 수정하고 저장할 수 있습니다.</dd>
 <dt>People (운영진 소개 &amp; 사진 보호)</dt><dd>이름·직책·약력·사진의 공개 동의를 확인한 뒤 공개 여부와 표시 순서를 저장하세요. 업로드한 사진은 메타데이터(EXIF)가 제거되고 일반 우클릭·드래그 복사 방지 처리가 적용됩니다.</dd>
 <dt>Recruitment (모집 &amp; 빈 양식)</dt><dd>모집 상태·일정·지원 안내와 공통 빈 지원서(PDF/DOCX)를 관리합니다. 개인정보가 작성된 지원서는 절대 공개 Storage에 올리지 마세요.</dd>
-<dt>무료 플랜 용량 모니터 ([운영 · 용량 · 계정] 탭)</dt><dd>[용량 조회 · 새로고침 ↻]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 선택 RPC 적용 시 실측·미적용 시 미측정) 현황을 확인하세요. 70% 주의 · 80% 게시글 경고 배너 · 85% 백업/정리 계획 · 95% 긴급 점검은 SFC 내부 권고 기준입니다. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·외부 링크·백업을 확인한 뒤 담당자 판단으로 정리합니다.</dd>
+<dt>무료 플랜 용량 모니터 ([운영 · 용량 · 계정] 탭)</dt><dd>[용량 조회 · 새로고침 ↻]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 운영 DB RPC 실측 기준) 현황을 확인하세요. 70% 주의 · 80% 게시글 경고 배너 · 85% 백업/정리 계획 · 95% 긴급 점검은 SFC 내부 권고 기준입니다. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·외부 링크·백업을 확인한 뒤 담당자 판단으로 정리합니다.</dd>
 <dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. 단, PDF 직접 주소는 남을 수 있으므로 권한 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글·수정 이력의 참조 여부를 확인한 뒤 파일을 삭제하고 시크릿 창에서 확인하세요.</dd>
 <dt>최고관리자 교체 (최대 3명) &amp; 정기 백업</dt><dd>후임자 Auth 계정을 만든 뒤 [운영 · 용량 · 계정]에서 먼저 추가하고 로그인을 확인한 다음 전임자를 해제하세요(본인과 마지막 1명은 해제 불가). 학기 말마다 [데이터 백업(JSON) 내려받기]로 사본을 안전한 드라이브에 보관하세요.</dd>
 </dl>
@@ -3960,8 +3960,18 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     try{localStorage.setItem(testPrefix+"sfc-review-required:"+workId,"1");}
     catch{notify("이 기기에서 검수 파일 필요 여부를 기억할 수 없습니다. 검수 파일을 별도 보관하세요.",true);}
   }
+  function clearQueueRequirement(){
+    try{localStorage.removeItem(testPrefix+"sfc-review-required:"+workId);}
+    catch{}
+  }
   function freshReview(ri=null){
-    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:ri?.source.filename||"",sourceSha:""},revision:0};
+    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:ri?.source.filename||"",sourceSha:""},revision:0,exported:false};
+  }
+  function hasUnexportedReview(){
+    for(const state of reviews.values()){
+      if((state.record.ri||state.seal||state.touched)&&!state.exported)return true;
+    }
+    return false;
   }
   function capture(){
     return {raw:JSON.stringify(readPost()),image:$("postCoverFile").files[0],pdf:$("postPdfFile").files[0]};
@@ -3970,13 +3980,14 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
   }
   function reviewStatus(state){
-    const message=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 원고가 변경됐어요. 2·3단계를 다시 확인하고 [검수 확정]을 눌러 주세요.":"검수 미확정";
+    const message=state.seal?(state.exported?"현재 원고 검수 확정됨 (검수 파일 보관 완료)":"현재 원고 검수 확정됨 · 나중에 이 글을 수정하려면 [고급]에서 검수 파일을 내려받아 보관하세요."):state.stale?"이전 검수 만료 · 원고가 변경됐어요. 기존 체크는 유지됩니다. 변경 내용을 확인하고 [검수 확정]을 다시 눌러 주세요.":"검수 미확정";
     $("reviewState").textContent=message;
     $("sealFeedback").textContent=message;
     $("publishAfterReview").hidden=!state.seal||Boolean(current?.deleted_at);
   }
   function invalidate(state){
     state.seal=null;
+    state.exported=false;
     state.touched=true;
     state.revision++;
     if(reviewTicket)closePublication();
@@ -3984,10 +3995,6 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   function expire(state){
     state.stale=true;
-    state.record.rights=emptyRights();
-    for(const item of state.record.items){
-      item.decision="pending";item.at="";
-    }
     invalidate(state);
     state.touched=false;
   }
@@ -4018,7 +4025,18 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       rememberQueue();
       reviewLines(host,importer.parse(JSON.stringify(ri)),items);
     }
-    else if(needsBundle())host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+    else if(needsBundle()){
+      host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+      const reset=node("button","secondary","검수 파일 분실 · 수동 재검수로 전환");
+      reset.id="resetMissingBundle";reset.type="button";
+      reset.onclick=()=>{
+        if(!user||busy||!confirm("기존 비공개 검수 파일이 없나요? 확인을 누르면 이 기기의 검수 파일 요구를 해제하고, 3단계 공개 권리를 다시 확인해 검수 확정할 수 있습니다."))return;
+        clearQueueRequirement();
+        invalidate(state);
+        renderReview(state);
+      };
+      host.append(reset);
+    }
     else host.append(node("p","editor-hint","수동 원고 · 기존 검수 파일이 있는 경우 먼저 불러오세요."));
     reviewStatus(state);
   }
@@ -4133,7 +4151,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         state.record=bundle.record;state.stale=stale;
         invalidate(state);
         if(stale)expire(state);
-        else if(bundle.confirmed&&!reviewReason(state))state.seal=bundle.checksum;
+        else if(bundle.confirmed&&!reviewReason(state)){state.seal=bundle.checksum;state.exported=true;}
         renderReview(state);return;
       }
       if(action==="seal"){
@@ -4151,12 +4169,14 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       const bundle=await importer.makeBundle(structuredClone(state.record),id,draft,files,action==="seal"||Boolean(state.seal));
       if(!active())return;
       if(action==="seal"){
-        state.seal=bundle.checksum;state.stale=false;
+        state.seal=bundle.checksum;state.stale=false;state.exported=false;
         reviewStatus(state);return;
       }
       const url=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:"application/json"}));
       const link=node("a");link.href=url;link.download="private-review.json";link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
+      state.exported=true;
+      reviewStatus(state);
     }catch(e){if(active()){$("sealFeedback").textContent=e.message;notify(e.message,true);}}
   }
   $("publishAfterReview").onclick=()=>openPublication();
@@ -4324,7 +4344,10 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   $("closePreview").addEventListener("click",()=>{clearPreviewFile();$("previewPanel").hidden=true;$("postForm").hidden=false;});
   $("postForm").addEventListener("submit",event=>event.preventDefault());
   window.addEventListener("beforeunload",event=>{
-    if(dirty||hasPending()||componentEditor?.pending()){stash();event.preventDefault();event.returnValue="";}
+    if(dirty||hasPending()||componentEditor?.pending()||hasUnexportedReview()){
+      if(dirty||hasPending()||componentEditor?.pending())stash();
+      event.preventDefault();event.returnValue="";
+    }
   });
   window.SFC_STUDIO=Object.freeze({
     getClient:()=>client,getUser:()=>user,getRole:()=>role,notify,upload,showPane
