@@ -1,6 +1,6 @@
 # SFC — 현재 구현 및 검증 기준선
 
-**2026-12-21 승인된 D4 실행 기준:** [최신 인수인계](NEXT_CHAT_HANDOFF.md) 우선. 기능 main `17675a7`, #76 `960f797` Draft/CI·Preview SUCCESS, 변경된 Docker 검증기 최종 실행 대기. 실제 운영 Auth/verified/admin 각 2, 게시물 1, Storage 1, 관리자 정책 22, D4 객체 미설치, DB 12,646,067 bytes(읽기 조회). A안 전체 논리 백업 및 조건부 D4 전환 승인 완료; JSON 다운로드 사용자 완료, PDF/신규 Secret 확인 대기, DB 비밀번호 미확보·재설정 보류. 웹 Codex Secret 1개 제약으로 전체 덤프 실행 경로 확인 필요. 전체 백업·실제 JWT·운영 SQL/역할 이전 NOT RUN. #72 재설치 금지. 아래 과거 승인/상태 표기는 당시 기록.
+**2026-12-21 승인된 D4 실행 기준:** [최신 인수인계](NEXT_CHAT_HANDOFF.md) 우선. 최신 확인 main `5c840a9` (#76 병합), 이전 기준 `17675a7`. #76 `960f797` CI·Preview SUCCESS, 변경된 Docker 실행 증거 미확인, 병합 후 CI 진행 중/Pages 미확인. 실제 운영 Auth/verified/admin 각 2, 게시물 1, Storage 1, 관리자 정책 22, D4 객체 미설치, DB 12,646,067 bytes(읽기 조회). A안 전체 논리 백업 및 조건부 D4 전환 승인 완료; JSON 다운로드 사용자 완료, PDF/신규 Secret 확인 대기, DB 비밀번호 미확보·재설정 보류. 웹 Codex Secret 1개 제약으로 전체 덤프 실행 경로 확인 필요. 전체 백업·실제 JWT·운영 SQL/역할 이전 NOT RUN. #72 재설치 금지. 아래 과거 승인/상태 표기는 당시 기록.
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
