@@ -1,6 +1,6 @@
 # SFC website — Codex coding & QA guide
 
-D4 전환 전에는 전체 논리 백업과 격리 복구를 확인한다. 승인된 원복 절차와 후속 개발 범위는 [전환 현황](docs/CURRENT_BASELINE.md#d4-status)을 따른다.
+D4 운영 전환 및 사용자 수용 완료(2026-12-21). [최종 기준](docs/CURRENT_BASELINE.md#d4-status) 우선. 소유자 승인으로 전체 논리 백업·격리 복원·신규 Secret·임시 JWT 재시험은 면제되었다. 재설치하거나 과거 게이트를 재요구하지 않는다. 실제 규모·위험에 비례하는 최소 검증, 기존 증거 재사용, 핵심 문서만 갱신. [후속 개발](docs/V3_ROADMAP.md#next-scope)은 실운영 콘텐츠와 피드백 중심. 아래 기록은 당시 이력이다.
 
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](docs/RPC_PRODUCTION_VALIDATION_2026-12-21.md).
 
