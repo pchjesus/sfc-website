@@ -92,5 +92,39 @@ with sync_playwright() as p:
         assert not errors, (width, errors)
         print(f"PASS NAV: links, bilingual navigation, mobile drawer, viewport {width}px")
         context.close()
+
+    # Verify 연구 기록 / ARCHIVE tab naming, #archive alias, and zero DEMO flash while loading live research
+    context = browser.new_context(viewport={"width":1440,"height":900}, reduced_motion="reduce")
+    context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+    context.add_init_script(path=str(ROOT/"tests/fixtures/supabase-mock.js"))
+    context.add_init_script("""
+      window.mock.mode='anonymous';
+      window.mock.readDelay=350;
+      window.mock.rows=[{
+        id:'11111111-1111-4111-8111-111111111111',
+        kind:'research',status:'published',deleted_at:null,scheduled_at:null,
+        published_at:'2026-12-20T00:00:00Z',
+        title:'합성 공개 연구 — 로딩 테스트',excerpt:'합성 요약',body:'# 개요\\n합성 본문',
+        research_sector:'금융',research_company:'가상기업',research_author:'SFC 테스트'
+      }];
+    """)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(base + "/#archive")
+    expect(page.locator("#research")).to_be_visible()
+    expect(page.locator("#research h1")).to_have_text("Archive.")
+    expect(page.locator('#navLinks [data-page="research"] .nav-label')).to_have_text("연구 기록")
+    expect(page.locator('#navLinks [data-page="research"] .nav-english')).to_have_text("ARCHIVE")
+    assert page.title() == "Archive | Sangmyung Financial Club", page.title()
+    # During delayed Supabase load, temporary DEMO content must never flash
+    loading_text = page.locator("#researchWorkbench").inner_text()
+    assert "불러오는 중" in loading_text and "예시 자료" not in loading_text and "DEMO /" not in loading_text and "SAMPLE" not in loading_text, loading_text
+    expect(page.locator("#archiveMode")).to_have_text("OFFICIAL / PUBLISHED")
+    expect(page.locator("#archiveResults")).to_contain_text("합성 공개 연구 — 로딩 테스트")
+    assert not errors, errors
+    print("PASS ARCHIVE: 연구 기록/ARCHIVE label, #archive alias, and zero DEMO flash on load")
+    context.close()
+
     browser.close()
 server.shutdown()
