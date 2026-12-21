@@ -7,7 +7,7 @@
 - **저장소:** `pchjesus/sfc-website` (GitHub Pages + Supabase, Cloudflare 이전 계획 없음)
 - **운영 홈페이지:** https://pchjesus.github.io/sfc-website/
 - **운영 Studio:** https://pchjesus.github.io/sfc-website/admin.html
-- **확인된 운영 배포:** **v3.0.5** · main `05c494f` · [CI](https://github.com/pchjesus/sfc-website/actions/runs/50833540650) / [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50833537472) 성공. v3.0.6은 아래 후속 패치의 병합·배포 확인 전까지 후보로 구분한다.
+- **확인된 운영 배포:** **v3.0.6** · 기능 기준 main `d50bad8` (#83) · [PR CI](https://github.com/pchjesus/sfc-website/actions/runs/50835399096) / [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50835398777) / [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50837733809) 성공.
 - **권한 구조:** 개발자 1명(`public.cms_developers`) + 운영 관리자 1명(`public.cms_admins`, 최대 3명 정원) · 교집합 0 · 공개 가입 차단
 
 ## 2. 완료된 주요 마일스톤
@@ -20,10 +20,11 @@
 | **D4 역할 분리 활성화** | `sql/sfc-developer-access.sql` 운영 적용 및 소유자 개발자 이전, 실제 2계정(소유자·운영진) Studio 정상 확인 *(과잉 `pg_dump`/임시 JWT 재시험은 소유자 결정으로 면제 — 테스트 PASS로 표기하지 않음)* | 완료 (`#73`, `#76`, `#80`) |
 | **v3.0.4 라벨 통일·안정화** | 공개 `Research` → `연구 기록(ARCHIVE)` 및 `#archive` 별칭, 초기 DEMO 번쩍임 제거, `소식(Updates)`·Studio `연구 기록` 통일, `research-rich.js` 캐시 버스터(`3.5-rp4h4`) 및 `plainText?.()` 방어 호출 | 완료 (`#74`, `#75`, `#79`) |
 | **v3.0.5** | 검수 체크 유지, 새로고침 경고, 분실 검수 파일 수동 재검수, AGENTS.md 압축 및 STATUS 단일화 | 완료 (`#81`, `#82`) |
+| **v3.0.6** | 검수 이탈 경고·권리 재확인·파일 안내, 매일 읽기 전용 공개 상태 점검 | 병합·Pages 배포 완료 (`#83`) |
 
 ## 3. 다음 우선순위 (실운영 중심)
 
-1. **실사용 버그 수정 & 피드백 반영:** v3.0.6 후보: 로그아웃·홈페이지 이동 경고, PDF/저자 변경 시 관련 권리 재확인, 다운로드 안내 보완. 기존 `Live public guard`를 매일 09:23 KST(00:23 UTC) 실행하도록 변경; 읽기 전용이며 중지 방지는 보장되지 않는다. 공개 저장소 60일 무활동 시 예약 워크플로 비활성화 가능; 장기 휴지기에는 Actions 실행 이력 확인. 병합 후 수동 점검 1회. 이후 학회장·운영진 실사용 피드백 우선 처리
+1. **실사용 버그 수정 & 피드백 반영:** 학회장·운영진 실사용 피드백 우선 처리. `Live public guard`는 매일 09:23 KST(00:23 UTC) 실행하도록 설정 및 활성 상태 확인. [기존 12/21 실행](https://github.com/pchjesus/sfc-website/actions/runs/50738562751) 성공; 새 주기 첫 실행 및 수동 실행은 미확인. 읽기 전용이며 중지 방지는 보장되지 않는다. 공개 저장소 60일 무활동 시 예약 워크플로 비활성화 가능; 장기 휴지기에는 Actions 실행 이력 확인.
 2. **실제 학회 콘텐츠 반영 (자료 및 공개 승인 후):**
    - `People`: 실제 운영진 소개·약력 (사진 공개 시 `sql/sfc-people-photo-candidate.sql` 별도 적용)
    - `Activities`: 실제 연간 커리큘럼
