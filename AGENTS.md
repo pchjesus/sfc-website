@@ -1,5 +1,7 @@
 # SFC website — Codex coding & QA guide
 
+**2026-12-21 작업자 우선 지침:** [최신 D4 인수인계](docs/NEXT_CHAT_HANDOFF.md)에서 승인 범위·현재 증거·웹 Codex Secret 1개 제약·A안 전체 백업 선행 조건을 확인한다. 승인된 #76 검증/병합·D4 전환/원복/시험 정리 및 문서 갱신은 재승인 요구하지 않되 실제 백업 및 선행 조건 충족 전 운영 SQL 금지. 비밀 값/원본 백업 공개 금지. Boyacto 신규 제안은 사용자 전달 대기, 자체 온라인 지원 기능 보류, 네이버 폼 URL 제공 후 링크 연결. 과거 기록과 충돌하면 최신 인수인계와 live 증거를 우선한다.
+
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](docs/RPC_PRODUCTION_VALIDATION_2026-12-21.md).
 
 **2026-12-21 v3.0.2 통합 검증 기준:** #69 문서 PR은 main `379ee5b`에 병합됐다. #70 안정화 후보 `c69494b`의 [필수 CI 17종](https://github.com/pchjesus/sfc-website/actions/runs/50661992970) 및 [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50661993051)는 SUCCESS. 수동 용량 조회, 완전/부분/오류 구분, 수정 이력 포함 참조 보호와 읽기 전용 정리 권고를 구현했다. 통합 후보는 별도 CI 및 Pages 배포 확인으로 운영 여부를 판정한다. 운영 RPC 설치 및 실 JWT 6가지 시험은 NOT RUN이며 별도 승인 필요; MFA·RP-5C·백업/복원 잔여 및 v3.1~3.4/PERF2/3 계획 유지. 자동 삭제 없음.
