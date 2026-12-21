@@ -6,7 +6,7 @@
 - Boyacto는 사용자의 새 개선안이 도착할 때까지 보류한다. 기존 자문 재검토는 종료했다.
 - 모집은 네이버 폼을 사용한다. 주소 확정 후 Recruitment에 연결한다. 자체 온라인 지원 시스템은 현재 개발하지 않으며 서비스 운영 후 필요성이 확인될 때 검토한다.
 - 운영진·교육과정·모집 실데이터는 사용자 전달과 공개 승인을 모두 받은 뒤 반영한다.
-- GitHub Pages + Supabase를 유지하며 Cloudflare 이전 계획은 없다. MFA 신규 적용, 정기 백업, 계정 복구 체계는 후속 운영 과제다. D4 일회성 전체 백업은 [전환 선행 조건](CURRENT_BASELINE.md#d4-status)으로 유지한다.
+- GitHub Pages + Supabase를 유지하며 Cloudflare 이전 계획은 없다. MFA 신규 적용, 정기 백업, 계정 복구 체계는 후속 운영 과제다. D4는 [운영 활성화 및 실사용 수용 완료](CURRENT_BASELINE.md#d4-status). 소유자 승인으로 전체 논리 백업·격리 복원·임시 JWT 재시험 게이트를 면제했다. 기존 검증을 재사용하며 실제 규모와 위험에 비례하여 검증한다. 별도 요청 없이는 해당 절차를 자동 추가하지 않는다. 실제 콘텐츠 및 운영 피드백 개선을 우선한다.
 - v3.1 Research Library → v3.2 Editorial Operations → v3.3 Society Identity → v3.4 Public Reach 순서를 유지한다. RI, PERF0~4, H0~H4는 병행한다.
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.

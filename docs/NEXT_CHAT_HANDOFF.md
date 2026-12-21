@@ -1,6 +1,6 @@
 # SFC — 다음 채팅 인수인계 (2026-12-21)
 
-[D4 현황](CURRENT_BASELINE.md#d4-status)에서 재개한다. 먼저 보호된 환경에서 전체 백업과 격리 복원을 확인한다. 이후 새 시험용 키와 점검 시간을 준비한다. [후속 범위](V3_ROADMAP.md#next-scope)를 우선한다.
+**D4 종결 완료 (2026-12-21):** [최종 운영 기준](CURRENT_BASELINE.md#d4-status). SQL 설치·역할 이전 및 실제 두 계정 Studio 수용 완료. 소유자 승인으로 전체 논리 덤프/격리 복원, 전용 Secret, 임시 JWT 재시험 면제. 재실행·추가 게이트 금지. #78 닫음, #79 별도 UI 작업 유지. 이제 [후속 범위](V3_ROADMAP.md#next-scope)에 따라 실제 운영진·교육·모집 정보(네이버 폼 링크)와 사용 피드백을 우선하며 Boyacto 신규 제안은 수신 대기. 아래 과거 인수인계 내용보다 이 문단 및 최신 기준선이 우선한다.
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
