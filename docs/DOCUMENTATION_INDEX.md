@@ -1,6 +1,8 @@
-# SFC 문서 탐색 지도 — 2026-12-19
+# SFC 문서 탐색 지도
 
-[D4 운영 전환 현황](CURRENT_BASELINE.md#d4-status) · [설치 및 원복](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) · [모집·Boyacto 및 개발 우선순위](V3_ROADMAP.md#next-scope)
+> **최신 현황 단일 원본(SSOT):** [`docs/STATUS.md`](STATUS.md)를 먼저 확인하세요. 아래는 상세·이력 문서 안내입니다.
+
+[현재 운영 상태(STATUS)](STATUS.md) · [D4 운영 활성화 기록](CURRENT_BASELINE.md#d4-status) · [설치 및 원복](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) · [개발 우선순위](V3_ROADMAP.md#next-scope)
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 

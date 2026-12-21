@@ -1,5 +1,7 @@
 # SFC Studio 운영진 사용 설명서 (v3.0 실전 가이드)
 
+> **최신 현황 단일 원본(SSOT):** [`docs/STATUS.md`](STATUS.md)를 확인하세요. (v3.0.4 기준 공개/Studio `Research` 명칭은 **`연구 기록`**으로 통일되었습니다.)
+
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
 
 **2026-12-21 v3.0.1 운영 기준:** #67 기본 임시 로그인은 Studio→홈페이지 이동 시 로그아웃, 로그인 유지 선택 시 유지. #68 계정 관리 → Storage & database 용량 권고 배포. 당시 운영본은 용량 권고만 제공했으며 이후 #70 계기판은 아래 사용법과 최신 기준을 따른다. MFA/회수·백업 실복원은 후속 검증. [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [최신 기준](CURRENT_BASELINE.md). 기능 기준 main `7dcf56d` CI/Pages SUCCESS. 아래 이전 날짜의 상태·계획·검증 증거는 당시 이력이며 현황은 이 항목이 우선한다.
