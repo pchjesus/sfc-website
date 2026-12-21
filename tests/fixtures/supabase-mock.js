@@ -25,8 +25,8 @@
      if(m.writeBarrier)await m.writeBarrier; // Tests explicitly release pending writes; no timing window.
      if(table==='cms_developers'||!['admin','developer'].includes(m.mode))return {data:null,error:{message:'mock permission denied'}};
      if(table==='cms_admins'){
-       if(q.op==='insert'){if(m.admins.length>=3||q.payload.email==='developer@example.invalid'||m.admins.some(a=>a.email===q.payload.email))return {data:null,error:{message:'mock membership constraint'}};const saved={user_id:'mock-admin-'+m.calls.length,email:q.payload.email,created_at:new Date().toISOString()};m.admins.push(saved);return {data:clone(saved),error:null};}
-       if(q.op==='delete'){const item=m.admins.find(a=>q.filters.every(([k,v])=>a[k]===v));if(!item||m.admins.length<=1||(m.mode==='admin'&&item.user_id==='test-user'))return {data:null,error:{message:'mock membership constraint'}};m.admins=m.admins.filter(a=>a!==item);return {data:null,error:null};}
+       if(q.op==='insert'){if(m.memberError)return {data:null,error:{message:m.memberError}};if(m.admins.length>=3||q.payload.email==='developer@example.invalid'||m.admins.some(a=>a.email===q.payload.email))return {data:null,error:{message:'mock membership constraint'}};const saved={user_id:'mock-admin-'+m.calls.length,email:q.payload.email,created_at:new Date().toISOString()};m.admins.push(saved);return {data:clone(saved),error:null};}
+       if(q.op==='delete'){if(m.memberNoRow)return {data:null,error:null};const item=m.admins.find(a=>q.filters.every(([k,v])=>a[k]===v));if(!item||m.admins.length<=1||(m.mode==='admin'&&item.user_id==='test-user'))return {data:null,error:{message:'mock membership constraint'}};m.admins=m.admins.filter(a=>a!==item);return {data:q.one&&q.columns==='user_id'?{user_id:item.user_id}:null,error:null};}
        return {data:null,error:{message:'mock permission denied'}};
      } // functions are omitted by JSON
      if(m.delay)await new Promise(r=>setTimeout(r,m.delay));

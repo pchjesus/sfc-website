@@ -1,5 +1,7 @@
 # SFC 문서 탐색 지도 — 2026-12-19
 
+**2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
+
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
 
 **2026-12-20 운영 기준 — v3.0.2/v3.0.3 라이브 (`main` `34595d0`) 및 운영 RPC 적용 준비:** [출시·패치 기록](V3_LAUNCH_RECORD_2026-12-20.md) · [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) · [현재 기준](CURRENT_BASELINE.md) 우선. PR #69(`379ee5b`)·#70(`7726a9f`, v3.0.2 용량 모니터)·#71(`34595d0`, v3.0.3 Studio 가이드·운영 탭 UI) 모두 `main` 병합·CI·Pages SUCCESS. `sql/sfc-usage-rpc-candidate.sql`은 격리 PG 17.12 + 로컬 GoTrue/PostgREST 서명 JWT 6사례 검증 PASS이나 **운영 DB 미적용·실운영 JWT 6사례 `NOT RUN`**(별도 승인 필요). RP-5C 비관리자 JWT/권한회수/복원·MFA·v3.1~3.4/PERF2·3/H0~H4 계획 유지.
@@ -38,7 +40,7 @@
 | 분야 | 문서 |
 |---|---|
 | 연구/Importer | [파이프라인](RESEARCH_PIPELINE_NEXT_STEPS.md), [RI](RESEARCH_IMPORTER_ROADMAP.md), [RH 실행](RESEARCH_HARNESS_EXECUTION_ROADMAP.md), [RH 세부 설계](RESEARCH_HARNESS_V3_PLAN.md), [RH QA](RESEARCH_HARNESS_QA.md) |
-| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [용량 관리](STUDIO_CAPACITY_MONITORING.md), [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md), [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md), [B+ QA](RH_C_BPLUS_QA.md) |
+| Studio | [UX](STUDIO_UX_ROADMAP.md), [운영 안내](STUDIO_OPERATOR_GUIDE.md), [용량 관리](STUDIO_CAPACITY_MONITORING.md), [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md), [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md), [D4 적용·원복](D4_DEVELOPER_ACTIVATION_RUNBOOK.md), [B+ QA](RH_C_BPLUS_QA.md) |
 | 운영 보안 | [계정 생명주기](ADMIN_ACCOUNT_LIFECYCLE.md), [개발자 접근](DEVELOPER_ACCESS_AND_STUDIO_GUIDE.md), [D0~4 QA](DEVELOPER_D0_D4_QA.md), [R4 운영 설계](R4_OPERATIONS_DESIGN.md), [독립 감사](V3_FULL_AUDIT.md) |
 | 인수인계/성능 | [H0~4](OWNERSHIP_AND_HANDOVER_ROADMAP.md), [PERF0~4](PERFORMANCE_AND_EFFICIENCY_ROADMAP.md) |
 | 공개 UI | [NAV](NAV_DISCOVERY_ROADMAP.md), [People 사진](PEOPLE_PHOTO_PROTECTION_RELEASE.md) |
