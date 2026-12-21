@@ -19,7 +19,7 @@
 <script defer src="js/research-rich.js?v=3.5-rp4h4"></script>
 <script defer src="js/research-editor.js?v=3.5-rp4h4"></script>
 <script defer src="js/research-importer.js?v=studio-guide-1"></script>
-<script defer src="js/cms-admin.js?v=3.0.4-archive"></script>
+<script defer src="js/cms-admin.js?v=3.0.5-review"></script>
 <script defer src="js/cms-backup.js?v=1"></script>
 <script defer src="js/cms-usage.js?v=3.0.2-usage"></script>
 <script defer src="js/cms-studio.js?v=3.0.3-d4"></script>
@@ -77,7 +77,7 @@
 <tr><th scope="row">파일 형식·용량 오류</th><td>원본을 JPG·PNG·WebP 또는 PDF로 다시 저장하고 각 파일을 20MiB 이하로 줄이세요.</td></tr>
 <tr><th scope="row">다른 곳에서 수정 (저장 충돌)</th><td>[서버 최신본 비교]로 차이를 확인하세요. 필요한 내용을 복사한 뒤 새로고침하고 최신본에 반영해 저장하세요.</td></tr>
 <tr><th scope="row">편집 중 복구본 삭제</th><td>필요한 내용을 저장하고 [＋ 새 글 작성]으로 이동한 뒤 복구본을 선택해 삭제하세요.</td></tr>
-<tr><th scope="row">DB 용량이 '미측정(—)'으로 표시됨</th><td>실측 SQL RPC가 아직 적용되지 않은 정상 상태입니다. 정확한 DB 사용량은 상단 [Supabase 공식 Usage ↗]에서 확인하세요.</td></tr>
+<tr><th scope="row">DB 용량이 '미측정(—)'으로 표시됨</th><td>일시적인 조회 오류이거나 RPC 권한 확인이 필요한 상태입니다. 정확한 DB 사용량은 상단 [Supabase 공식 Usage ↗]에서도 확인할 수 있습니다.</td></tr>
 <tr><th scope="row">홈페이지 갔다 오면 로그아웃됨</th><td>보안을 위해 [로그인 유지] 미체크 시 홈페이지로 이동하거나 탭을 닫으면 자동 로그아웃됩니다. 개인 기기에서만 [로그인 유지]를 체크하세요.</td></tr>
 </tbody></table>
 </section>
@@ -87,7 +87,7 @@
 <dt>공지 · 홈페이지 · Activities</dt><dd>공지는 일정·대상·문의처를 확인하고 개인 연락처 노출을 피하세요. [홈페이지]와 [Activities] 탭에서는 소개 문구·연간 커리큘럼·공개 순서를 바로 수정하고 저장할 수 있습니다.</dd>
 <dt>People (운영진 소개 &amp; 사진 보호)</dt><dd>이름·직책·약력·사진의 공개 동의를 확인한 뒤 공개 여부와 표시 순서를 저장하세요. 업로드한 사진은 메타데이터(EXIF)가 제거되고 일반 우클릭·드래그 복사 방지 처리가 적용됩니다.</dd>
 <dt>Recruitment (모집 &amp; 빈 양식)</dt><dd>모집 상태·일정·지원 안내와 공통 빈 지원서(PDF/DOCX)를 관리합니다. 개인정보가 작성된 지원서는 절대 공개 Storage에 올리지 마세요.</dd>
-<dt>무료 플랜 용량 모니터 ([운영 · 용량 · 계정] 탭)</dt><dd>[용량 조회 · 새로고침 ↻]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 선택 RPC 적용 시 실측·미적용 시 미측정) 현황을 확인하세요. 70% 주의 · 80% 게시글 경고 배너 · 85% 백업/정리 계획 · 95% 긴급 점검은 SFC 내부 권고 기준입니다. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·외부 링크·백업을 확인한 뒤 담당자 판단으로 정리합니다.</dd>
+<dt>무료 플랜 용량 모니터 ([운영 · 용량 · 계정] 탭)</dt><dd>[용량 조회 · 새로고침 ↻]을 눌러 Storage(1 GB, 현재 객체 스냅샷)와 DB(500 MB, 운영 DB RPC 실측 기준) 현황을 확인하세요. 70% 주의 · 80% 게시글 경고 배너 · 85% 백업/정리 계획 · 95% 긴급 점검은 SFC 내부 권고 기준입니다. 자동 삭제는 없으며, 공식 공개 연구의 웹 본문은 기본 보존하고 휴지통 30일 이상 방치 글·수정 이력·외부 링크·백업을 확인한 뒤 담당자 판단으로 정리합니다.</dd>
 <dt>글과 PDF 긴급 철회</dt><dd>글을 열고 [게시 취소] 또는 [휴지통으로]를 누르세요. 단, PDF 직접 주소는 남을 수 있으므로 권한 있는 담당자가 Supabase Storage의 sfc-media에서 다른 글·수정 이력의 참조 여부를 확인한 뒤 파일을 삭제하고 시크릿 창에서 확인하세요.</dd>
 <dt>최고관리자 교체 (최대 3명) &amp; 정기 백업</dt><dd>후임자 Auth 계정을 만든 뒤 [운영 · 용량 · 계정]에서 먼저 추가하고 로그인을 확인한 다음 전임자를 해제하세요(본인과 마지막 1명은 해제 불가). 학기 말마다 [데이터 백업(JSON) 내려받기]로 사본을 안전한 드라이브에 보관하세요.</dd>
 </dl>

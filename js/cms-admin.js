@@ -858,8 +858,18 @@
     try{localStorage.setItem(testPrefix+"sfc-review-required:"+workId,"1");}
     catch{notify("이 기기에서 검수 파일 필요 여부를 기억할 수 없습니다. 검수 파일을 별도 보관하세요.",true);}
   }
+  function clearQueueRequirement(){
+    try{localStorage.removeItem(testPrefix+"sfc-review-required:"+workId);}
+    catch{}
+  }
   function freshReview(ri=null){
-    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:ri?.source.filename||"",sourceSha:""},revision:0};
+    return {record:{ri,items:importer.reviewItems(ri),rights:emptyRights(),edition:ri?.source.filename||"",sourceSha:""},revision:0,exported:false};
+  }
+  function hasUnexportedReview(){
+    for(const state of reviews.values()){
+      if((state.record.ri||state.seal||state.touched)&&!state.exported)return true;
+    }
+    return false;
   }
   function capture(){
     return {raw:JSON.stringify(readPost()),image:$("postCoverFile").files[0],pdf:$("postPdfFile").files[0]};
@@ -868,13 +878,14 @@
     return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
   }
   function reviewStatus(state){
-    const message=state.seal?"현재 원고 검수 확정됨":state.stale?"이전 검수 만료 · 원고가 변경됐어요. 2·3단계를 다시 확인하고 [검수 확정]을 눌러 주세요.":"검수 미확정";
+    const message=state.seal?(state.exported?"현재 원고 검수 확정됨 (검수 파일 보관 완료)":"현재 원고 검수 확정됨 · 나중에 이 글을 수정하려면 [고급]에서 검수 파일을 내려받아 보관하세요."):state.stale?"이전 검수 만료 · 원고가 변경됐어요. 기존 체크는 유지됩니다. 변경 내용을 확인하고 [검수 확정]을 다시 눌러 주세요.":"검수 미확정";
     $("reviewState").textContent=message;
     $("sealFeedback").textContent=message;
     $("publishAfterReview").hidden=!state.seal||Boolean(current?.deleted_at);
   }
   function invalidate(state){
     state.seal=null;
+    state.exported=false;
     state.touched=true;
     state.revision++;
     if(reviewTicket)closePublication();
@@ -882,10 +893,6 @@
   }
   function expire(state){
     state.stale=true;
-    state.record.rights=emptyRights();
-    for(const item of state.record.items){
-      item.decision="pending";item.at="";
-    }
     invalidate(state);
     state.touched=false;
   }
@@ -916,7 +923,18 @@
       rememberQueue();
       reviewLines(host,importer.parse(JSON.stringify(ri)),items);
     }
-    else if(needsBundle())host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+    else if(needsBundle()){
+      host.append(node("p","editor-hint","기존 검수 파일을 불러와야 발행할 수 있습니다."));
+      const reset=node("button","secondary","검수 파일 분실 · 수동 재검수로 전환");
+      reset.id="resetMissingBundle";reset.type="button";
+      reset.onclick=()=>{
+        if(!user||busy||!confirm("기존 비공개 검수 파일이 없나요? 확인을 누르면 이 기기의 검수 파일 요구를 해제하고, 3단계 공개 권리를 다시 확인해 검수 확정할 수 있습니다."))return;
+        clearQueueRequirement();
+        invalidate(state);
+        renderReview(state);
+      };
+      host.append(reset);
+    }
     else host.append(node("p","editor-hint","수동 원고 · 기존 검수 파일이 있는 경우 먼저 불러오세요."));
     reviewStatus(state);
   }
@@ -1031,7 +1049,7 @@
         state.record=bundle.record;state.stale=stale;
         invalidate(state);
         if(stale)expire(state);
-        else if(bundle.confirmed&&!reviewReason(state))state.seal=bundle.checksum;
+        else if(bundle.confirmed&&!reviewReason(state)){state.seal=bundle.checksum;state.exported=true;}
         renderReview(state);return;
       }
       if(action==="seal"){
@@ -1049,12 +1067,14 @@
       const bundle=await importer.makeBundle(structuredClone(state.record),id,draft,files,action==="seal"||Boolean(state.seal));
       if(!active())return;
       if(action==="seal"){
-        state.seal=bundle.checksum;state.stale=false;
+        state.seal=bundle.checksum;state.stale=false;state.exported=false;
         reviewStatus(state);return;
       }
       const url=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:"application/json"}));
       const link=node("a");link.href=url;link.download="private-review.json";link.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
+      state.exported=true;
+      reviewStatus(state);
     }catch(e){if(active()){$("sealFeedback").textContent=e.message;notify(e.message,true);}}
   }
   $("publishAfterReview").onclick=()=>openPublication();
@@ -1222,7 +1242,10 @@
   $("closePreview").addEventListener("click",()=>{clearPreviewFile();$("previewPanel").hidden=true;$("postForm").hidden=false;});
   $("postForm").addEventListener("submit",event=>event.preventDefault());
   window.addEventListener("beforeunload",event=>{
-    if(dirty||hasPending()||componentEditor?.pending()){stash();event.preventDefault();event.returnValue="";}
+    if(dirty||hasPending()||componentEditor?.pending()||hasUnexportedReview()){
+      if(dirty||hasPending()||componentEditor?.pending())stash();
+      event.preventDefault();event.returnValue="";
+    }
   });
   window.SFC_STUDIO=Object.freeze({
     getClient:()=>client,getUser:()=>user,getRole:()=>role,notify,upload,showPane
