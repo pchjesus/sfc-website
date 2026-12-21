@@ -1,5 +1,7 @@
 # SFC 홈페이지 v3.0 공식 출시 기록 (2026-12-20)
 
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
 - **출시 기준 커밋 (`main`):** `c45e3de6cd118ff245fc202d9dd7a21f19bf6ce1` (PR #58~#65 병합 완료)
 - **운영 홈페이지:** `https://pchjesus.github.io/sfc-website/`
 - **GitHub Pages 배포:** `pages-build-deployment` (#50643527018) **SUCCESS** (`HTTP/2 200`, `strict-transport-security: max-age=31556952`)
@@ -51,3 +53,18 @@
 - #68 공통 7탭/Reader 2px 스크롤 표시 및 ResizeObserver/rAF 갱신, 짧은 페이지 숨김. Studio 계정 관리 → Storage & database에 무료 DB 500 MB / Storage 1 GB 별도 한도, 분기/학기 점검·70/85/95% 내부 권고, 보존 우선·백업/참조 확인·공식 대시보드 링크 추가. 이전 #68 CI 실패는 숨김 진행선 computed transform 판정 오류; 최신 #67 기반 통합 및 테스트 수정 후 최종 후보 `d5c995f785283952ab40fd6f59943714b9c7fe97` [전체 CI](https://github.com/pchjesus/sfc-website/actions/runs/50654555713) / [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50654555702) SUCCESS. 병합 `7dcf56df48ca3857fbf4100cb65402bdb59c348e`과 후보 파일 diff 0, main 보호 유지, [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50655123530) SUCCESS; [병합 후 CI](https://github.com/pchjesus/sfc-website/actions/runs/50655125058) SUCCESS.
 - 실제 운영 DB/Auth/Storage/게시물 변경은 #68 및 이번 문서 정리에서 수행하지 않음. 직전 읽기 전용 관측: Auth 1/관리자 1/공개 연구 1/PDF 1, People/Activities 0, 사진 컬럼 미적용, CMS RLS 6/6. 용량 관측: DB 클러스터 약 27.87 MB, 프로젝트 파일 0.833853 MB; 공식 조직/기간 평균 아님. 새 조회 때만 현재 수치로 사용. Security Advisor 유출 비밀번호 보호 비활성화 경고 1건 보고, 플랜 지원 및 완화책 검토. 공개 가입 차단/익명 로그인 OFF는 기존 출시 보고 기준이며 이번 문서 작업에서 설정 자체 재조회하지 않음. 브랜치 보호 활성은 재확인, 규칙 세부는 이전 기록 기준.
 - RP-5A/C 잔여 보안과 복구는 완료 처리 금지. 실제 사용자 현장 smoke #67/#68 이후 신규 실행은 이번 docs 범위 밖; 기존 출시 당시 6/6과 구분. v3.0.2 계기판은 최소 권한·실 JWT 시험·별도 migration 승인 필요. PERF2/3, v3.1~3.4 유지. 공개된 첫 연구는 창립 전 선행 연구이며 다른 실자료/검수 JSON은 비공개.
+
+## 5. v3.0.2 / v3.0.3 배포 및 운영 RPC 적용 준비 기록 (2026-12-20, 당시 이력)
+
+- **PR #69 (`379ee5b`)**: 운영 기준선 문서 동기화 병합 완료.
+- **PR #70 (`7726a9f`, v3.0.2)**: Supabase 무료 플랜 Storage/DB 수동 용량 모니터·수정 이력 포함 참조 보호·읽기 전용 정리 권고 프런트엔드 배포 완료 ([CI #50664465197](https://github.com/pchjesus/sfc-website/actions/runs/50664465197), [Pages #50664463847](https://github.com/pchjesus/sfc-website/actions/runs/50664463847) SUCCESS).
+- **PR #71 (`34595d0`, v3.0.3)**: Studio 빠른 안내 3카드·기능 중심 사용 가이드(12개 오류표)·`운영 · 용량 · 계정` 탭 UI 개편 배포 완료 ([CI #50668253512](https://github.com/pchjesus/sfc-website/actions/runs/50668253512), [Pages #50668252086](https://github.com/pchjesus/sfc-website/actions/runs/50668252086) SUCCESS).
+- **운영 RPC 준비 상태 (`feat/v3.0.2-production-rpc-readiness`, Draft PR #72, 2026-12-21 독립 검수 보완):**
+  - P1-01~03 및 P2 보완 완료: `sql/sfc-usage-rpc-candidate.sql`에 `service_role` 명시적 ACL 회수 및 커밋 전 `aclexplode(proacl)` fail-closed 검사 추가(기존 `DEFAULT PRIVILEGES`·RLS·프런트엔드 4종 무변경), `scripts/verify-usage-rpc-jwt.mjs` 기본 strict/명시 `--partial` 종료 정책·동일 JWT 사전/사후 상태 전환 증거(`--record-pre-state`)·타임아웃·리다이렉트 차단·비밀정보 미출력 및 11종 단위 테스트(`tests/verify-usage-rpc-jwt-unit.mjs`) 추가, `scripts/verify-usage-rpc-local-docker.sh`(`postgres:17.12-alpine`, `127.0.0.1` 바인딩, 실행별 난수)에서 운영 `DEFAULT PRIVILEGES` 재현 포함 PG 17.12 10종 + 로컬 GoTrue/PostgREST strict 6사례 + 경계 3사례 + 롤백 캐시 복귀 PASS.
+  - 2026-12-21 ChatGPT 독립 읽기 전용 운영 기준선(PG 17.12, 클러스터 3개 DB 합계 `27,867,857 bytes`, 현재 DB `12,596,915 bytes`, `sfc-media` 1건 `833,853 bytes`, 기존 `auth_leaked_password_protection` WARN 1건, 관리자 1명) 및 15개 적용 전 최종 게이트를 [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)에 반영.
+  - **운영 DB SQL 적용 및 실운영 JWT 6사례 시험: `NOT RUN`** (ChatGPT 재검수 및 별도 사용자 승인 대기). v3.0.2 전체 운영 검증 완료로 표기하지 않으며, RP-5C 잔여 보안 시험·MFA·백업/격리 복원·v3.1~3.4/PERF2·3/H0~H4 로드맵 유지.
+
+
+## 6. 2026-12-21 운영 RPC 최종 활성화
+
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).

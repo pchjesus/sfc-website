@@ -153,7 +153,7 @@
       title:"이번 모집은 종료되었습니다.",
       desc:"모집은 마감되었지만 학회 활동과 공개된 연구 자료는 계속 확인할 수 있습니다.",
       tag:"NEXT STEP / STAY CONNECTED",
-      button:"EXPLORE RESEARCH"
+      button:"EXPLORE ARCHIVE"
     }
   };
   let supportButton=null;
