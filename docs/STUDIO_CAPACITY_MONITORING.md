@@ -1,5 +1,7 @@
 # SFC Studio — 용량 운영 권고 및 사용량 계기판 설계
 
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
 **2026-12-21 적용 상태:** #68 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e` 및 Pages SUCCESS. 공개 7탭/Reader 진행선과 Studio 용량 안내 배포 완료. 최종 후보 전체 CI/Preview SUCCESS. 당시 운영본의 계기판은 미구현이었고 운영 RPC는 미적용; 직전 읽기 전용 관측은 DB 클러스터 27.87 MB, 프로젝트 파일 0.833853 MB. 공식 청구기간/조직 사용량과 다르며 현재값 보장 아님. [출시 기록](V3_LAUNCH_RECORD_2026-12-20.md).
 
 ## 1. 현재 운영 권고
@@ -42,5 +44,5 @@
 [Supabase 세션 문서](https://supabase.com/docs/guides/auth/sessions)에 따라 로그아웃으로 세션 행이 삭제된 후에는 기존 미만료 JWT도 이 함수에서 거부한다. 행이 남는 시간 제한이나 로그아웃 요청 실패까지 즉시 차단한다고 보장하지 않는다. 기존 CMS 인증 정책은 유지한다.
 
 - **로컬 격리 검증 (`PASS`):** `scripts/verify-usage-rpc-local-docker.sh`(`postgres:17.12-alpine` + `supabase/gotrue:v2.164.0` + `postgrest/postgrest:v12.2.3`, `127.0.0.1` 전용 바인딩·실행별 난수 자격증명·자동 cleanup)에서 운영 `DEFAULT PRIVILEGES` 재현·`aclexplode` fail-closed 중단·`service_role` 회수·기존 ACL 불변 포함 SQL 10종(`A1~A9`, `A4b`)과 **strict 6사례(권한 회수·로그아웃 전후 동일 JWT `200 → 403/42501` 전환 증거 포함) + 경계 3사례 + 롤백 후 `404 PGRST202` 스키마 캐시 복귀**를 통과. `tests/usage-rpc-contract-unit.mjs` 및 `tests/verify-usage-rpc-jwt-unit.mjs`(strict/partial, 타임아웃, 리다이렉트 차단, 비밀정보 미출력 11종)를 `npm test`에 편입.
-- **실운영 적용 상태 (`NOT RUN`):** 프런트엔드(`v3.0.2` #70 `7726a9f`·`v3.0.3` #71 `34595d0`)는 배포·CI·Pages SUCCESS이나, **`sql/sfc-usage-rpc-candidate.sql`의 운영 Supabase 적용 및 실운영 JWT 6사례 시험은 `NOT RUN`**이다. 15개 적용 전 게이트·대화형 비밀 입력·단일 임시 계정 순차 원복·3자 교차검증·즉시 롤백 절차는 [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) 참조.
-- **잔여 승인 항목:** 운영 RPC 적용·실운영 JWT 6사례 시험, MFA·운영자 계정 복구, RP-5C 비관리자/격리 복원, 기존 `auth_leaked_password_protection` 경고 검토는 별도 사용자 승인 후 진행.
+- **실운영 적용 상태 (`PASS`):** #72 운영 RPC 설치 및 strict 8/8, 임시 계정 원복, 소유자 두 게이지 확인 완료. 공식 Dashboard 수치 비교 미확인. [완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md). 운영 SQL 재실행 금지.
+- **잔여 승인 항목:** MFA·운영자 계정 복구, RPC 외 CMS/Storage의 RP-5C 실권한·격리 복원, 기존 `auth_leaked_password_protection` 경고 검토는 별도 승인 후 진행.

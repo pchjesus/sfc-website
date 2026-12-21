@@ -1,6 +1,8 @@
 # SFC v3.0.2 — 운영 DB 용량 RPC 적용·롤백·실권한 검증 Runbook
 
-> **현재 상태 (2026-12-21 독립 검수 반영):** 프런트엔드(`v3.0.2` #70, `v3.0.3` #71, `main` `34595d0`)는 배포 완료. **`sql/sfc-usage-rpc-candidate.sql`은 운영 Supabase에 미적용(`NOT RUN`)**이며, 실제 운영 JWT 6가지 권한 시험도 `NOT RUN`이다. 이 문서는 **ChatGPT 독립 검수 통과 및 사용자 별도 승인 이후** 운영 SQL 적용·검증·롤백을 안전하게 실행하기 위한 최종 표준 절차다.
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
+> **현재 상태:** 운영 RPC 적용 및 strict 8/8 PASS, 계정 원복·소유자 Studio 확인 및 키 정리 완료. 아래는 향후 별도 승인된 재설치/검증/롤백용 절차이며 지금 다시 실행하지 않는다. [실제 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
 
 ---
 
@@ -169,7 +171,8 @@ read -rsp "Publishable API key: " SFC_RPC_APIKEY; echo
 read -rsp "Case 5 auth-issued UNEXPIRED JWT (before RPC install): " SFC_RPC_EXPIRED_JWT; echo
 export SFC_RPC_APIKEY SFC_RPC_EXPIRED_JWT SFC_RPC_EXPIRED_PROVENANCE="auth_issued"
 node scripts/verify-usage-rpc-jwt.mjs --record-pre-state expire --evidence-file "$EVIDENCE_FILE"
-# 동일 JWT의 자연 만료 확인 후에만 RPC 설치. 토큰 갱신/교체 금지.
+# 동일 E1 JWT의 자연 만료 확인 후에만 RPC 설치. E1 갱신/교체 금지.
+# 설치 직후 새 A1/A2/B1/N1 활성 JWT를 발급한다. 미리 발급하고 인계 대기하지 않는다.
 # 설치 직후, 새로운 미만료 시험 JWT를 안전하게 입력한다.
 read -rsp "Case 2 non-admin JWT: " SFC_RPC_NONADMIN_JWT; echo
 read -rsp "Case 3 temp-admin A session A1 JWT: " SFC_RPC_ADMIN_JWT; echo
@@ -233,7 +236,7 @@ rm -f "$EVIDENCE_FILE"
 
 1. **Studio RPC 반환 바이트 수:** `public.sfc_db_usage_bytes()` → UI `데이터베이스` 카드(`PostgreSQL 실측 (클러스터 합계)`).
 2. **운영 PostgreSQL 직접 SQL 집계:** `select sum(pg_database_size(oid))::bigint from pg_database;` (2.2절 #4).
-3. **Supabase 공식 Dashboard:** **Reports → Database**의 Database Size 및 **Organization → Billing / Usage**의 Database Size / Disk Size.
+3. **Supabase 공식 Dashboard (이번 완료 기록에서는 수치 미확인):** **Reports → Database**의 Database Size 및 **Organization → Billing / Usage**의 Database Size / Disk Size.
 
 > **해석 기준:** (1)과 (2)는 동일 `pg_database_size` 클러스터 스냅샷이므로 같은 시점 기준 매우 근접(수 KB~수 MB 이내)해야 한다. (3) 공식 Usage는 **조직 전체·청구기간 일일 평균**과 수집 지연이 반영되며, **Disk Size (Free 2 GB)**에는 WAL·시스템 로그가 포함되므로 (1)/(2)와 다르게 표시되는 것이 정상이다.
 

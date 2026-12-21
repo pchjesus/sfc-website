@@ -1,5 +1,7 @@
 # SFC — 다음 채팅 인수인계 (2026-12-21)
 
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
 **2026-12-21 v3.0.3 라이브 (`main` `34595d0`) · PR #72 운영 RPC 최종 안정화 (운영 미적용):** PR #69(`379ee5b`)·PR #70(`7726a9f`, v3.0.2 용량 모니터)·PR #71(`34595d0`, v3.0.3 Studio 빠른 안내·사용 가이드·`운영 · 용량 · 계정` 탭 UI) 병합 및 [CI #50668253512](https://github.com/pchjesus/sfc-website/actions/runs/50668253512)·[Pages #50668252086](https://github.com/pchjesus/sfc-website/actions/runs/50668252086) SUCCESS. PR #72(`feat/v3.0.2-production-rpc-readiness`)에서 ChatGPT 독립 검수 P1-01~03 및 P2 보완 완료(`service_role` 명시적 ACL 회수 + 커밋 전 `aclexplode` fail-closed 검사, `verify-usage-rpc-jwt.mjs` 기본 strict/명시 `--partial`·동일 JWT 사전/사후 상태 전환 증거·타임아웃·리다이렉트 차단·비밀정보 보호 및 11종 단위 테스트, `verify-usage-rpc-local-docker.sh` 운영 `DEFAULT PRIVILEGES` 재현 10종 + 로컬 GoTrue/PostgREST strict 6사례 PASS, [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md) 15개 적용 전 게이트·대화형 비밀 입력·원복 절차 보강). **운영 SQL 적용 및 실운영 JWT 6사례 시험은 `NOT RUN`**(ChatGPT 재검수 및 사용자 별도 승인 대기). MFA·RP-5C 잔여·백업/격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지.
 
 **2026-12-21 v3.0.2 통합 검증 기준:** #69 문서 PR은 main `379ee5b`에 병합됐다. #70 안정화 후보 `c69494b`의 [필수 CI 17종](https://github.com/pchjesus/sfc-website/actions/runs/50661992970) 및 [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50661993051)는 SUCCESS. 수동 용량 조회, 완전/부분/오류 구분, 수정 이력 포함 참조 보호와 읽기 전용 정리 권고를 구현했다. 통합 후보는 별도 CI 및 Pages 배포 확인으로 운영 여부를 판정한다. 운영 RPC 설치 및 실 JWT 6가지 시험은 NOT RUN이며 별도 승인 필요; MFA·RP-5C·백업/복원 잔여 및 v3.1~3.4/PERF2/3 계획 유지. 자동 삭제 없음.
@@ -20,7 +22,7 @@ SFC(Sangmyung Financial Club) 공식 홈페이지 운영·개발을 이어서 �
 
 ### 다음 작업 후보 (사용자 별도 승인)
 
-1. 운영 보안 및 v3.0.2 RPC 실적용: [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)에 따라 사전 점검 SQL → `sql/sfc-usage-rpc-candidate.sql` 적용 → `scripts/verify-usage-rpc-jwt.mjs` 실운영 6사례 JWT 검증(임시 테스트 계정 생성·원복 포함) → 3자 DB 크기 교차검증. 임시 관리자 A(정상/로그아웃), B(회수)를 분리하고 운영 계정은 변경하지 않는다. 운영 Auth 발급 만료 토큰의 사전 증거를 RPC 설치 전에 확보한다. 동일 창구에서 RP-5C 비관리자 JWT/권한회수 연계 검증. RPC 시험 및 임시 계정 원복 이후 별도 D4 검증·승인으로 기존 소유자 계정을 개발자 singleton으로 이전하고 운영 관리자 3석을 분리한다. 기존 마지막 관리자 보호를 우회하지 않도록 먼저 실제 운영진 1명의 인증·정상 업무 접근을 검증한다. GitHub/Supabase MFA 및 복구 수단·유출 비밀번호 보호 검토 우선.
+1. #72 운영 RPC 완료, 재설치 금지. 다음 우선 작업은 #73 D4 최신 main 통합 및 별도 검증. 첫 실제 운영진의 verified Auth 및 Studio 접근 확인 후 별도 승인으로 소유자 Auth를 유지한 developer singleton 역할 이전. MFA/복구, 유출 비밀번호 보호 및 기타 RP-5C는 별도 승인.
 2. 운영진/교육과정/모집 실데이터 등록(공개 동의). 사진 업로드 UI는 구현, `photo_url` 운영 migration 미적용. 사진 실제 등록·컬럼 적용 별도 승인; 일괄 NULL/DROP 롤백 금지. 자체 도메인 D0~D7 선택.
 3. v3.1 Library/PERF2·3: 실제 수요/측정 근거에 따라 검색·조회·초기화 개선, exact count/서버 페이지네이션 유지. v3.2 서버 검수 강제/감사/격리 복원, v3.3 실제 People 사진, v3.4 SEO/접근성/도메인. RI 0.4 직접 AI 분석은 별도 비용·보안 검토 이후.
 
