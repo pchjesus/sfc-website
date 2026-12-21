@@ -10,8 +10,9 @@
  *   --partial: Diagnostic mode allowing omitted tokens/evidence; still fails on
  *     any FAIL result and explicitly prints GATE=PARTIAL_NOT_ELIGIBLE.
  *   --record-pre-state <revoke|logout|expire>: Probes `public.sfc_db_usage_bytes()`
- *     with the supplied token BEFORE the state transition, requires HTTP 200 +
- *     positive bigint, and writes ONLY SHA-256 digests + metadata (never raw JWTs)
+ *     with the supplied token BEFORE the state transition; revoke/logout require RPC
+ *     HTTP 200 + positive bigint, expire requires Auth /user HTTP 200 (can be recorded
+ *     before RPC installation). Writes ONLY SHA-256 digests + metadata (never raw JWTs)
  *     to `--evidence-file` (chmod 0600).
  *
  * Security invariants:
@@ -195,12 +196,16 @@ const EXPECTED_HOST = process.env.SFC_RPC_EXPECTED_HOST || '';
 try {
   if (!process.env.SFC_RPC_REST_URL) throw new Error('SFC_RPC_REST_URL is required');
   restTarget = validateBaseUrl(process.env.SFC_RPC_REST_URL, 'SFC_RPC_REST_URL', EXPECTED_HOST);
-  if (!restTarget.isLoopback && !APIKEY && !opts.partial) {
-    throw new Error('SFC_RPC_APIKEY is required for non-loopback targets');
+  if (!restTarget.isLoopback && (!APIKEY || !EXPECTED_HOST)) {
+    throw new Error('SFC_RPC_APIKEY and SFC_RPC_EXPECTED_HOST are required for non-loopback targets');
   }
   if (process.env.SFC_RPC_AUTH_URL) {
     authTarget = validateBaseUrl(process.env.SFC_RPC_AUTH_URL, 'SFC_RPC_AUTH_URL', EXPECTED_HOST);
+    if (authTarget.isLoopback !== restTarget.isLoopback || (!restTarget.isLoopback && new URL(authTarget.base).origin !== new URL(restTarget.base).origin)) {
+      throw new Error('Auth and REST must use the same hosted project or both be loopback');
+    }
   }
+  if (!restTarget.isLoopback && !opts.partial && !authTarget) throw new Error('SFC_RPC_AUTH_URL is required for hosted strict verification');
   REQUEST_TIMEOUT_MS = parseBoundInt(process.env.SFC_RPC_TIMEOUT_MS, 10000, 50, 30000, 'SFC_RPC_TIMEOUT_MS');
   TOTAL_TIMEOUT_MS = parseBoundInt(process.env.SFC_RPC_TOTAL_TIMEOUT_MS, 60000, 200, 300000, 'SFC_RPC_TOTAL_TIMEOUT_MS');
   TOLERANCE_BYTES = parseBoundInt(process.env.SFC_RPC_TOLERANCE_BYTES, 5000000, 0, 500000000, 'SFC_RPC_TOLERANCE_BYTES');
@@ -290,15 +295,28 @@ if (opts.recordPreState) {
   }
   const decoded = decodeJwtUnverified(token);
   const nowSec = Math.floor(Date.now() / 1000);
-  if (!decoded.ok || !UUID_RE.test(decoded.payload.sub || '') || typeof decoded.payload.exp !== 'number' || decoded.payload.exp <= nowSec) {
+  if (!decoded.ok || !UUID_RE.test(decoded.payload.sub || '') || decoded.payload.role !== 'authenticated' || !UUID_RE.test(decoded.payload.session_id || '') || !Number.isSafeInteger(decoded.payload.exp) || decoded.payload.exp <= nowSec) {
     console.error(`FAIL pre_${opts.recordPreState}: token must be a structurally valid unexpired JWT before transition`);
     process.exit(1);
   }
-  const res = await callRpc('/rpc/sfc_db_usage_bytes', token);
-  const bytes = res.status === 200 ? parsePositiveBigIntJson(res.json) : null;
-  if (res.networkError || res.status !== 200 || bytes === null) {
-    console.error(`FAIL pre_${opts.recordPreState}: pre-transition RPC check failed (HTTP ${res.status} code=${res.code} reason=${res.reason})`);
-    process.exit(1);
+  let bytes = null;
+  let rpcStatus = null;
+  let authStatus = null;
+  if (opts.recordPreState === 'expire') {
+    const check = await checkAuthUser(token);
+    if (!check.checked || !check.ok || check.userId !== decoded.payload.sub) {
+      console.error('FAIL pre_expire: Auth /user must verify the same unexpired token before natural expiry');
+      process.exit(1);
+    }
+    authStatus = check.status;
+  } else {
+    const res = await callRpc('/rpc/sfc_db_usage_bytes', token);
+    bytes = res.status === 200 ? parsePositiveBigIntJson(res.json) : null;
+    if (res.networkError || res.status !== 200 || bytes === null) {
+      console.error(`FAIL pre_${opts.recordPreState}: pre-transition RPC check failed (HTTP ${res.status} code=${res.code} reason=${res.reason})`);
+      process.exit(1);
+    }
+    rpcStatus = res.status;
   }
   const existing = loadEvidence(opts.evidenceFile);
   existing[`pre_${opts.recordPreState}`] = {
@@ -306,12 +324,14 @@ if (opts.recordPreState) {
     sub_sha256: sha256Hex(decoded.payload.sub),
     session_id_sha256: decoded.payload.session_id ? sha256Hex(decoded.payload.session_id) : null,
     exp: decoded.payload.exp,
-    rpc_status: res.status,
+    target_base: restTarget.base,
+    rpc_status: rpcStatus,
+    auth_status: authStatus,
     bytes,
     recorded_at: new Date().toISOString(),
   };
   saveEvidence(opts.evidenceFile, existing);
-  console.log(`PASS pre_${opts.recordPreState}_recorded: HTTP 200 bytes=${bytes} token_sha256=${existing[`pre_${opts.recordPreState}`].token_sha256.slice(0, 12)}...`);
+  console.log(`PASS pre_${opts.recordPreState}_recorded: HTTP 200 ${opts.recordPreState === 'expire' ? 'auth_verified' : `bytes=${bytes}`} token_sha256=${existing[`pre_${opts.recordPreState}`].token_sha256.slice(0, 12)}...`);
   process.exit(0);
 }
 
@@ -339,6 +359,13 @@ const directBytesRaw = process.env.SFC_RPC_DIRECT_BYTES || '';
 const expiredProvenance = process.env.SFC_RPC_EXPIRED_PROVENANCE || 'unspecified';
 
 const adminDecoded = adminToken ? decodeJwtUnverified(adminToken) : null;
+function matchesEvidence(pre, token, dec, kind) {
+  if (!pre || !dec?.ok || pre.target_base !== restTarget.base || pre.token_sha256 !== sha256Hex(token) || pre.exp !== dec.payload.exp) return false;
+  const at = Date.parse(pre.recorded_at || '') / 1000;
+  if (!Number.isFinite(at) || at >= dec.payload.exp || at > Date.now()/1000) return false;
+  if (pre.sub_sha256 !== sha256Hex(dec.payload.sub) || pre.session_id_sha256 !== sha256Hex(dec.payload.session_id)) return false;
+  return kind === 'expire' ? pre.auth_status === 200 : pre.rpc_status === 200 && Number.isSafeInteger(pre.bytes) && pre.bytes > 0;
+}
 
 // Case 1: Anonymous (no Bearer JWT)
 {
@@ -466,9 +493,8 @@ if (!revokedToken) {
   record('case4_revoked_admin_denied', 'NOT_RUN', 'SFC_RPC_REVOKED_JWT not provided');
 } else {
   const dec = decodeJwtUnverified(revokedToken);
-  const tokenHash = sha256Hex(revokedToken);
   const pre = evidence.pre_revoke;
-  const hasMatchingPre = Boolean(pre && pre.rpc_status === 200 && pre.token_sha256 === tokenHash);
+  const hasMatchingPre = matchesEvidence(pre, revokedToken, dec, 'rpc');
 
   if (!dec.ok) {
     record('case4_revoked_admin_denied', 'FAIL', `claim_check=${dec.reason}`);
@@ -486,7 +512,7 @@ if (!revokedToken) {
       const res = await callRpc('/rpc/sfc_db_usage_bytes', revokedToken);
       if (res.networkError) {
         record('case4_revoked_admin_denied', 'FAIL', `network=${res.networkError}`);
-      } else if (res.status === 403 && res.code === '42501') {
+      } else if (res.status === 403 && res.code === '42501' && res.reason === 'superadmin_access_required') {
         const status = hasMatchingPre ? 'PASS' : 'PARTIAL';
         const transitionNote = hasMatchingPre
           ? `same_jwt_transition=pre_200_to_post_403 auth_session=${authCheck.checked ? 'still_active_200' : 'not_configured'}`
@@ -504,9 +530,8 @@ if (!expiredToken) {
   record('case5_expired_jwt_denied', 'NOT_RUN', 'SFC_RPC_EXPIRED_JWT not provided');
 } else {
   const dec = decodeJwtUnverified(expiredToken);
-  const tokenHash = sha256Hex(expiredToken);
   const pre = evidence.pre_expire;
-  const preMatched = Boolean(pre && pre.rpc_status === 200 && pre.token_sha256 === tokenHash);
+  const preMatched = matchesEvidence(pre, expiredToken, dec, 'expire');
 
   if (!dec.ok) {
     record('case5_expired_jwt_denied', 'FAIL', `claim_check=${dec.reason}`);
@@ -514,6 +539,8 @@ if (!expiredToken) {
     record('case5_expired_jwt_denied', 'FAIL', 'claim_check=invalid_sub_or_exp');
   } else if (dec.payload.exp > nowSec) {
     record('case5_expired_jwt_denied', 'FAIL', 'claim_check=expired_jwt_not_yet_expired');
+  } else if (!opts.partial && !(expiredProvenance === 'local_synthetic_hs256' && restTarget.isLoopback) && !(expiredProvenance === 'auth_issued' && preMatched)) {
+    record('case5_expired_jwt_denied', 'FAIL', 'expiry_provenance_unproven (hosted requires Auth-issued token with matching pre_expire Auth 200 evidence)');
   } else {
     const res = await callRpc('/rpc/sfc_db_usage_bytes', expiredToken);
     if (res.networkError) {
@@ -537,9 +564,8 @@ if (!loggedOutToken) {
   record('case6_logged_out_jwt_denied', 'NOT_RUN', 'SFC_RPC_LOGGED_OUT_JWT not provided');
 } else {
   const dec = decodeJwtUnverified(loggedOutToken);
-  const tokenHash = sha256Hex(loggedOutToken);
   const pre = evidence.pre_logout;
-  const hasMatchingPre = Boolean(pre && pre.rpc_status === 200 && pre.token_sha256 === tokenHash);
+  const hasMatchingPre = matchesEvidence(pre, loggedOutToken, dec, 'rpc');
 
   if (!dec.ok) {
     record('case6_logged_out_jwt_denied', 'FAIL', `claim_check=${dec.reason}`);
@@ -551,8 +577,8 @@ if (!loggedOutToken) {
     record('case6_logged_out_jwt_denied', 'FAIL', 'state_transition_unproven (missing or mismatched pre_logout 200 evidence for same JWT)');
   } else {
     const authCheck = await checkAuthUser(loggedOutToken);
-    if (authCheck.checked && authCheck.ok) {
-      record('case6_logged_out_jwt_denied', 'FAIL', 'auth_session_still_active (POST /logout did not revoke session)');
+    if (authCheck.checked && (authCheck.ok || ![401,403].includes(authCheck.status))) {
+      record('case6_logged_out_jwt_denied', 'FAIL', 'auth_session_not_proven_revoked');
     } else {
       const res = await callRpc('/rpc/sfc_db_usage_bytes', loggedOutToken);
       if (res.networkError) {
@@ -563,9 +589,9 @@ if (!loggedOutToken) {
           dec.payload.sub === adminDecoded.payload.sub &&
           dec.payload.session_id !== adminDecoded.payload.session_id
         );
-        const status = hasMatchingPre ? 'PASS' : 'PARTIAL';
+        const status = hasMatchingPre && sameAdminMaintained ? 'PASS' : opts.partial ? 'PARTIAL' : 'FAIL';
         const transitionNote = hasMatchingPre
-          ? `same_jwt_transition=pre_200_to_post_403 auth_session=${authCheck.checked ? `revoked_${authCheck.status}` : 'not_configured'} admin_role_preserved=${sameAdminMaintained ? 'verified_via_case3' : 'separate_account'}`
+          ? `same_jwt_transition=pre_200_to_post_403 auth_session=${authCheck.checked ? `revoked_${authCheck.status}` : 'not_configured'} admin_role_preserved=${sameAdminMaintained ? 'verified_via_case3' : 'unproven'}`
           : 'same_jwt_transition=unproven_partial_only';
         record('case6_logged_out_jwt_denied', status, `HTTP 403 code=42501 reason=active_session_required ${transitionNote}`);
       } else {

@@ -20,7 +20,7 @@ SFC(Sangmyung Financial Club) 공식 홈페이지 운영·개발을 이어서 �
 
 ### 다음 작업 후보 (사용자 별도 승인)
 
-1. 운영 보안 및 v3.0.2 RPC 실적용: [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)에 따라 사전 점검 SQL → `sql/sfc-usage-rpc-candidate.sql` 적용 → `scripts/verify-usage-rpc-jwt.mjs` 실운영 6사례 JWT 검증(임시 테스트 계정 생성·원복 포함) → 3자 DB 크기 교차검증. 동일 창구에서 RP-5C 비관리자 JWT/권한회수 연계 검증. GitHub/Supabase MFA 및 복구 수단·유출 비밀번호 보호 검토 우선.
+1. 운영 보안 및 v3.0.2 RPC 실적용: [운영 RPC Runbook](RPC_PRODUCTION_DEPLOYMENT_RUNBOOK.md)에 따라 사전 점검 SQL → `sql/sfc-usage-rpc-candidate.sql` 적용 → `scripts/verify-usage-rpc-jwt.mjs` 실운영 6사례 JWT 검증(임시 테스트 계정 생성·원복 포함) → 3자 DB 크기 교차검증. 임시 관리자 A(정상/로그아웃), B(회수)를 분리하고 운영 계정은 변경하지 않는다. 운영 Auth 발급 만료 토큰의 사전 증거를 RPC 설치 전에 확보한다. 동일 창구에서 RP-5C 비관리자 JWT/권한회수 연계 검증. RPC 시험 및 임시 계정 원복 이후 별도 D4 검증·승인으로 기존 소유자 계정을 개발자 singleton으로 이전하고 운영 관리자 3석을 분리한다. 기존 마지막 관리자 보호를 우회하지 않도록 먼저 실제 운영진 1명의 인증·정상 업무 접근을 검증한다. GitHub/Supabase MFA 및 복구 수단·유출 비밀번호 보호 검토 우선.
 2. 운영진/교육과정/모집 실데이터 등록(공개 동의). 사진 업로드 UI는 구현, `photo_url` 운영 migration 미적용. 사진 실제 등록·컬럼 적용 별도 승인; 일괄 NULL/DROP 롤백 금지. 자체 도메인 D0~D7 선택.
 3. v3.1 Library/PERF2·3: 실제 수요/측정 근거에 따라 검색·조회·초기화 개선, exact count/서버 페이지네이션 유지. v3.2 서버 검수 강제/감사/격리 복원, v3.3 실제 People 사진, v3.4 SEO/접근성/도메인. RI 0.4 직접 AI 분석은 별도 비용·보안 검토 이후.
 

@@ -87,7 +87,7 @@ select count(*) as active_superadmin_count from public.cms_admins;
 - [ ] **8.** 전체 데이터베이스 집계 가능(`db_count = measured_count`, `cluster_bytes > 0`) 확인 (2.2절 #4).
 - [ ] **9.** `auth.sessions(id, user_id)` 접근 가능 확인 (2.2절 #4).
 - [ ] **10.** 실제 운영 JWT 6사례 strict 시험에 필요한 실행 환경 및 안전한 자격 증명 전달 수단 확보.
-- [ ] **11.** 임시 테스트 계정 생성·권한 부여/회수·세션 종료·원복 범위에 대한 사용자 승인 확보 및 현재 관리자 인원(`count < 3`) 확인.
+- [ ] **11.** 임시 테스트 계정 생성·권한 부여/회수·세션 종료·원복 범위에 대한 사용자 승인 확보 및 현재 관리자 인원(`count = 1`, 임시 관리자 2석 확보) 확인.
 - [ ] **12.** 실패 시 즉시 롤백 SQL을 실행할 수 있는 SQL Editor 세션 확보.
 - [ ] **13.** 설치 전 Security Advisor 기존 경고(`auth_leaked_password_protection` WARN 1건 등) 기록 완료.
 - [ ] **14.** 설치 직전 운영 DB·Storage 기준선(2.2절 #4 및 Dashboard Usage) 기록 완료.
@@ -143,19 +143,19 @@ select count(*) as active_superadmin_count from public.cms_admins;
 > - **기존 운영 superadmin 계정을 권한 회수·삭제 시험 대상으로 절대 사용하지 않는다.**
 > - 운영 관리자 정원(`1 <= count <= 3`)을 항상 유지한다. 적용 시점에 `select count(*) from public.cms_admins;`를 재확인해 여유가 있을 때만 임시 관리자를 추가한다.
 > - **HTTP 403/401 응답만으로 상태 전환을 입증하지 않는다.** `scripts/verify-usage-rpc-jwt.mjs`의 `--record-pre-state`로 **동일 JWT가 변경 직전 실제 `HTTP 200`을 반환했음**을 SHA-256 해시 증거 파일(권한 `0600`, 원문 토큰 미저장)에 기록한 뒤, 상태 전환(권한 회수 / `POST /logout?scope=local`)을 수행하고 strict 모드로 사후 거부를 검증한다.
-> - **최소 임시 계정 순차 활용:** 임시 계정 2개(`test-nonadmin`, `test-temp-admin`)만 사용한다. 특히 `test-temp-admin` 1개로 **Case 6(로그아웃 전후) → Case 4(권한 회수 전후)**를 순차 수행하면 임시 관리자 계정을 1개로 최소화할 수 있다.
+> - **시험 역할 분리:** 운영 관리자 1명인 현재 구조에서 임시 관리자 A(정상/로그아웃), B(권한 회수), 임시 비관리자 1명을 사용한다. A의 권한을 strict 시험 종료까지 유지한다. B만 회수한다. 기존 운영 관리자는 변경하지 않는다. 관리자 정원 여유가 2석 미만이면 시험을 보류한다. 개발자 역할 분리는 이 시험 및 원복 이후 별도 D4 작업으로 진행한다.
 > - **비밀정보 보호:** 셸 명령줄에 토큰·API 키·비밀번호를 직접 입력하지 않는다(셸 히스토리 노출 방지). 반드시 `read -rs` 대화형 입력(또는 승인된 비밀 관리자 주입)을 사용하고 종료 직후 `unset` 및 임시 증거 파일 삭제(`rm -f`)를 실행한다.
 
 ### 5.1 임시 테스트 계정 준비 (별도 승인 후)
 1. **비관리자 임시 계정 (`test-nonadmin`):** Supabase Dashboard → Authentication → Users에서 임시 이메일 계정 1개 생성 (`public.cms_admins`에 등록하지 않음) → 로그인해 미만료 JWT 확보.
-2. **임시 관리자 계정 (`test-temp-admin`):** 별도 임시 Auth 계정 1개 생성 → `public.cms_admins`에 임시 행 추가(기존 관리자 수 + 1 <= 3 확인) → **세션 A(로그아웃 시험용)**와 **세션 B(권한 회수 시험용)** 두 개의 미만료 JWT 확보.
-3. **활성 운영 관리자 (Case 3):** 기존 운영 관리자 세션 JWT 사용 *(절대 권한 회수·삭제하지 않음)*.
-4. **만료 JWT (Case 5):** 운영 Auth가 실제 발급한 토큰이 자연 만료된 후 사용(`SFC_RPC_EXPIRED_PROVENANCE=auth_issued`). *운영 JWT 만료 시간을 임의 변경하거나 운영 JWT 서명 키를 추출·노출하지 않는다. 격리 Docker의 `local_synthetic_hs256` 만료 토큰과 운영 Auth 발급 `auth_issued` 만료 토큰은 항상 구분 기록한다.*
+2. **임시 관리자 A:** verified Auth 계정을 추가하고 서로 다른 세션 A1(정상 Case 3), A2(로그아웃 Case 6)를 확보한다. A1과 A의 관리자 권한은 strict 시험 종료까지 유지한다.
+3. **임시 관리자 B:** 별도 verified Auth 계정을 추가하고 세션 B1(권한 회수 Case 4)을 확보한다. 기존 운영 관리자 1명 + A + B = 최대 3명. 기존 운영 관리자 계정은 시험에 사용하거나 변경하지 않는다.
+4. **만료 JWT (Case 5):** RPC 설치 전 임시 비관리자 계정의 실제 미만료 JWT를 Auth `/user`로 확인하고 `--record-pre-state expire` 증거를 생성한다. 동일 토큰이 자연 만료된 후 사용(`SFC_RPC_EXPIRED_PROVENANCE=auth_issued`). 이 준비가 끝나기 전 RPC 설치 금지. *운영 JWT 만료 시간을 임의 변경하거나 운영 JWT 서명 키를 추출·노출하지 않는다. 격리 Docker의 `local_synthetic_hs256` 만료 토큰과 운영 Auth 발급 `auth_issued` 만료 토큰은 항상 구분 기록한다.*
 
 ### 5.2 단계별 실행 명령 (셸 히스토리에 비밀값 미기록)
 
 ```bash
-# 0. 임시 증거 파일 생성 (토큰 원문 미저장, SHA-256 해시와 상태 메타만 저장)
+# 0. RPC 설치 전 임시 증거 파일 생성 (토큰 원문 미저장, SHA-256 해시와 상태 메타만 저장)
 EVIDENCE_FILE="$(mktemp /tmp/sfc-rpc-prod-evidence-XXXXXX.json)"
 chmod 600 "$EVIDENCE_FILE"
 printf '{}\n' > "$EVIDENCE_FILE"
@@ -166,11 +166,15 @@ export SFC_RPC_EXPECTED_HOST="nnoicikkennbihjdoivt.supabase.co"
 
 # 대화형 숨김 입력 (명령 이력에 남지 않음)
 read -rsp "Publishable API key: " SFC_RPC_APIKEY; echo
+read -rsp "Case 5 auth-issued UNEXPIRED JWT (before RPC install): " SFC_RPC_EXPIRED_JWT; echo
+export SFC_RPC_APIKEY SFC_RPC_EXPIRED_JWT SFC_RPC_EXPIRED_PROVENANCE="auth_issued"
+node scripts/verify-usage-rpc-jwt.mjs --record-pre-state expire --evidence-file "$EVIDENCE_FILE"
+# 동일 JWT의 자연 만료 확인 후에만 RPC 설치. 토큰 갱신/교체 금지.
+# 설치 직후, 새로운 미만료 시험 JWT를 안전하게 입력한다.
 read -rsp "Case 2 non-admin JWT: " SFC_RPC_NONADMIN_JWT; echo
-read -rsp "Case 3 active superadmin JWT: " SFC_RPC_ADMIN_JWT; echo
-read -rsp "Case 6 temp-admin Session A JWT (BEFORE logout): " SFC_RPC_LOGGED_OUT_JWT; echo
-read -rsp "Case 4 temp-admin Session B JWT (BEFORE revoke): " SFC_RPC_REVOKED_JWT; echo
-read -rsp "Case 5 auth-issued expired JWT: " SFC_RPC_EXPIRED_JWT; echo
+read -rsp "Case 3 temp-admin A session A1 JWT: " SFC_RPC_ADMIN_JWT; echo
+read -rsp "Case 6 temp-admin A session A2 JWT (BEFORE logout): " SFC_RPC_LOGGED_OUT_JWT; echo
+read -rsp "Case 4 temp-admin B session B1 JWT (BEFORE revoke): " SFC_RPC_REVOKED_JWT; echo
 read -rp  "Direct SQL cluster_bytes (from 2.2 #4): " SFC_RPC_DIRECT_BYTES
 export SFC_RPC_APIKEY SFC_RPC_NONADMIN_JWT SFC_RPC_ADMIN_JWT \
        SFC_RPC_LOGGED_OUT_JWT SFC_RPC_REVOKED_JWT SFC_RPC_EXPIRED_JWT \
@@ -179,17 +183,17 @@ export SFC_RPC_APIKEY SFC_RPC_NONADMIN_JWT SFC_RPC_ADMIN_JWT \
 # 1. [사전 증거] Case 6: 로그아웃 직전 동일 JWT가 실제 HTTP 200 반환함을 기록
 node scripts/verify-usage-rpc-jwt.mjs --record-pre-state logout --evidence-file "$EVIDENCE_FILE"
 
-# 2. [상태 전환] Case 6: 세션 A만 실제 Supabase Auth POST /logout?scope=local로 종료
+# 2. [상태 전환] Case 6: 세션 A2만 실제 Supabase Auth POST /logout?scope=local로 종료
 curl -fsS -X POST "${SFC_RPC_AUTH_URL}/logout?scope=local" \
   -H "apikey: ${SFC_RPC_APIKEY}" \
   -H "Authorization: Bearer ${SFC_RPC_LOGGED_OUT_JWT}" -o /dev/null -w "LOGOUT_HTTP=%{http_code}\n"
-# (SQL Editor에서 세션 A의 auth.sessions 행이 삭제됐고 test-temp-admin의 cms_admins 행은 유지 중임을 확인)
+# (SQL Editor에서 세션 A2의 auth.sessions 행이 삭제됐고 임시 관리자 A의 cms_admins 행 및 A1은 유지 중임을 확인)
 
-# 3. [사전 증거] Case 4: 권한 회수 직전 동일 JWT(세션 B)가 실제 HTTP 200 반환함을 기록
+# 3. [사전 증거] Case 4: 권한 회수 직전 동일 JWT(세션 B1)가 실제 HTTP 200 반환함을 기록
 node scripts/verify-usage-rpc-jwt.mjs --record-pre-state revoke --evidence-file "$EVIDENCE_FILE"
 
-# 4. [상태 전환] Case 4: Supabase SQL Editor에서 test-temp-admin 행만 public.cms_admins에서 DELETE
-#    (세션 B는 만료 전이며 auth.sessions에 남아 있는 상태 유지)
+# 4. [상태 전환] Case 4: Supabase SQL Editor에서 임시 관리자 B 행만 public.cms_admins에서 DELETE
+#    (세션 B1은 만료 전이며 auth.sessions에 남아 있는 상태 유지)
 
 # 5. [사후 STRICT 전체 검증] 6사례 + 비공개 스키마 차단 + 직조회 교차검증 + 상태 전환 증거 일괄 검증
 #    (하나라도 FAIL / NOT_RUN / PARTIAL이면 non-zero exit)
@@ -209,14 +213,14 @@ rm -f "$EVIDENCE_FILE"
 | Case 3 — 승인 관리자 | 미만료 JWT + `GET /auth/v1/user` `200` + 활성 세션 | `200` + 양의 `bigint` + 직조회 SQL 허용 오차 이내 |
 | Extra — `sfc_private` | `Content-Profile: sfc_private` 호출 | `406` (`PGRST106`) |
 | Case 4 — 권한 회수 관리자 | 동일 JWT 사전 `200` 증거 + `cms_admins` 삭제 + `GET /user` 여전히 `200` + 미만료 | `403` (`42501`) |
-| Case 5 — 만료 JWT | `exp <= now` + 운영 Auth 발급(`auth_issued`) | `401` (`jwt_expired` / `PGRST301`; 서명 위조 `JWSInvalidSignature`는 `FAIL`) |
+| Case 5 — 만료 JWT | `exp <= now` + 동일 토큰의 설치 전 Auth 200 증거 + 운영 Auth 발급(`auth_issued`) | `401` (`jwt_expired` / `PGRST301`; 서명 위조 `JWSInvalidSignature`는 `FAIL`) |
 | Case 6 — 로그아웃 후 재사용 | 동일 JWT 사전 `200` 증거 + `POST /logout?scope=local` + 세션 삭제 + 미만료 | `403` (`42501`, `active session required`) |
 
 ### 5.3 성공·실패 무관 필수 원복 체크리스트 (검증 종료 즉시 실행)
 검증이 통과했든 실패했든 아래 원복을 반드시 완료한다:
-1. `test-temp-admin`의 `public.cms_admins` 행 제거 확인 (`select count(*) from public.cms_admins;` → 기존 운영 관리자 수와 일치, 최소 1명·최대 3명 유지).
+1. 임시 관리자 A/B의 `public.cms_admins` 행 제거 확인 (`select count(*) from public.cms_admins;` → 기존 운영 관리자 수와 일치, 최소 1명·최대 3명 유지).
 2. 임시 계정들의 잔여 세션 종료 확인.
-3. Supabase Dashboard → Authentication → Users에서 임시 테스트 계정 2개(`test-nonadmin`, `test-temp-admin`) 영구 삭제.
+3. Supabase Dashboard → Authentication → Users에서 임시 테스트 계정 3개(비관리자, A, B) 영구 삭제.
 4. 기존 운영 게시물·운영진·`sfc-media` Storage 무변경 확인 및 `npm run guard:public` 재실행.
 5. **보안 시험이 1건이라도 실패한 경우:** 즉시 **7절 롤백 SQL**로 신규 함수 2개만 제거 + `notify pgrst, 'reload schema'` 실행 + Studio 및 공개 사이트 정상 동작 확인.
 6. Security Advisor에서 기존 1건(`auth_leaked_password_protection`) 외 신규 경고 0건 확인.

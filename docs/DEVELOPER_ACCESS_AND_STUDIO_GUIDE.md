@@ -1,5 +1,7 @@
 # SFC — Developer access, login design and Studio guide
 
+**2026-12-21 후속 운영 결정:** 기존 소유자의 검증된 Auth 계정을 유지하면서 개발자 singleton 1석과 실제 운영 관리자 최대 3석을 분리하는 방향을 확정했다. D4는 아직 미적용이며, RPC 실권한 시험과 임시 계정 원복 이후 별도 검수·승인으로 진행한다. 현재 마지막 운영 관리자 보호 때문에 기존 소유자를 바로 제거할 수 없다. 첫 실제 운영진의 verified Auth 등록 및 Studio 접근 확인 → 격리 D4 권한/롤백 검증 → 승인된 원자적 역할 이전(기존 소유자 admin 행 제거 후 developer singleton 등록, Auth 계정 유지) → 기존·신규 계정 실권한 검증 → 나머지 운영진 등록 순서로 진행한다. 공개 저장소에 실제 이메일/UUID를 넣지 않으며 기존 데이터·Storage·Auth 사용자 삭제 금지.
+
 **Current operational addendum (2026-12-19):** production Auth and administrator allowlist were empty at the read-only observation; D4 and the independent developer role migration remain deferred. [RP-5A/C security runbook](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) governs signup restriction, approved first-admin bootstrap, individual MFA/recovery, real role and revocation tests. Dashboard MFA and Studio MFA are distinct. Never enable the candidate role merely to complete the first publication.
 
 Current source and QA: [baseline](CURRENT_BASELINE.md); [R0–R8](V3_READINESS_PLAN.md). D3.1 has role-gated Developer pane, diagnostics and JSON export; D4 not run. B login copy implemented.

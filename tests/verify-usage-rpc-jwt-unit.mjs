@@ -263,6 +263,19 @@ try {
     assert.match(r3.stdout, /FAIL case5_expired_jwt_denied:.*reason=invalid_jwt_signature/);
   }
 
+  // Hosted expiry must be evidenced; local synthetic provenance is never accepted on hosted targets.
+  {
+    const r = await runVerifier(['--evidence-file', evidenceFile], { ...fullEnv, SFC_RPC_EXPIRED_PROVENANCE: 'auth_issued' });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /FAIL case5_expired_jwt_denied: expiry_provenance_unproven/);
+    const r2 = await runVerifier([], { SFC_RPC_REST_URL: 'https://example.supabase.co/rest/v1', SFC_RPC_APIKEY: FAKE_APIKEY });
+    assert.equal(r2.status, 2);
+    assert.match(r2.stderr, /SFC_RPC_EXPECTED_HOST/);
+    const r3 = await runVerifier([], { SFC_RPC_REST_URL: 'https://example.supabase.co/rest/v1', SFC_RPC_APIKEY: FAKE_APIKEY, SFC_RPC_EXPECTED_HOST: 'example.supabase.co' });
+    assert.equal(r3.status, 2);
+    assert.match(r3.stderr, /SFC_RPC_AUTH_URL/);
+  }
+
   // 9. Invalid API key on Case 1 must FAIL (never misclassified as anonymous authz denial)
   scenario = 'bad_apikey';
   {
