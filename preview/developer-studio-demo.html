@@ -1369,7 +1369,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <div class="studio-section-bar"><div><span class="eyebrow">DEVELOPMENT / MAINTENANCE</span><h2>Developer desk.</h2></div><button type="button" id="devRefresh" class="secondary">진단 새로고침 ↻</button></div>
 <p class="studio-pane-intro">Studio의 모든 운영 기능을 그대로 사용하면서 배포 정보와 데이터 연결 상태를 확인합니다. 진단은 읽기 전용입니다.</p>
 <div class="developer-grid">
-<article class="developer-card"><span class="eyebrow">01 / RELEASE</span><h3>Release.</h3><strong id="devRelease">v3.0.3 · D4 · MOCK ONLY</strong><p>빌드 식별값입니다. 실제 배포 SHA 및 Pages 응답은 이 화면에서 미확인입니다.</p><a href="#" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a><a href="#" target="_blank" rel="noopener noreferrer">배포 및 검증 기록 ↗</a></article>
+<article class="developer-card"><span class="eyebrow">01 / RELEASE</span><h3>Release.</h3><strong id="devRelease">MOCK ONLY</strong><p id="devReleaseBasis">운영 현황 문서의 버전과 기능 기준 커밋을 조회합니다. 현재 페이지의 정확한 배포 SHA는 미확인입니다.</p><a href="#" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a><a href="#" target="_blank" rel="noopener noreferrer">배포 및 검증 기록 ↗</a></article>
 <article class="developer-card"><span class="eyebrow">02 / DATABASE</span><h3>Database.</h3><strong id="devConnection" role="status">확인 전</strong><dl id="devCounts"><dt>전체 게시글 (휴지통 포함)</dt><dd>—</dd><dt>임시 상태 (휴지통 포함)</dt><dd>—</dd><dt>운영 관리자</dt><dd>—</dd><dt>People / Activities</dt><dd>—</dd><dt>사이트 설정</dt><dd>—</dd></dl></article>
 <article class="developer-card"><span class="eyebrow">03 / DIAGNOSTICS</span><h3>Diagnostics.</h3><p id="devAuth">권한 확인 전</p><p id="devChecked">진단 기록 없음</p><button type="button" id="devExport" class="secondary" disabled>진단 결과 JSON ↗</button><p>현재 계정의 조회 요청 결과만 표시합니다. 서버 오류 로그 또는 전체 RLS 검증 결과는 아닙니다.</p></article>
 <article class="developer-card"><span class="eyebrow">04 / MAINTENANCE</span><h3>Maintenance.</h3><p>기존 계정 관리에서 운영 관리자 등록 및 권한 해제, JSON 백업을 이용할 수 있습니다.</p><button type="button" id="devGoAccounts" class="secondary">계정 관리 및 백업 →</button><a href="#" target="_blank" rel="noopener noreferrer">격리된 테스트 Workspace ↗</a><small>운영 데이터의 백업과 진단은 별도입니다. 합성 테스트 환경은 운영 데이터와 분리됩니다. 실제 감사 로그·복원 기능은 별도 승인 이후 적용합니다.</small></article>
@@ -5500,12 +5500,27 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     finally{if(valid())$("inspectBackup").disabled=false;}
   });
   let diagnosticSequence=0,lastDiagnostic=null;
+  async function readRelease(){
+    if(document.getElementById("previewSwitch"))return {build:"MOCK ONLY",baseline_sha:null};
+    try{
+      const response=await fetch(new URL("docs/STATUS.md",location.href),{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(4000)});
+      if(!response.ok)throw Error("release unavailable");
+      const match=(await response.text()).match(/^-\s+\*\*확인된 운영 배포:\*\*\s+\*\*(v\d+\.\d+\.\d+)\*\*\s+·\s+기능 기준 main\s+\x60([a-f0-9]{7,40})\x60/m);
+      if(!match)throw Error("release unavailable");
+      return {build:match[1],baseline_sha:match[2]};
+    }catch(_){return {build:null,baseline_sha:null};}
+  }
   async function developerDiagnostic(){
     if(util().getRole()!=="developer")return;
     const started=++diagnosticSequence,owner=util().getUser()?.id;
     const active=()=>started===diagnosticSequence&&util().getRole()==="developer"&&util().getUser()?.id===owner;
     lastDiagnostic=null;$("devExport").disabled=true;$("devConnection").textContent="조회 중";$("devRefresh").disabled=true;
     $("devCounts").querySelectorAll("dd").forEach(e=>e.textContent="—");
+    $("devRelease").textContent="확인 중";
+    $("devReleaseBasis").textContent="운영 현황 조회 중";
+    const release=await readRelease();if(!active())return;
+    $("devRelease").textContent=release.build||"버전 확인 불가";
+    $("devReleaseBasis").textContent=release.baseline_sha?"기능 기준 "+release.baseline_sha+" · STATUS.md 기준, 현재 페이지의 정확한 배포 SHA는 미확인":release.build==="MOCK ONLY"?"검토용 미리보기 · 실제 배포 정보 없음":"운영 현황 문서를 확인할 수 없습니다. 배포 기록 링크를 참고하세요.";
     try{
       const queries=[client().from("cms_posts").select("id",{count:"exact",head:true}),client().from("cms_posts").select("id",{count:"exact",head:true}).eq("status","draft"),client().from("cms_admins").select("user_id",{count:"exact",head:true}),client().from("cms_people").select("id",{count:"exact",head:true}),client().from("cms_sessions").select("id",{count:"exact",head:true}),client().from("cms_site_settings").select("key",{count:"exact",head:true})];
       const results=await Promise.all(queries);
@@ -5515,8 +5530,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       $("devCounts").querySelectorAll("dd").forEach((e,i)=>e.textContent=String(values[i]));
       $("devConnection").textContent="조회 성공";
       $("devAuth").textContent="현재 세션: Developer · 서버 회원 조회 확인";
-      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
-    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
+      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",...release,deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
+    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",...release,deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
     finally{if(active()){$("devRefresh").disabled=false;$("devChecked").textContent="최근 진단: "+new Date().toLocaleString("ko-KR");}}
   }
   $("devRefresh").addEventListener("click",developerDiagnostic);

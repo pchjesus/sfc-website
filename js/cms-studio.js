@@ -569,12 +569,27 @@
     finally{if(valid())$("inspectBackup").disabled=false;}
   });
   let diagnosticSequence=0,lastDiagnostic=null;
+  async function readRelease(){
+    if(document.getElementById("previewSwitch"))return {build:"MOCK ONLY",baseline_sha:null};
+    try{
+      const response=await fetch(new URL("docs/STATUS.md",location.href),{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(4000)});
+      if(!response.ok)throw Error("release unavailable");
+      const match=(await response.text()).match(/^-\s+\*\*확인된 운영 배포:\*\*\s+\*\*(v\d+\.\d+\.\d+)\*\*\s+·\s+기능 기준 main\s+\x60([a-f0-9]{7,40})\x60/m);
+      if(!match)throw Error("release unavailable");
+      return {build:match[1],baseline_sha:match[2]};
+    }catch(_){return {build:null,baseline_sha:null};}
+  }
   async function developerDiagnostic(){
     if(util().getRole()!=="developer")return;
     const started=++diagnosticSequence,owner=util().getUser()?.id;
     const active=()=>started===diagnosticSequence&&util().getRole()==="developer"&&util().getUser()?.id===owner;
     lastDiagnostic=null;$("devExport").disabled=true;$("devConnection").textContent="조회 중";$("devRefresh").disabled=true;
     $("devCounts").querySelectorAll("dd").forEach(e=>e.textContent="—");
+    $("devRelease").textContent="확인 중";
+    $("devReleaseBasis").textContent="운영 현황 조회 중";
+    const release=await readRelease();if(!active())return;
+    $("devRelease").textContent=release.build||"버전 확인 불가";
+    $("devReleaseBasis").textContent=release.baseline_sha?"기능 기준 "+release.baseline_sha+" · STATUS.md 기준, 현재 페이지의 정확한 배포 SHA는 미확인":release.build==="MOCK ONLY"?"검토용 미리보기 · 실제 배포 정보 없음":"운영 현황 문서를 확인할 수 없습니다. 배포 기록 링크를 참고하세요.";
     try{
       const queries=[client().from("cms_posts").select("id",{count:"exact",head:true}),client().from("cms_posts").select("id",{count:"exact",head:true}).eq("status","draft"),client().from("cms_admins").select("user_id",{count:"exact",head:true}),client().from("cms_people").select("id",{count:"exact",head:true}),client().from("cms_sessions").select("id",{count:"exact",head:true}),client().from("cms_site_settings").select("key",{count:"exact",head:true})];
       const results=await Promise.all(queries);
@@ -584,8 +599,8 @@
       $("devCounts").querySelectorAll("dd").forEach((e,i)=>e.textContent=String(values[i]));
       $("devConnection").textContent="조회 성공";
       $("devAuth").textContent="현재 세션: Developer · 서버 회원 조회 확인";
-      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
-    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
+      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",...release,deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
+    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",...release,deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
     finally{if(active()){$("devRefresh").disabled=false;$("devChecked").textContent="최근 진단: "+new Date().toLocaleString("ko-KR");}}
   }
   $("devRefresh").addEventListener("click",developerDiagnostic);

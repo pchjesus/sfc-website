@@ -14,6 +14,9 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 checks=0
+release_line=next(line for line in (ROOT/'docs/STATUS.md').read_text(encoding='utf-8').splitlines() if line.startswith('- **확인된 운영 배포:**'))
+release_version=release_line.split('**확인된 운영 배포:** **')[1].split('**')[0]
+release_basis=release_line.split('기능 기준 main `')[1].split('`')[0]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
  def page(mode='admin',width=1440):
@@ -68,7 +71,8 @@ with sync_playwright() as p:
   expect(x.locator('#superadminCount')).to_have_text('1 / 3')
   expect(x.locator('#memberList')).to_contain_text('마지막 1명 보호')
   expect(x.locator('#memberList button')).to_be_disabled()
-  expect(x.locator('#devRelease')).to_have_text('v3.0.3 · D4')
+  expect(x.locator('#devRelease')).to_have_text(release_version)
+  expect(x.locator('#devReleaseBasis')).to_contain_text(release_basis)
   ok(f'D3 developer seven panes, read-only diagnostics and separate membership {width}px');x.context.close()
  x=page();x.goto(base+'/admin.html');expect(x.locator('#studioPanel')).to_be_visible()
  expect(x.locator('#developerTab')).to_be_hidden()
@@ -149,7 +153,7 @@ with sync_playwright() as p:
     x.locator('#devExport').click()
    import json
    report=json.loads(d.value.path().read_text())
-   assert report['build']=='v3.0.3-d4' and report['deployed_sha'] is None
+   assert report['build']=='MOCK ONLY' and report['baseline_sha'] is None and report['deployed_sha'] is None
    assert report['counts']['operational_admins']==2 and report['counts']['settings']==2 and 'email' not in str(report)
   assert not errors,errors
   assert all(url.startswith(base) for url in requests),requests
@@ -176,8 +180,12 @@ with sync_playwright() as p:
  with x.expect_download() as download:
   x.locator('#devExport').click()
  import json
- report=json.loads(download.value.path().read_text());assert report['build']=='v3.0.3-d4' and report['query_status']=='failed' and report['deployed_sha'] is None and report['failed_queries']==[3]
- x.evaluate("mock.readFailTable=null");x.locator('#devRefresh').click();expect(x.locator('#devConnection')).to_have_text('조회 성공')
+ report=json.loads(download.value.path().read_text());assert report['build']==release_version and report['baseline_sha']==release_basis and report['query_status']=='failed' and report['deployed_sha'] is None and report['failed_queries']==[3]
+ x.evaluate("mock.readFailTable=null");x.route('**/docs/STATUS.md',lambda r:r.fulfill(status=200,content_type='text/plain',body='- **확인된 운영 배포:** **v9.8.7** · 기능 기준 main `abcdef0`'))
+ x.locator('#devRefresh').click();expect(x.locator('#devConnection')).to_have_text('조회 성공')
+ expect(x.locator('#devRelease')).to_have_text('v9.8.7');expect(x.locator('#devReleaseBasis')).to_contain_text('abcdef0')
+ x.unroute('**/docs/STATUS.md');x.route('**/docs/STATUS.md',lambda r:r.fulfill(status=503,body='unavailable'))
+ x.locator('#devRefresh').click();expect(x.locator('#devConnection')).to_have_text('조회 성공');expect(x.locator('#devRelease')).to_have_text('버전 확인 불가')
  ok('R4 diagnostic failure and retry without private error payload');x.context.close()
  c=browser.new_context(viewport={'width':390,'height':900});x=c.new_page();x.on('dialog',lambda d:d.accept());x.goto(base+'/preview/developer-studio-demo.html');expect(x.locator('#studioPanel')).to_be_visible()
  x.evaluate("sessionStorage.setItem('sfc-editor-draft-v3:production-sentinel','keep');sessionStorage.setItem('sfc-test-workspace:test-sentinel','discard')")
