@@ -160,7 +160,7 @@
       for(const [label,value] of [["분석 방법",article.research_method],["가정과 한계",article.research_limitations]]){
         const valueText=String(value||"").trim();
         const normalized=value=>String(value||"").normalize("NFKC").replace(/\s+/g," ").trim();
-        const display=window.SFC_RESEARCH_RICH?.plainText(valueText)??valueText;
+        const display=window.SFC_RESEARCH_RICH?.plainText?.(valueText)??valueText;
         const alreadyPresent=valueText&&[...body.querySelectorAll("p,blockquote,pre")].some(el=>normalized(el.textContent)===normalized(display));
         if(valueText&&!alreadyPresent){const section=n("section","cms-research-notes");section.append(n("h2","",label),n("p","",valueText));body.append(section);}
       }
