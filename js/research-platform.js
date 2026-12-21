@@ -23,7 +23,7 @@
   };
   root.innerHTML=`
     <div class="archive-intro">
-      <div><span class="eyebrow">RESEARCH LIBRARY</span></div>
+      <div><span class="eyebrow">SFC ARCHIVE</span></div>
       <span class="archive-mode" id="archiveMode">예시 자료 · 공식 발행 전</span>
     </div>
     <div class="archive-workspace">
@@ -34,10 +34,10 @@
         <button type="button" id="archiveReset" class="archive-reset">초기화 ↗</button>
       </div>
       <div class="archive-controls">
-        <div id="archiveSectors" class="archive-sector-tabs" role="group" aria-label="리서치 산업·유형 필터"></div>
+        <div id="archiveSectors" class="archive-sector-tabs" role="group" aria-label="연구 기록 산업·유형 필터"></div>
         <div class="archive-right">
           <label class="archive-sort-label">정렬
-          <select id="archiveSort" aria-label="리서치 정렬">
+          <select id="archiveSort" aria-label="연구 기록 정렬">
             <option value="new">최신순</option><option value="old">오래된순</option><option value="title">제목순</option>
           </select></label>
           <div class="archive-view-toggle" role="group" aria-label="보고서 표시 형태">
@@ -48,7 +48,7 @@
       </div>
       </div><div class="archive-result-meta"><span id="archiveCount" role="status"></span><span id="archiveReadingHint">SELECT A REPORT / EXPLORE ITS FRAMEWORK</span></div>
       <div id="archiveResults" class="archive-results" aria-live="polite" aria-busy="false"></div>
-      <nav id="archivePager" class="archive-pager" aria-label="리서치 페이지 이동">
+      <nav id="archivePager" class="archive-pager" aria-label="연구 기록 페이지 이동">
         <button type="button" id="archivePrev">← PREVIOUS</button>
         <span id="archivePage" aria-live="polite"></span>
         <button type="button" id="archiveNext">NEXT →</button>
@@ -188,7 +188,7 @@
       if(version!==requestVersion)return;
       results.replaceChildren();
       const alert=node("div","archive-error");
-      alert.append(node("p","","리서치 조회에 실패했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."));
+      alert.append(node("p","","연구 기록 조회에 실패했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."));
       const retry=node("button","","다시 시도");retry.type="button";retry.addEventListener("click",()=>refresh());
       alert.append(retry);results.append(alert);
       $("archiveCount").textContent="RESEARCH / UNAVAILABLE";
