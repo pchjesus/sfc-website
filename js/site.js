@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const motion=window.SFC_MOTION;
 const pages=["home","about","research","activities","people","recruitment","updates"];
 const navLabels=[
-  ["홈","HOME"],["학회 소개","ABOUT"],["연구","RESEARCH"],
+  ["홈","HOME"],["학회 소개","ABOUT"],["연구 기록","ARCHIVE"],
   ["활동","ACTIVITIES"],["구성원","PEOPLE"],["모집 안내","RECRUITMENT"],["소식","UPDATES"]
 ];
 const nav=$("navLinks");
@@ -73,7 +73,7 @@ function renderRoute(){
   if(route===activeRoute)return;
   const previous=activeRoute;
   const sequence=++routeRevision;
-  let target=route;
+  let target=route==="archive"?"research":route;
   const reportMatch=/^report-(\d+)$/.exec(route);
   const postMatch=/^post-([0-9a-f-]{36})$/.exec(route);
   // Historic #report-N links and archive #reader-demo-N links share the public Reader.
@@ -86,15 +86,15 @@ function renderRoute(){
       target="post";
       window.SFC_READER?.renderDemo(reports[index],reportBriefs[index]);
       const back=document.querySelector(".cms-post-back");
-      if(back){back.href="#research";back.textContent="← BACK TO RESEARCH";}
+      if(back){back.href="#research";back.textContent="← BACK TO ARCHIVE";}
     }
   }else if(postMatch){
     target="post";
     window.SFC_PUBLIC?.show(postMatch[1]);
     const from=history.state?.from||previous;
     const back=document.querySelector(".cms-post-back");
-    const dest=["research","updates","home"].includes(from)?from:"updates";
-    if(back){back.href="#"+dest;back.textContent="← BACK TO "+dest.toUpperCase();}
+    const dest=["research","archive","updates","home"].includes(from)?(from==="archive"?"research":from):"updates";
+    if(back){back.href="#"+dest;back.textContent="← BACK TO "+(dest==="research"?"ARCHIVE":dest.toUpperCase());}
   }
   if(!pages.includes(target)&&target!=="detail"&&target!=="post")target="home";
   document.querySelectorAll(".view").forEach(section=>{
@@ -106,11 +106,11 @@ function renderRoute(){
   });
   const from=history.state?.from||previous;
   document.querySelectorAll("#navLinks button").forEach(button=>{
-    const selected=button.dataset.page===(target==="detail"?"research":target==="post"?(Boolean(demoMatch)||from==="research"?"research":"updates"):target);
+    const selected=button.dataset.page===(target==="detail"?"research":target==="post"?(Boolean(demoMatch)||from==="research"||from==="archive"?"research":"updates"):target);
     button.classList.toggle("active",selected);
     if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   });
-  document.title=(target==="home"?"SFC":target==="detail"||(target==="post"&&(Boolean(demoMatch)||from==="research"))?"Research":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
+  document.title=(target==="home"?"SFC":target==="research"||target==="detail"||(target==="post"&&(Boolean(demoMatch)||from==="research"||from==="archive"))?"Archive":target==="post"?"Updates":target.charAt(0).toUpperCase()+target.slice(1))+" | Sangmyung Financial Club";
   closeMenu();
   activeRoute=route;
   // Returning to a list retains its search/filter state and reading position.
@@ -133,7 +133,7 @@ document.addEventListener("click",event=>{
   const a=event.target.closest('a[href^="#"]');
   if(!a)return;
   const route=a.getAttribute("href").slice(1);
-  if(pages.includes(route)||/^(?:report-|reader-demo-)\d+$|^post-[0-9a-f-]{36}$/.test(route)){
+  if(pages.includes(route)||route==="archive"||/^(?:report-|reader-demo-)\d+$|^post-[0-9a-f-]{36}$/.test(route)){
     event.preventDefault();navigate(route);
   }
 });
@@ -164,7 +164,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&nav.classLi
 /* Home photo slider */
 const slides=[
   {heading:"See beyond<br>the numbers.",description:"기업의 숫자를 읽고, 가치의 근거를 찾다.",label:"DISCOVER SFC",route:"about",color:"#ed7857"},
-  {heading:"Research<br>with purpose.",description:"실제 기업을 분석하고, 가설을 검증합니다.",label:"EXPLORE RESEARCH",route:"research",color:"#bfdcf0"},
+  {heading:"Research<br>with purpose.",description:"실제 기업을 분석하고, 가설을 검증합니다.",label:"EXPLORE ARCHIVE",route:"research",color:"#bfdcf0"},
   {heading:"Ideas become<br>insight.",description:"배움을 실전으로 연결하는 15주의 여정.",label:"OUR ACTIVITIES",route:"activities",color:"#e9e1a5"}
 ];
 let currentSlide=0,heroInterval=null;

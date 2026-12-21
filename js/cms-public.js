@@ -43,7 +43,7 @@
     const link=element("a","cms-card"+(compact?" compact":""));
     link.href="#post-"+post.id;
     link.dataset.motionKey="post-"+post.id;
-    const kind=element("span","cms-card-type",(cms.kindNames[post.kind]||post.kind)+" / SFC");
+    const kind=element("span","cms-card-type",(post.kind==="research"?"연구 기록":(cms.kindNames[post.kind]||post.kind))+" / SFC");
     const h=element("h3","",post.title);
     const details=[post.kind==="research"&&post.research_sector,post.kind==="research"&&post.research_company].filter(Boolean).join(" · ");
     const p=element("p","",details||post.excerpt||"본문에서 내용을 확인해 주세요.");
@@ -57,15 +57,30 @@
   const featuredDefaults=featuredHome?{href:featuredHome.getAttribute("href"),label:featuredHome.getAttribute("aria-label"),text:featuredSelectors.map(selector=>featuredHome.querySelector(selector)?.textContent||"")}:null;
   // NAV-7: Home highlights one actual report (if published), never a second grid.
   // The public archive is the canonical place for the full Research library.
+  function renderHomeLoading(){
+    if(!featuredHome||!cms?.configured?.()||loaded)return;
+    featuredHome.setAttribute("href","#research");
+    featuredHome.setAttribute("aria-label","연구 기록 불러오는 중");
+    const text=["SFC / ARCHIVE","공개 연구 기록을 불러오는 중입니다.","잠시만 기다려 주세요.","VIEW ARCHIVE ↗"];
+    featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
+  }
+  renderHomeLoading();
   function renderHome(){
     const first=posts.find(post=>post.kind==="research");
     const home=$("homeLiveResearch");
     if(home){home.replaceChildren();home.hidden=true;}
     if(!featuredHome||!featuredDefaults)return;
     featuredHome.hidden=false;
+    if(!first&&loadError){
+      featuredHome.setAttribute("href","#research");
+      featuredHome.setAttribute("aria-label","연구 기록으로 이동");
+      const text=["SFC / ARCHIVE","공개 연구 기록을 불러오지 못했습니다.","연구 기록 탭에서 다시 시도해 주세요.","VIEW ARCHIVE ↗"];
+      featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
+      return;
+    }
     featuredHome.setAttribute("href",first?"#post-"+first.id:featuredDefaults.href);
     featuredHome.setAttribute("aria-label",first?first.title+" 연구 상세 보기":featuredDefaults.label);
-    const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ RESEARCH ↗"]:featuredDefaults.text;
+    const text=first?["PUBLISHED / SFC RESEARCH",first.title,first.excerpt||[first.research_sector,first.research_author].filter(Boolean).join(" · "),"READ REPORT ↗"]:featuredDefaults.text;
     featuredSelectors.forEach((selector,i)=>{const el=featuredHome.querySelector(selector);if(el)el.textContent=text[i];});
   }
   function renderHomeUpdates(){
@@ -102,7 +117,7 @@
       category.setAttribute("role","group");category.setAttribute("aria-label","산업별 연구 필터");
       const input=element("input","cms-research-search");
       input.type="search";input.value=researchSearch;input.placeholder="기업·제목·작성자 검색";
-      input.setAttribute("aria-label","공개 리서치 검색");
+      input.setAttribute("aria-label","공개 연구 기록 검색");
       input.addEventListener("input",()=>{
         researchSearch=input.value;
         renderResearchResults(root.querySelector(".cms-live-list"));
@@ -123,7 +138,7 @@
     if(!wrap)return;
     const matched=matchingResearch(),nodes=matched.map(p=>card(p,true));
     if(!nodes.length){
-      const empty=element("p","cms-empty","검색된 리서치가 없습니다.");empty.dataset.motionKey="empty";nodes.push(empty);
+      const empty=element("p","cms-empty","검색된 연구 기록이 없습니다.");empty.dataset.motionKey="empty";nodes.push(empty);
     }
     motion.reconcile(wrap,nodes,{reuse:"equal"});
     const count=$("liveResearch")?.querySelector(".cms-research-total");
@@ -133,7 +148,7 @@
   function renderUpdates(){
     const filters=$("updatesFilters"),root=$("updatesList");
     if(!filters||!root)return;
-    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research","리서치"]],activeFilter,value=>{
+    motion.controls(filters,[["all","전체"],["notice","공지"],["activity","활동"],["research","연구 기록"]],activeFilter,value=>{
       if(value===activeFilter)return;activeFilter=value;renderUpdates();
     });
     const chosen=posts.filter(p=>activeFilter==="all"||p.kind===activeFilter),nodes=chosen.map(p=>card(p));
