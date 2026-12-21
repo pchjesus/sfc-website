@@ -7,7 +7,7 @@
 - **저장소:** `pchjesus/sfc-website` (GitHub Pages + Supabase, Cloudflare 이전 계획 없음)
 - **운영 홈페이지:** https://pchjesus.github.io/sfc-website/
 - **운영 Studio:** https://pchjesus.github.io/sfc-website/admin.html
-- **현재 배포 버전:** **v3.0.4** (공개/Studio `연구 기록(ARCHIVE)` 통일, 초기 DEMO 번쩍임 제거, 캐시 버스터·방어 호출 보완 완료)
+- **확인된 운영 배포:** **v3.0.5** · main `05c494f` · [CI](https://github.com/pchjesus/sfc-website/actions/runs/50833540650) / [Pages](https://github.com/pchjesus/sfc-website/actions/runs/50833537472) 성공. v3.0.6은 아래 후속 패치의 병합·배포 확인 전까지 후보로 구분한다.
 - **권한 구조:** 개발자 1명(`public.cms_developers`) + 운영 관리자 1명(`public.cms_admins`, 최대 3명 정원) · 교집합 0 · 공개 가입 차단
 
 ## 2. 완료된 주요 마일스톤
@@ -19,10 +19,11 @@
 | **#72 운영 DB 용량 RPC** | `public.sfc_db_usage_bytes()` 운영 설치, 실운영 JWT strict 8/8 PASS, Studio 두 게이지 정상 확인 | 완료 (`#72`) |
 | **D4 역할 분리 활성화** | `sql/sfc-developer-access.sql` 운영 적용 및 소유자 개발자 이전, 실제 2계정(소유자·운영진) Studio 정상 확인 *(과잉 `pg_dump`/임시 JWT 재시험은 소유자 결정으로 면제 — 테스트 PASS로 표기하지 않음)* | 완료 (`#73`, `#76`, `#80`) |
 | **v3.0.4 라벨 통일·안정화** | 공개 `Research` → `연구 기록(ARCHIVE)` 및 `#archive` 별칭, 초기 DEMO 번쩍임 제거, `소식(Updates)`·Studio `연구 기록` 통일, `research-rich.js` 캐시 버스터(`3.5-rp4h4`) 및 `plainText?.()` 방어 호출 | 완료 (`#74`, `#75`, `#79`) |
+| **v3.0.5** | 검수 체크 유지, 새로고침 경고, 분실 검수 파일 수동 재검수, AGENTS.md 압축 및 STATUS 단일화 | 완료 (`#81`, `#82`) |
 
 ## 3. 다음 우선순위 (실운영 중심)
 
-1. **실사용 버그 수정 & 피드백 반영:** Studio 비공개 검수 기록 유지/탈출구 보완(`#81`), 학회장·운영진 실사용 피드백 우선 처리
+1. **실사용 버그 수정 & 피드백 반영:** v3.0.6 후보: 로그아웃·홈페이지 이동 경고, PDF/저자 변경 시 관련 권리 재확인, 다운로드 안내 보완. 기존 `Live public guard`를 매일 09:23 KST(00:23 UTC) 실행하도록 변경; 읽기 전용이며 중지 방지는 보장되지 않는다. 공개 저장소 60일 무활동 시 예약 워크플로 비활성화 가능; 장기 휴지기에는 Actions 실행 이력 확인. 병합 후 수동 점검 1회. 이후 학회장·운영진 실사용 피드백 우선 처리
 2. **실제 학회 콘텐츠 반영 (자료 및 공개 승인 후):**
    - `People`: 실제 운영진 소개·약력 (사진 공개 시 `sql/sfc-people-photo-candidate.sql` 별도 적용)
    - `Activities`: 실제 연간 커리큘럼
@@ -33,7 +34,9 @@
 
 - **v3.1 Research Library:** 보고서 5~10편 이상 누적 시 산업·기업 필터 고도화 및 관련 보고서 연결
 - **v3.2 Editorial Operations:** 다중 운영진 협업·검수 편의 보강
-- **v3.3~v3.4 도메인·SEO:** 자체 도메인 확정 시 `scripts/site-url.mjs` 적용 및 검색엔진 등록
+- **v3.3 Society Identity:** 실제 운영진·교육과정·모집 자료 확보 시 앞당겨 반영.
+- **v3.4 Public Reach:** SEO·공유 주소·접근성; 자체 도메인 확정 시 `scripts/site-url.mjs` 적용 및 검색엔진 등록.
+- **RI / H:** 실제 보고서 기반 Importer 개선, 운영 인수인계 H0~H4 유지. 전체 장기 범위는 [V3_ROADMAP.md](V3_ROADMAP.md) 참조.
 - **운영 보안·성능 보강:** GitHub/Supabase MFA, `main` 브랜치 보호, 정기 백업 체계, PERF2/3
 
 ## 5. 운영 작업 원칙
