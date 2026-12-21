@@ -1164,11 +1164,11 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <button type="button" data-status="published">게시됨</button>
 <button type="button" data-status="scheduled">예약</button>
 <button type="button" data-status="trash">휴지통</button></div>
-<label class="studio-post-search">게시글 검색<input id="postSearch" type="search" placeholder="제목 · 저자 · 유형"></label><div class="studio-filter-pair"><label>글 유형<select id="postKindFilter"><option value="">전체</option><option value="research">Research</option><option value="notice">공지사항</option><option value="activity">활동 소식</option></select></label><label>정렬<select id="postSort"><option value="updated">최근 수정</option><option value="title">제목순</option><option value="oldest">오래된 수정</option></select></label></div><p id="postFilterSummary" class="studio-filter-summary" aria-live="polite"></p><div id="adminPostList" tabindex="-1" class="admin-post-list"></div><div id="recoveryControls" hidden><label>이 탭의 복구본<select id="recoverySelect"><option value="">복구본 선택</option></select></label><div class="editor-toolbar"><button type="button" id="recoverWork" class="secondary">열기</button><button type="button" id="discardRecovery" class="secondary">복구본 삭제</button></div></div></aside>
+<label class="studio-post-search">게시글 검색<input id="postSearch" type="search" placeholder="제목 · 저자 · 유형"></label><div class="studio-filter-pair"><label>글 유형<select id="postKindFilter"><option value="">전체</option><option value="research">연구 기록</option><option value="notice">공지사항</option><option value="activity">활동 소식</option></select></label><label>정렬<select id="postSort"><option value="updated">최근 수정</option><option value="title">제목순</option><option value="oldest">오래된 수정</option></select></label></div><p id="postFilterSummary" class="studio-filter-summary" aria-live="polite"></p><div id="adminPostList" tabindex="-1" class="admin-post-list"></div><div id="recoveryControls" hidden><label>이 탭의 복구본<select id="recoverySelect"><option value="">복구본 선택</option></select></label><div class="editor-toolbar"><button type="button" id="recoverWork" class="secondary">열기</button><button type="button" id="discardRecovery" class="secondary">복구본 삭제</button></div></div></aside>
 <section class="studio-editor">
 <form id="postForm" novalidate>
 <div class="editor-topline"><span class="eyebrow" id="editorMode">NEW ARTICLE</span><span id="editorSavedAt" role="status">아직 저장되지 않음</span></div><p class="editor-hint" id="editorSaveDetail" role="status"></p>
-<label>글 유형<select id="postKind"><option value="notice">공지사항</option><option value="research">Research</option><option value="activity">활동 소식</option></select></label>
+<label>글 유형<select id="postKind"><option value="notice">공지사항</option><option value="research">연구 기록</option><option value="activity">활동 소식</option></select></label>
 <label>제목<input id="postTitle" required maxlength="180" minlength="3" placeholder="제목을 입력하세요"></label>
 <label>요약<textarea id="postExcerpt" rows="2" maxlength="350" placeholder="목록에 표시할 간단한 소개"></textarea></label>
 <div id="researchFields" class="studio-field-group" hidden>
@@ -1183,7 +1183,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 </div>
 </div>
 <div class="studio-format-bar" aria-label="본문 편집 도구"><button type="button" id="insertGeneralOutline">공지·활동 기본 틀</button><button type="button" data-format="# ">제목</button><button type="button" data-format="## ">소제목</button><button type="button" data-format="### ">소소제목</button><button type="button" data-format="- ">목록</button><button type="button" data-format="1. ">번호 목록</button><button type="button" data-format="> ">인용</button><button type="button" id="openRichEditor" hidden>표·지표·그래프 편집</button><button type="button" id="undoFormat" disabled>서식 취소</button><button type="button" id="redoFormat" disabled>서식 다시 적용</button><button type="button" id="splitPreviewToggle" aria-pressed="false" aria-controls="splitPreviewPane">실시간 미리보기</button><button type="button" id="focusEditor" aria-pressed="false">집중 모드</button></div><div id="bodyWorkspace" class="studio-body-workspace"><label>본문<textarea id="postBody" rows="15" maxlength="50000" placeholder="# 제목&#10;&#10;본문을 입력해 주세요.&#10;&#10;## 소제목&#10;- 핵심 항목"></textarea></label><section id="splitPreviewPane" class="studio-split-preview" aria-label="실시간 Reader 미리보기" hidden><span class="eyebrow">LIVE READER PREVIEW</span><h3 id="splitPreviewTitle"></h3><p id="splitPreviewMeta" class="editor-hint"></p><div id="splitPreviewOverview" class="reader-overview" hidden><span class="eyebrow">RESEARCH / INTRODUCTION</span><p id="splitPreviewExcerpt"></p></div><nav id="splitPreviewToc" class="reader-toc studio-reader-toc" aria-label="실시간 미리보기 목차" hidden></nav><div id="splitPreviewBody" class="cms-richtext studio-reader-body"></div></section></div>
-<p class="editor-hint"># 제목 · ## 소제목 · ### 소소제목 · - 목록 · 1. 번호 목록 · > 인용 · 빈 줄 지원. HTML은 실행되지 않습니다. Research 글에서는 표·그래프 안에 커서를 두면 편집 단추가 그 요소를 바로 엽니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div>
+<p class="editor-hint"># 제목 · ## 소제목 · ### 소소제목 · - 목록 · 1. 번호 목록 · > 인용 · 빈 줄 지원. HTML은 실행되지 않습니다. 연구 기록 글에서는 표·그래프 안에 커서를 두면 편집 단추가 그 요소를 바로 엽니다.</p><p id="editorCounts" class="editor-hint"></p><div id="researchValidation" class="rich-editor-validation" role="status" hidden></div>
 <div class="studio-field-grid">
 <label>대표 이미지 URL<input id="postCoverUrl" type="url" placeholder="https://..."></label>
 <label>대표 이미지 업로드<input id="postCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -1643,7 +1643,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     }
     flush();
   }
-  const kindNames={research:"Research",notice:"공지사항",activity:"활동 소식"};
+  const kindNames={research:"연구 기록",notice:"공지사항",activity:"활동 소식"};
   function dateText(iso){
     if(!iso)return "예정";
     const dt=new Date(iso);
@@ -3506,7 +3506,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     }
     clearTimeout(autosaveTimer);
     const d=$("publicationReview");reviewTicket=s;
-    $("publicationSummary").textContent=(restore?"기존 공개 상태 복구 · ":"")+s.draft.title+" · "+(s.draft.kind==="research"?"Research":s.draft.kind==="activity"?"Activity":"Notice")+" · "+(s.draft.excerpt||"요약 미입력")+(s.draft.kind==="research"?" · 저자: "+(s.draft.research_author||"미입력"):"");
+    $("publicationSummary").textContent=(restore?"기존 공개 상태 복구 · ":"")+s.draft.title+" · "+(cms.kindNames[s.draft.kind]||s.draft.kind)+" · "+(s.draft.excerpt||"요약 미입력")+(s.draft.kind==="research"?" · 저자: "+(s.draft.research_author||"미입력"):"");
     const dt=s.scheduled?new Date(s.draft.scheduled_at):null;
     $("publicationTime").textContent=dt?"현지 "+$("postSchedule").value+" ("+Intl.DateTimeFormat().resolvedOptions().timeZone+") · KST "+new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"}).format(dt)+" · UTC "+dt.toISOString():"즉시 공개 / 기존 발행 수정";
     $("confirmPublication").textContent=restore?"공개 상태 복구":s.scheduled?"예약 확정":"발행 확정";

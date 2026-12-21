@@ -197,4 +197,6 @@ assert.ok(!publicHtml.includes("INDEPENDENT RESEARCH / SANGMYUNG UNIVERSITY"));
 assert.match(read("css/site.css"),/#home \.hero-top\{justify-content:flex-end/);
 assert.ok(!publicHtml.includes("동아리"),"Public default copy must use 학회");
 assert.match(read("css/site.css"),/\.smu-mark-footer\{border-radius:0!important\}/);
+assert.match(read("js/cms-core.js"),/research:"연구 기록"/);
+assert.equal((adminHtml.match(/<option value="research">연구 기록<\/option>/g)||[]).length,2,"Studio kind filter and editor select must label research as 연구 기록");
 console.log("PASS: academic identity, consistent public terminology and square footer emblem");

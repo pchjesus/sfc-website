@@ -43,7 +43,7 @@
     const link=element("a","cms-card"+(compact?" compact":""));
     link.href="#post-"+post.id;
     link.dataset.motionKey="post-"+post.id;
-    const kind=element("span","cms-card-type",(post.kind==="research"?"연구 기록":(cms.kindNames[post.kind]||post.kind))+" / SFC");
+    const kind=element("span","cms-card-type",(cms.kindNames[post.kind]||post.kind)+" / SFC");
     const h=element("h3","",post.title);
     const details=[post.kind==="research"&&post.research_sector,post.kind==="research"&&post.research_company].filter(Boolean).join(" · ");
     const p=element("p","",details||post.excerpt||"본문에서 내용을 확인해 주세요.");

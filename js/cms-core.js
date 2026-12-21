@@ -130,7 +130,7 @@
     }
     flush();
   }
-  const kindNames={research:"Research",notice:"공지사항",activity:"활동 소식"};
+  const kindNames={research:"연구 기록",notice:"공지사항",activity:"활동 소식"};
   function dateText(iso){
     if(!iso)return "예정";
     const dt=new Date(iso);
