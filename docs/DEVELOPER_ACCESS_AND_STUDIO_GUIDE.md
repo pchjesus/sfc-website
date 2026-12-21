@@ -1,5 +1,7 @@
 # SFC — Developer access, login design and Studio guide
 
+[D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 준비 중 · 운영 SQL 및 실계정 이전 NOT RUN. #72 완결과 첫 운영진 로그인 입증 후 별도 승인 필요.
+
 **Current operational addendum (2026-12-19):** production Auth and administrator allowlist were empty at the read-only observation; D4 and the independent developer role migration remain deferred. [RP-5A/C security runbook](RP5_SECURITY_AND_DOMAIN_RUNBOOK.md) governs signup restriction, approved first-admin bootstrap, individual MFA/recovery, real role and revocation tests. Dashboard MFA and Studio MFA are distinct. Never enable the candidate role merely to complete the first publication.
 
 Current source and QA: [baseline](CURRENT_BASELINE.md); [R0–R8](V3_READINESS_PLAN.md). D3.1 has role-gated Developer pane, diagnostics and JSON export; D4 not run. B login copy implemented.

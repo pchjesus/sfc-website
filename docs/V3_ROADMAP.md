@@ -1,5 +1,7 @@
 # SFC v3.x — 개발 로드맵
 
+[D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 준비 중 · 운영 SQL 및 실계정 이전 NOT RUN. #72 완결과 첫 운영진 로그인 입증 후 별도 승인 필요. RP-5C, MFA, 백업복원, Boyacto, 지원서 경계, v3.1~3.4, PERF2·3, H0~H4는 기존 계획 유지.
+
 **2026-12-20 v3.0.2 라이브 배포 완료 (`main` `7726a9f`) · v3.0.3 Studio 가이드·운영 탭 UI 개편:** PR #69(`379ee5b`)·PR #70(`7726a9f`) 병합 및 [main CI #50664465197](https://github.com/pchjesus/sfc-website/actions/runs/50664465197)·[Pages #50664463847](https://github.com/pchjesus/sfc-website/actions/runs/50664463847) SUCCESS. 후속 패치(`feat/v3.0.3-studio-guide-and-ops-layout`)로 Studio 빠른 안내·사용 가이드·`운영 · 용량 · 계정` 탭 배치를 개선함. v3.1 Research Library 및 v3.2~3.4 로드맵·운영 RPC 미적용 상태는 그대로 유지.
 
 **2026-12-21 v3.0.2 통합 검증 기준:** #69 문서 PR은 main `379ee5b`에 병합됐다. #70 안정화 후보 `c69494b`의 [필수 CI 17종](https://github.com/pchjesus/sfc-website/actions/runs/50661992970) 및 [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50661993051)는 SUCCESS. 수동 용량 조회, 완전/부분/오류 구분, 수정 이력 포함 참조 보호와 읽기 전용 정리 권고를 구현했다. 통합 후보는 별도 CI 및 Pages 배포 확인으로 운영 여부를 판정한다. 운영 RPC 설치 및 실 JWT 6가지 시험은 NOT RUN이며 별도 승인 필요; MFA·RP-5C·백업/복원 잔여 및 v3.1~3.4/PERF2/3 계획 유지. 자동 삭제 없음.

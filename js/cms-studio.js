@@ -467,18 +467,27 @@
     $("memberCapacityNote").textContent=state.admins.length>=3?"관리자 정원이 찼습니다. 기존 권한을 해제한 뒤 추가할 수 있습니다.":"남은 운영 관리자 자리: "+(3-state.admins.length)+"명 · 개발자는 별도";
     for(const a of state.admins){
       const isSelf=util().getUser()?.id===a.user_id;
+      const reasons=[isSelf&&"본인 해제 불가",state.admins.length<=1&&"마지막 1명 보호"].filter(Boolean);
       const row=n("div","studio-member-row"),info=n("div","studio-member-identity");
       info.append(n("strong","",(a.email||a.user_id)+(isSelf?" · 현재 계정":"")),
-        n("small","",cms.dateText(a.created_at)+" 등록"));
+        n("small","",[cms.dateText(a.created_at)+" 등록",...reasons].join(" · ")));
       const btn=n("button","","권한 해제");btn.type="button";btn.className="secondary";
-      btn.disabled=isSelf||state.admins.length<=1;
+      btn.disabled=reasons.length>0;
       btn.addEventListener("click",async()=>{
         const active=session();if(!active()||!confirm(a.email+" 계정의 SFC 운영 권한을 해제할까요?"))return;
         btn.disabled=true;
-        const {error}=await client().from("cms_admins").delete().eq("user_id",a.user_id);
-        if(!active())return;if(error)toast("권한 해제 실패: "+error.message,true);
-        else{await loadAdmins();if(!active())return;toast("최고관리자 권한을 해제했습니다. 기존 Supabase Auth 계정은 유지됩니다.");}
-        btn.disabled=false;
+        try{
+          const {data,error}=await client().from("cms_admins").delete().eq("user_id",a.user_id).select("user_id").maybeSingle();
+          if(!active())return;
+          if(error)throw error;
+          const removed=data?.user_id===a.user_id;
+          await loadAdmins();
+          if(!active())return;
+          if(!removed)toast("권한 해제 충돌 · 삭제된 행이 없어 목록을 다시 조회했습니다. 현재 권한을 확인하세요.",true);
+          else toast("최고관리자 권한을 해제했습니다. 기존 Supabase Auth 계정은 유지됩니다.");
+        }catch{
+          if(active())toast("권한 해제 결과를 확인할 수 없습니다. 계정 관리 탭을 다시 열어 최신 목록을 확인하세요.",true);
+        }finally{if(active())btn.disabled=false;}
       });
       row.append(info,btn);list.append(row);
     }
@@ -497,7 +506,16 @@
       if(!active())return;if(error)throw error;
       $("memberEmail").value="";await loadAdmins();if(!active())return;
       toast("최고관리자가 추가되었습니다. 해당 계정은 다음 로그인부터 관리할 수 있습니다.");
-    }catch(e){if(active())toast("추가 실패: "+e.message+". Auth에 등록된 이메일인지 확인해 주세요.",true);}
+    }catch(e){
+      if(!active())return;
+      const reason=e.message||"";
+      const hint=reason.includes("최대 3명")?"운영 관리자 정원 3명이 찼습니다. 최신 목록과 인수인계 순서를 확인하세요.":
+        reason.includes("개발자")?"개발자 계정은 운영 관리자로 중복 등록할 수 없습니다. 다른 계정을 선택하세요.":
+        reason.includes("Auth")?"Auth 계정이 없거나 이메일 인증이 완료되지 않았습니다. 등록과 인증을 먼저 확인하세요.":
+        e.code==="23505"?"이미 등록된 운영 관리자입니다. 최신 목록을 확인하세요.":
+        "계정 관리 탭을 다시 열어 현재 권한과 등록 여부를 확인하세요.";
+      toast("추가 실패 · "+hint,true);
+    }
     finally{if(active())buttonBusy(button,state.admins.length>=3);}
   });
   async function readBackupTable(table,active){
@@ -566,8 +584,8 @@
       $("devCounts").querySelectorAll("dd").forEach((e,i)=>e.textContent=String(values[i]));
       $("devConnection").textContent="조회 성공";
       $("devAuth").textContent="현재 세션: Developer · 서버 회원 조회 확인";
-      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"readiness-c",deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
-    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"readiness-c",deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
+      lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"success",counts:{all_posts:results[0].count,draft_status:results[1].count,operational_admins:results[2].count,people:results[3].count,activities:results[4].count,settings:results[5].count}};$("devExport").disabled=false;
+    }catch(e){if(active()){$("devConnection").textContent="조회 실패";$("devAuth").textContent="조회 상태를 확인할 수 없습니다." + (e.failed?" · 실패 요청 "+e.failed.length+"건":"");lastDiagnostic={format:"sfc-diagnostic-v1",checked_at:new Date().toISOString(),role:"developer",build:"v3.0.3-d4",deployed_sha:null,query_status:"failed",failed_queries:e.failed||null};$("devExport").disabled=false;}}
     finally{if(active()){$("devRefresh").disabled=false;$("devChecked").textContent="최근 진단: "+new Date().toLocaleString("ko-KR");}}
   }
   $("devRefresh").addEventListener("click",developerDiagnostic);

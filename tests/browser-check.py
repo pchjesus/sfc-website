@@ -66,11 +66,20 @@ with sync_playwright() as p:
   assert x.evaluate('mock.calls.length')==0
   x.locator('#devGoAccounts').click();expect(x.locator('#developerIdentity')).to_be_visible()
   expect(x.locator('#superadminCount')).to_have_text('1 / 3')
+  expect(x.locator('#memberList')).to_contain_text('마지막 1명 보호')
+  expect(x.locator('#memberList button')).to_be_disabled()
+  expect(x.locator('#devRelease')).to_have_text('v3.0.3 · D4')
   ok(f'D3 developer seven panes, read-only diagnostics and separate membership {width}px');x.context.close()
  x=page();x.goto(base+'/admin.html');expect(x.locator('#studioPanel')).to_be_visible()
  expect(x.locator('#developerTab')).to_be_hidden()
  x.evaluate("SFC_STUDIO.showPane('developer')");expect(x.locator('[data-pane-view="developer"]')).to_be_hidden()
  x.locator('[data-pane="access"]').click();expect(x.locator('#developerIdentity')).to_be_hidden()
+ expect(x.locator('#memberList')).to_contain_text('본인 해제 불가')
+ expect(x.locator('#memberList button')).to_be_disabled()
+ for failure,hint in [('최고관리자는 최대 3명입니다.','정원 3명'),('개발자는 운영 관리자 정원에 등록할 수 없습니다.','중복 등록'),('기존 Supabase Auth 사용자 이메일을 먼저 등록해 주세요.','이메일 인증')]:
+  x.evaluate('value=>{mock.memberError=value}',failure)
+  x.fill('#memberEmail','synthetic@example.invalid');x.click('#memberAddButton')
+  expect(x.locator('#studioMessage')).to_contain_text(hint)
  ok('D3 ordinary admin has no developer UI');x.context.close()
  x=page('developer');x.goto(base+'/admin.html');expect(x.locator('#studioPanel')).to_be_visible()
  x.locator('[data-pane="access"]').click();expect(x.locator('#superadminCount')).to_have_text('1 / 3')
@@ -79,6 +88,11 @@ with sync_playwright() as p:
   expect(x.locator('#superadminCount')).to_have_text(f'{i+2} / 3')
  expect(x.locator('#memberAddButton')).to_be_disabled()
  assert x.evaluate("mock.developers.length===1 && mock.admins.length===3")
+ x.evaluate('mock.memberNoRow=true')
+ x.locator('#memberList .studio-member-row').filter(has_text='manager0@example.invalid').get_by_role('button').click()
+ expect(x.locator('#studioMessage')).to_contain_text('권한 해제 충돌')
+ expect(x.locator('#superadminCount')).to_have_text('3 / 3')
+ x.evaluate('mock.memberNoRow=false')
  x.locator('#memberList .studio-member-row').filter(has_text='manager0@example.invalid').get_by_role('button').click()
  expect(x.locator('#superadminCount')).to_have_text('2 / 3')
  x.locator('#developerTab').click();expect(x.locator('#devConnection')).to_have_text('조회 성공')
@@ -135,6 +149,7 @@ with sync_playwright() as p:
     x.locator('#devExport').click()
    import json
    report=json.loads(d.value.path().read_text())
+   assert report['build']=='v3.0.3-d4' and report['deployed_sha'] is None
    assert report['counts']['operational_admins']==2 and report['counts']['settings']==2 and 'email' not in str(report)
   assert not errors,errors
   assert all(url.startswith(base) for url in requests),requests
@@ -161,7 +176,7 @@ with sync_playwright() as p:
  with x.expect_download() as download:
   x.locator('#devExport').click()
  import json
- report=json.loads(download.value.path().read_text());assert report['query_status']=='failed' and report['deployed_sha'] is None and report['failed_queries']==[3]
+ report=json.loads(download.value.path().read_text());assert report['build']=='v3.0.3-d4' and report['query_status']=='failed' and report['deployed_sha'] is None and report['failed_queries']==[3]
  x.evaluate("mock.readFailTable=null");x.locator('#devRefresh').click();expect(x.locator('#devConnection')).to_have_text('조회 성공')
  ok('R4 diagnostic failure and retry without private error payload');x.context.close()
  c=browser.new_context(viewport={'width':390,'height':900});x=c.new_page();x.on('dialog',lambda d:d.accept());x.goto(base+'/preview/developer-studio-demo.html');expect(x.locator('#studioPanel')).to_be_visible()
@@ -612,6 +627,9 @@ with sync_playwright() as p:
   assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
  x.set_viewport_size(dict(width=720,height=450)) # 200% zoom equivalent of 1440x900
  assert x.evaluate('document.documentElement.scrollWidth<=innerWidth'),'200% zoom'
+ expect(x.locator('#memberList')).to_contain_text('본인 해제 불가')
+ expect(x.locator('#memberList')).to_contain_text('마지막 1명 보호')
+ assert x.locator('#memberAddButton').bounding_box()['height']==48
  x.emulate_media(reduced_motion='reduce')
  expect(x.locator('#usageMonitor svg[role=img]')).to_have_count(2)
  assert x.locator('.usage-donut-arc').first.evaluate("el=>getComputedStyle(el).transitionDuration==='0s'")
