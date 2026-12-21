@@ -1,5 +1,7 @@
 # SFC Studio — 용량 운영 권고 및 사용량 계기판 설계
 
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
 **2026-12-21 적용 상태:** #68 main `7dcf56df48ca3857fbf4100cb65402bdb59c348e` 및 Pages SUCCESS. 공개 7탭/Reader 진행선과 Studio 용량 안내 배포 완료. 최종 후보 전체 CI/Preview SUCCESS. 당시 운영본의 계기판은 미구현이었고 운영 RPC는 미적용; 직전 읽기 전용 관측은 DB 클러스터 27.87 MB, 프로젝트 파일 0.833853 MB. 공식 청구기간/조직 사용량과 다르며 현재값 보장 아님. [출시 기록](V3_LAUNCH_RECORD_2026-12-20.md).
 
 ## 1. 현재 운영 권고
@@ -35,12 +37,12 @@
 
 ### SQL 및 미승인 운영 항목
 
-[후보 SQL](../sql/sfc-usage-rpc-candidate.sql)은 기존 authenticated의 비공개 스키마 USAGE 및 is_superadmin 실행 권한을 전제로 한다. 누락 시 설치를 중단한다. 공개 INVOKER와 비공개 DEFINER 모두 사용자와 기존 관리자 판정을 확인한다. authenticated에는 두 함수 실행만 추가한다. 내부 함수는 직접 호출에도 만료 시각과 본인 세션을 검사한다. PUBLIC·anon에는 실행 권한을 주지 않는다. 새 객체만 만들고 롤백 시 두 함수만 제거한다. 기존 함수가 있으면 덮어쓰지 않는다.
+[후보 SQL](../sql/sfc-usage-rpc-candidate.sql)은 기존 `authenticated`의 비공개 스키마 USAGE 및 `is_superadmin()` 실행 권한을 전제로 하며 누락 시 설치를 중단한다. 공개 INVOKER와 비공개 DEFINER 모두 사용자와 기존 관리자 판정을 확인하고, 운영 PostgreSQL의 기본 함수 ACL(`service_role=X/postgres` 포함)에 대응해 `PUBLIC, anon, authenticated, service_role`을 명시 회수한 뒤 `authenticated`에만 `EXECUTE`를 부여한다. 공용 `DEFAULT PRIVILEGES`는 변경하지 않으며, 커밋 직전 트랜잭션 내부에서 `pg_catalog.aclexplode(proacl)`로 소유자·`authenticated` 외 예상치 못한 명시적 `EXECUTE` 권한이 남지 않았는지 fail-closed 검증한다. 새 객체만 만들고 롤백 시 두 함수만 제거한다. 기존 함수가 있으면 덮어쓰지 않는다.
 
-격리 PostgreSQL 17.12에서 제한 DB에 CONNECT가 없는 authenticated 직접 집계는 42501이었다. 클라이언트에 전체 통계나 세션 테이블 권한을 주는 대신 신뢰된 소유자의 내부 함수만 전체 합계 bigint를 반환한다. 운영 전 소유자의 모든 DB CONNECT 또는 pg_read_all_stats, auth.sessions의 id·user_id 가시성, 비공개 스키마의 Data API 미노출을 확인해야 한다. 권한 부족을 우회하려고 기존 RLS를 완화하지 않는다.
+격리 PostgreSQL 17.12에서 제한 DB에 CONNECT가 없는 `authenticated` 직접 집계는 `42501`이었다. 클라이언트에 전체 통계나 세션 테이블 권한을 주는 대신 신뢰된 소유자의 내부 함수만 전체 합계 `bigint`를 반환한다. 2026-12-21 ChatGPT 독립 읽기 전용 운영 점검에서 PostgreSQL 17.12, `postgres`의 `pg_read_all_stats` 및 `auth.sessions(id, user_id)` 가시성, 클러스터 3개 DB 합계 `27,867,857 bytes`(현재 DB `12,596,915 bytes`, `sfc-media` 1건 `833,853 bytes`, 당시 스냅샷)을 확인했으며, 적용 직전 `sfc_private` Data API 비노출과 기존 ACL 기준선을 재확인한다. 권한 부족을 우회하려고 기존 RLS를 완화하지 않는다.
 
 [Supabase 세션 문서](https://supabase.com/docs/guides/auth/sessions)에 따라 로그아웃으로 세션 행이 삭제된 후에는 기존 미만료 JWT도 이 함수에서 거부한다. 행이 남는 시간 제한이나 로그아웃 요청 실패까지 즉시 차단한다고 보장하지 않는다. 기존 CMS 인증 정책은 유지한다.
 
-- 격리 PostgreSQL 및 합성 Auth 함수로 설치·관리자 합계·anon/비관리자/NULL/회수/만료/세션 삭제 거부·롤백·재설치를 검증했다. 실제 JWT 서명이나 운영 RLS 검증은 별개다.
-- **운영 적용 차단** · 실제 익명, 인증 비관리자, 승인 관리자, 권한 회수, 만료 JWT, 로그아웃 후 미만료 JWT 재사용 6건과 즉시 거부 여부는 NOT RUN이다. 운영 RPC 설치·롤백, MFA·복구, RP-5C, Storage 권한·복원 및 유출 비밀번호 보호도 별도 승인이 필요하다.
-- **통합 순서** · #69 승인·병합 완료(`379ee5b`), 최신 main을 #70에 통합하여 CI/Pages 상태를 확인한다. 운영 기준과 출시 기록은 #69를 유지한다. 당시 ‘미착수’는 해당 시점의 기록으로 한정하고 현재 기준·로드맵·운영자 안내·이 문서에는 #70의 합성 검증과 미배포 상태를 반영한다. 통합 SHA에서 CI와 Preview QA를 다시 확인한 뒤 사용자 검수를 받는다.
+- **로컬 격리 검증 (`PASS`):** `scripts/verify-usage-rpc-local-docker.sh`(`postgres:17.12-alpine` + `supabase/gotrue:v2.164.0` + `postgrest/postgrest:v12.2.3`, `127.0.0.1` 전용 바인딩·실행별 난수 자격증명·자동 cleanup)에서 운영 `DEFAULT PRIVILEGES` 재현·`aclexplode` fail-closed 중단·`service_role` 회수·기존 ACL 불변 포함 SQL 10종(`A1~A9`, `A4b`)과 **strict 6사례(권한 회수·로그아웃 전후 동일 JWT `200 → 403/42501` 전환 증거 포함) + 경계 3사례 + 롤백 후 `404 PGRST202` 스키마 캐시 복귀**를 통과. `tests/usage-rpc-contract-unit.mjs` 및 `tests/verify-usage-rpc-jwt-unit.mjs`(strict/partial, 타임아웃, 리다이렉트 차단, 비밀정보 미출력 11종)를 `npm test`에 편입.
+- **실운영 적용 상태 (`PASS`):** #72 운영 RPC 설치 및 strict 8/8, 임시 계정 원복, 소유자 두 게이지 확인 완료. 공식 Dashboard 수치 비교 미확인. [완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md). 운영 SQL 재실행 금지.
+- **잔여 승인 항목:** MFA·운영자 계정 복구, RPC 외 CMS/Storage의 RP-5C 실권한·격리 복원, 기존 `auth_leaked_password_protection` 경고 검토는 별도 승인 후 진행.

@@ -1,6 +1,8 @@
 # SFC v3.x — 개발 로드맵
 
-**2026-12-20 v3.0.2 라이브 배포 완료 (`main` `7726a9f`) · v3.0.3 Studio 가이드·운영 탭 UI 개편:** PR #69(`379ee5b`)·PR #70(`7726a9f`) 병합 및 [main CI #50664465197](https://github.com/pchjesus/sfc-website/actions/runs/50664465197)·[Pages #50664463847](https://github.com/pchjesus/sfc-website/actions/runs/50664463847) SUCCESS. 후속 패치(`feat/v3.0.3-studio-guide-and-ops-layout`)로 Studio 빠른 안내·사용 가이드·`운영 · 용량 · 계정` 탭 배치를 개선함. v3.1 Research Library 및 v3.2~3.4 로드맵·운영 RPC 미적용 상태는 그대로 유지.
+**2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
+
+**2026-12-21 v3.0.3 라이브 (`main` `34595d0`) · PR #72 운영 RPC 최종 안정화 (운영 미적용):** PR #69(`379ee5b`)·#70(`7726a9f`, v3.0.2 용량 모니터)·#71(`34595d0`, v3.0.3 Studio UI 개편, [CI #50668253512](https://github.com/pchjesus/sfc-website/actions/runs/50668253512)·[Pages #50668252086](https://github.com/pchjesus/sfc-website/actions/runs/50668252086) SUCCESS) 배포 완료. PR #72(`feat/v3.0.2-production-rpc-readiness`)에서 독립 검수 P1-01~03(`service_role` 명시적 ACL 회수 + `aclexplode` fail-closed 검사, strict/partial JWT 게이트, 권한 회수·로그아웃 전후 동일 JWT 상태 전환 검증) 및 P2(로컬 Docker `127.0.0.1`·난수·cleanup, HTTP 타임아웃·리다이렉트 차단·비밀정보 미출력, 15개 적용 전 게이트 Runbook) 보완 및 격리 PG 17.12 10종 + 로컬 GoTrue/PostgREST strict 6사례 PASS. **운영 SQL 적용 및 실운영 JWT 6사례 시험은 `NOT RUN`**(재검수·별도 승인 대기). 기존 **RP-5C 잔여 보안·MFA/복구·백업/격리 복원·v3.1 Research Library·v3.2 Editorial Operations·v3.3 Society Identity·v3.4 Public Reach·PERF2/3·H0~H4** 로드맵 유지.
 
 **2026-12-21 v3.0.2 통합 검증 기준:** #69 문서 PR은 main `379ee5b`에 병합됐다. #70 안정화 후보 `c69494b`의 [필수 CI 17종](https://github.com/pchjesus/sfc-website/actions/runs/50661992970) 및 [Preview QA](https://github.com/pchjesus/sfc-website/actions/runs/50661993051)는 SUCCESS. 수동 용량 조회, 완전/부분/오류 구분, 수정 이력 포함 참조 보호와 읽기 전용 정리 권고를 구현했다. 통합 후보는 별도 CI 및 Pages 배포 확인으로 운영 여부를 판정한다. 운영 RPC 설치 및 실 JWT 6가지 시험은 NOT RUN이며 별도 승인 필요; MFA·RP-5C·백업/복원 잔여 및 v3.1~3.4/PERF2/3 계획 유지. 자동 삭제 없음.
 
@@ -61,7 +63,7 @@ v1.x는 기반, v2.x는 시각 디자인과 안정화, v3.x는 실제 연구 성
 #67 Reader 타이포그래피 및 임시 세션 자동 로그아웃, #68 공개 7탭/Reader 공통 진행선 및 Studio 용량 운영 권고. 기능 기준 main `7dcf56d`, 최종 후보 CI 및 Pages 성공. [출시 기록](V3_LAUNCH_RECORD_2026-12-20.md).
 
 ### v3.0.2 — 운영 편의·보안 보완 (코드 검증 완료, 통합/운영 확인 분리)
-MFA·비관리자 JWT·권한 회수 등 RP-5A/C 잔여를 우선 검증한다. [용량 계기판](STUDIO_CAPACITY_MONITORING.md)은 #70 수동 조회·DB/Storage 구분·관리자 전용 읽기·오류/시각/단위 표기·참조 보호 구현 및 합성 검증 완료. 실제 배포는 통합 SHA의 CI/Pages로 확인하며 운영 RPC migration과 실 JWT 6가지 시험은 별도 승인 전 NOT RUN. 자동 삭제/운영 설정 변경 없음. 새 기능 때문에 기존 보고서 발행을 되돌리지 않는다; 실제 P0/P1 발견 시 즉시 위험 완화·별도 승인.
+#72 용량 RPC 설치 및 실제 JWT strict 8/8 완료. 자동 삭제 없음. MFA·복구 및 RPC 외 CMS/Storage 경로의 RP-5C 실권한·격리 복원은 별도 검증한다. D4는 #73 통합 후 별도 운영 승인. v3.1~3.4 로드맵 유지.
 
 ### v3.1 — Research Library
 기존 검색을 확장: 기업/산업 명칭 정규화, 동일 기업/산업/후속 연구 관련 연결, 연도·학기·저자(복수 저자)·연구 유형, 필요한 경우 종목코드/키워드. 관련 보고서는 설명 가능한 규칙, 공개 자료만. 기존 query URL 상태 및 뒤로가기 유지. 페이지네이션과 안정적 정렬, 산업 목록은 이미 400행 단위로 최대 10,000행을 조회하며, 데이터 증가 시 집계/정확한 count/검색 쿼리 비용과 상한 정책을 PERF3에서 검토한다.
