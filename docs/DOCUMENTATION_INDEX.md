@@ -1,6 +1,6 @@
 # SFC 문서 탐색 지도 — 2026-12-19
 
-**2026-12-21 최신 진입점:** [D4 승인·진행 상황 및 다음 AI 작업 지침](NEXT_CHAT_HANDOFF.md) — A안 전체 백업, 웹 Codex 제약, #76 조건부 병합 및 D4 운영 시험/정리, 후속 개발 확정 사항. [현재 기준선](CURRENT_BASELINE.md)과 [로드맵](V3_ROADMAP.md), [#76](https://github.com/pchjesus/sfc-website/pull/76)을 함께 확인. 운영 완료 표기는 실제 증거 확보 후 갱신.
+**2026-12-21 최신 진입점:** [D4 승인·진행 상황 및 다음 AI 작업 지침](NEXT_CHAT_HANDOFF.md) — A안 전체 백업, 웹 Codex 제약, #76 병합 확인 및 검증 증거 확보, D4 운영 시험/정리, 후속 개발 확정 사항. [현재 기준선](CURRENT_BASELINE.md)과 [로드맵](V3_ROADMAP.md), [#76](https://github.com/pchjesus/sfc-website/pull/76)을 함께 확인. 운영 완료 표기는 실제 증거 확보 후 갱신.
 
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
