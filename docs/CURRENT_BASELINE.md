@@ -1,5 +1,14 @@
 # SFC — 현재 구현 및 검증 기준선
 
+<a id="d4-status"></a>
+## D4 운영 전환 보류
+
+[#76](https://github.com/pchjesus/sfc-website/pull/76) 병합본 `5c840a9`은 R1 원복 시 소유자의 원본 관리자 행과 등록 시각을 보존한다. D4 및 #72 운영 SQL에는 변경이 없다. 소유자와 첫 운영진의 Studio 접근·용량 조회는 사용자 확인 기준이다. 역할 이전은 실행하지 않았다.
+
+- **격리 검증 통과** — #76 후보 `960f797`에서 PostgreSQL 17.12 A 14/14, GoTrue·PostgREST B 8/8, 비공개 스키마 406/PGRST106. 만료 사례는 로컬 합성 토큰을 사용했다. 원복 후 GET·OPTIONS 404와 테이블 부재를 확인했다. PostgREST 12.2.3의 42P01과 PGRST205 코드 일치만 PARTIAL이다.
+- **운영 백업 차단** — Studio JSON 다운로드는 완료했다. 전체 DB 백업과 그 백업의 격리 복구는 미확인이다. 합성 복원 결과는 [운영 전환 조건](D4_DEVELOPER_ACTIVATION_RUNBOOK.md)을 충족하지 않는다.
+- **운영 시험 미실행** — D4 설치·이전, 실제 JWT 시험, 최종 권한·데이터·Advisor 비교가 남아 있다. [#72 검증 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md)은 기존 RPC의 이력으로 유지한다. [개발 우선순위](V3_ROADMAP.md#next-scope)를 함께 확인한다.
+
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
