@@ -3872,7 +3872,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     const owner=user?.id;if(!owner)return;
     const structured=window.SFC_STUDIO_FORMS;
     if(structured?.hasPendingWrite()&&!confirm("다른 Studio 설정의 저장 요청이 진행 중입니다. 이미 서버에 전달된 요청은 완료될 수 있습니다. 그래도 로그아웃할까요?"))return;
-    if((dirty||hasPending()||snapshots(owner).length||structured?.hasUnsaved())&&!confirm("로그아웃하면 이 계정의 이 기기 복구본과 미저장 편집 내용(홈페이지·모집·인물·교육과정 포함)이 삭제됩니다. 서버 저장본은 유지됩니다. 계속할까요?"))return;
+    if((dirty||hasPending()||snapshots(owner).length||structured?.hasUnsaved()||hasUnexportedReview())&&!confirm("로그아웃하면 이 계정의 이 기기 복구본과 미저장 편집 내용(홈페이지·모집·인물·교육과정 포함), 내보내지 않은 비공개 검수 기록이 삭제됩니다. 서버 저장본은 유지됩니다. 계속할까요?"))return;
     clearTimeout(autosaveTimer);clearTimeout(stashTimer);
     const started=epoch;const {error}=await signOut();
     if(error){if(epoch===started)notify("로그아웃 실패: "+error.message,true);return;}
@@ -3889,8 +3889,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     event.preventDefault();
     if(busy)return;
     const owner=user.id,structured=window.SFC_STUDIO_FORMS;
-    const hasUnsaved=dirty||hasPending()||componentEditor?.pending()||snapshots(owner).length||structured?.hasUnsaved()||structured?.hasPendingWrite();
-    if(hasUnsaved&&!confirm("홈페이지로 이동하면 자동 로그아웃되며 저장하지 않은 변경사항과 이 기기 복구본이 삭제됩니다. 이동할까요?"))return;
+    const hasUnsaved=dirty||hasPending()||componentEditor?.pending()||snapshots(owner).length||structured?.hasUnsaved()||structured?.hasPendingWrite()||hasUnexportedReview();
+    if(hasUnsaved&&!confirm("홈페이지로 이동하면 자동 로그아웃되며 저장하지 않은 변경사항, 이 기기 복구본과 내보내지 않은 비공개 검수 기록이 삭제됩니다. 이동할까요?"))return;
     clearTimeout(autosaveTimer);clearTimeout(stashTimer);
     try{await signOut();}catch{}
     cms.clearTemporarySession?.();
@@ -3969,7 +3969,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
   }
   function hasUnexportedReview(){
     for(const state of reviews.values()){
-      if((state.record.ri||state.seal||state.touched)&&!state.exported)return true;
+      if((state.record.ri||state.seal||state.touched||state.record.edition||state.record.sourceSha||state.record.rights.note||Object.values(state.record.rights).some(v=>v===true))&&!state.exported)return true;
     }
     return false;
   }
@@ -3980,7 +3980,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     return a&&a.raw===b.raw&&a.image===b.image&&a.pdf===b.pdf;
   }
   function reviewStatus(state){
-    const message=state.seal?(state.exported?"현재 원고 검수 확정됨 (검수 파일 보관 완료)":"현재 원고 검수 확정됨 · 나중에 이 글을 수정하려면 [고급]에서 검수 파일을 내려받아 보관하세요."):state.stale?"이전 검수 만료 · 원고가 변경됐어요. 기존 체크는 유지됩니다. 변경 내용을 확인하고 [검수 확정]을 다시 눌러 주세요.":"검수 미확정";
+    const message=state.seal?(state.exported?"현재 원고 검수 확정됨 · 검수 파일 불러오기 또는 다운로드 요청 완료 (실제 보관 여부 확인)":"현재 원고 검수 확정됨 · 나중에 이 글을 수정하려면 [고급]에서 검수 파일을 내려받아 보관하세요."):state.stale?"이전 검수 만료 · 원고가 변경됐어요. 기존 체크는 유지하되 PDF·저자 등 변경된 권리 항목은 다시 확인하세요. 변경 내용을 확인하고 [검수 확정]을 다시 눌러 주세요.":"검수 미확정";
     $("reviewState").textContent=message;
     $("sealFeedback").textContent=message;
     $("publishAfterReview").hidden=!state.seal||Boolean(current?.deleted_at);
@@ -3993,7 +3993,16 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(reviewTicket)closePublication();
     reviewStatus(state);
   }
-  function expire(state){
+  function affectedRights(previous,next){
+    // A stale imported bundle contains only a fingerprint, not the previous draft.
+    if(!previous||!next)return ["names","pdf","thirdParty","original"];
+    const before=JSON.parse(previous.raw),after=JSON.parse(next.raw),fields=[];
+    if(before.research_author!==after.research_author)fields.push("names");
+    if(previous.pdf!==next.pdf||before.attachment_url!==after.attachment_url)fields.push("pdf","thirdParty","original");
+    return fields;
+  }
+  function expire(state,fields=[]){
+    for(const field of fields)state.record.rights[field]=false;
     state.stale=true;
     invalidate(state);
     state.touched=false;
@@ -4006,10 +4015,11 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
     if(!state){state=freshReview();reviews.set(workId,state);}
     const next=capture();
     if(sameDraft(state.bound,next)){if(force)renderReview(state);return;}
-    if(state.bound&&state.stale&&!state.touched&&!force){
+    const fields=state.bound?affectedRights(state.bound,next):[];
+    if(state.bound&&state.stale&&!state.touched&&!force&&!fields.length){
       state.bound=next;state.revision++;return;
     }
-    if(state.bound)expire(state);
+    if(state.bound)expire(state,fields);
     state.bound=next;
     renderReview(state);
   }
@@ -4032,6 +4042,7 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
       reset.onclick=()=>{
         if(!user||busy||!confirm("기존 비공개 검수 파일이 없나요? 확인을 누르면 이 기기의 검수 파일 요구를 해제하고, 3단계 공개 권리를 다시 확인해 검수 확정할 수 있습니다."))return;
         clearQueueRequirement();
+        state.record.rights=emptyRights();
         invalidate(state);
         renderReview(state);
       };
@@ -4150,8 +4161,8 @@ window.mock.sessions=[{id:"session-demo-1",week_label:"01",title:"재무제표 �
         if(!confirm("현재 비공개 검수 기록을 파일의 기록으로 교체할까요?"))return;
         state.record=bundle.record;state.stale=stale;
         invalidate(state);
-        if(stale)expire(state);
-        else if(bundle.confirmed&&!reviewReason(state)){state.seal=bundle.checksum;state.exported=true;}
+        if(stale)expire(state,affectedRights());
+        else {state.exported=true;if(bundle.confirmed&&!reviewReason(state))state.seal=bundle.checksum;}
         renderReview(state);return;
       }
       if(action==="seal"){
