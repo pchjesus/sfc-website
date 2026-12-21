@@ -1,5 +1,14 @@
 # SFC v3.x — 개발 로드맵
 
+<a id="next-scope"></a>
+## 후속 개발 범위
+
+- Boyacto는 사용자의 새 개선안이 도착할 때까지 보류한다. 기존 자문 재검토는 종료했다.
+- 모집은 네이버 폼을 사용한다. 주소 확정 후 Recruitment에 연결한다. 자체 온라인 지원 시스템은 현재 개발하지 않으며 서비스 운영 후 필요성이 확인될 때 검토한다.
+- 운영진·교육과정·모집 실데이터는 사용자 전달과 공개 승인을 모두 받은 뒤 반영한다.
+- GitHub Pages + Supabase를 유지하며 Cloudflare 이전 계획은 없다. MFA 신규 적용, 정기 백업, 계정 복구 체계는 후속 운영 과제다. D4 일회성 전체 백업은 [전환 선행 조건](CURRENT_BASELINE.md#d4-status)으로 유지한다.
+- v3.1 Research Library → v3.2 Editorial Operations → v3.3 Society Identity → v3.4 Public Reach 순서를 유지한다. RI, PERF0~4, H0~H4는 병행한다.
+
 **2026-12-21 D4 통합 준비 (#73):** #72의 운영 RPC strict 8/8 및 시험 계정 원복은 완료(병합 여부는 live PR 확인). [D4 적용·원복 절차](D4_DEVELOPER_ACTIVATION_RUNBOOK.md) 및 격리 검증 후보 통합. 운영 D4 SQL 및 실제 역할 이전은 NOT RUN. 첫 실제 운영진의 verified Auth·정상 Studio/RPC 접근, 기존 소유자 보존·MFA/복구·백업·롤백 준비와 별도 운영 승인이 필요하다. #72 RPC/검증 도구를 재설치하거나 변경하지 않는다. 최신 통합 HEAD CI 및 Preview QA 확인 후 코드 병합 가능 여부 판정.
 
 **2026-12-21 운영 RPC 완료 (#72):** 병합 전 main `15b18f7`(#74 및 후속 공개 Research 수정 포함). 검증 SQL blob `1616988528a2d05429940b174bca8a0b08ff0190` 운영 설치, 실제 JWT strict 8/8 PASS(실패·부분·미실행 0), 동일 미만료 JWT 권한 회수 및 로그아웃 전후 거부, 실제 자연 만료, private schema 차단, RPC/직접 SQL `27,908,817 bytes` 일치(3/3 DB). 임시 계정·세션·refresh token 0, 기존 관리자 및 Auth 각 1명, 기존 RLS/ACL/DEFAULT PRIVILEGES 보존, 신규 Advisor 경고 0(기존 유출 비밀번호 보호 WARN 1). 소유자 Studio 두 게이지 정상 확인 및 전용 Secret key 폐기·Codex HTTP 시크릿 제거 보고 완료. 공식 Dashboard Usage 수치는 별도 미확인. D4 미적용, #73 별도 검증·승인; 기타 RP-5C·MFA/복구·격리 복원·v3.1~3.4/PERF2·3/H0~H4 유지. 아래 과거 미적용/미검증 상태는 당시 이력이다. [운영 완료 기록](RPC_PRODUCTION_VALIDATION_2026-12-21.md).
