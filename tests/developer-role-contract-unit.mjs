@@ -33,3 +33,13 @@ for(const token of ['aclexplode','relacl','attacl','proacl','relowner','proowner
   assert.ok(audit.includes(token),token);
 assert.equal(audit.match(/raise exception/g).length,3);
 console.log('PASS D4 preconditions, explicit ACLs, shared lock and immutable creation time');
+
+const runbook=readFileSync(new URL('../docs/D4_DEVELOPER_ACTIVATION_RUNBOOK.md',import.meta.url),'utf8');
+assert.match(runbook,/insert into public\.cms_admins\(user_id, created_at\)/);
+assert.match(runbook,/original_created_at'\)::timestamptz/);
+assert.match(runbook,/original owner row mismatch/);
+const verifier=readFileSync(new URL('../scripts/verify-d4-local.mjs',import.meta.url),'utf8');
+assert.match(verifier,/rollbackSql\(original,owner,originalOwnerCreatedAt\)/);
+assert.match(verifier,/sql\(adminRows\)===originalAdmins/);
+assert.match(verifier,/sql\(adminRows\)===members/);
+console.log('PASS D4 rollback contract retains original administrator rows');
